@@ -41,7 +41,7 @@ def main():
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Complete all nine L cases at 120 seconds; preserve prior batches and update paired evidence and reports')
+            'Record actual report, reproducibility, and validation revisions')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

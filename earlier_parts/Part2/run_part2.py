@@ -14,7 +14,7 @@ import pyomo.version
 from lagrangian import Lagrangian, ascend
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / "Part1_Team7"))
+sys.path.insert(0, str(ROOT.parent / "Part1"))
 from cfl_data import family
 from cfl_part1 import BASE_SETTINGS, build_cfl, solution_checks
 

@@ -79,7 +79,7 @@ class Part2Tests(unittest.TestCase):
         self.assertAlmostEqual(Lagrangian(inst, "modular").evaluate(price).value, 20)
 
     def test_archived_part1_reference(self):
-        old_path = ROOT.parent / "Part1_Team7/results/part1_results.json"
+        old_path = ROOT.parent / "Part1/results/part1_results.json"
         new_path = ROOT / "results/S_s701_r4/evidence.json"
         old = json.loads(old_path.read_text())["runs"]
         new = json.loads(new_path.read_text())["tracks"]

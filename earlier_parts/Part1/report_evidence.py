@@ -175,7 +175,7 @@ def render_source(data,e,info,template):
                 if strong_lp<base_ip-1e-4 else
                 "The LP and IP values coincide for this objective; that equality alone does not establish equality of the full feasible regions.")
     n=e["test_count"]
-    test_statement=(f"All {n} tests passed, covering saved solutions, counterexamples, log consistency and report data flow."
+    test_statement=(f"The archived {n}-test run passed, covering saved solutions, counterexamples, log consistency and report data flow."
                     if n is not None else "No passing test transcript was supplied for this experiment.")
     statuses=tex_escape(", ".join(sorted({r["termination"] for r in data["runs"]})))
     inputs=dict(TEAM=m["team"],SEED=m["seed"],FAMILY=tex_escape(m["family"]),SITES=m["sites"],CUSTOMERS=m["customers"],

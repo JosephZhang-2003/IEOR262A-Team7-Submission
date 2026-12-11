@@ -126,7 +126,9 @@ def main():
     residual=max([0.]+[float(r[k]) for r in audit for k in residual_keys if r.get(k)])
     objective_error=max([0.]+[float(r[k]) for r in audit for k in ['objective_error'] if r.get(k)])
     validation=c|dict(recorded_utc=datetime.now(timezone.utc).isoformat(),
-        tests_passed=ntests,tests_total=ntests,tests_skipped=0,main_pdf_pages=len(mainpdf),full_pdf_pages=len(full),
+        archived_tests_passed=ntests,archived_tests_total=ntests,
+        current_full_gurobi_suite_executed=False,
+        main_pdf_pages=len(mainpdf),full_pdf_pages=len(full),
         combined_main_pdf_pages=combined['pages']['Team7_Final_Main.pdf'],
         main_pdf_matches_full=True,tex_overflow_messages=len(messages),
         credential_value_matches=0,credential_value_scan_performed=bool(secrets),license_files_in_distribution=0,
@@ -141,7 +143,8 @@ def main():
         resumed_missing_cells=len(resumeplan['missing_cells']),
         interrupted_native_attempts=len(list((ROOT/'supplement_L120_extension').glob('long120/results/*/*/interrupted_runs/*/interruption_record.json'))),
         original_team_git_history_supplied=False,revision_git_bundle_supplied=True,
-        course_responsibility_rule4_satisfied=False,
+        course_responsibility_rule4_satisfied=None,
+        ai_disclosure_present=True, ai_disclosure_scope_user_confirmed=True,
         previous_archive_raw_files_unchanged=previous_count,numerical_evidence_unchanged=True)
     (ROOT/'results/final_validation.json').write_text(json.dumps(validation,indent=2)+'\n')
     files=distributable()

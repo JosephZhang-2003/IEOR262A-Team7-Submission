@@ -17,7 +17,7 @@ reference.
 - `lagrangian.py` evaluates the boxed, unboxed and cover relaxations and runs
   supergradient ascent. It chooses modes by fractional knapsack or an exact
   capacity-deficit dynamic program, with no Gurobi calls in the oracle.
-- `run_part2.py` reuses the adjacent `Part1_Team7` generator and model functions,
+- `run_part2.py` reuses the adjacent `Part1` generator and model functions,
   solves benchmarks, and saves objective values, demand duals, feasibility
   residuals, convergence traces, Gurobi logs and the primary LP/IP exports.
 - `results/summary.csv` contains per-track values and run status. Each case's
@@ -29,7 +29,7 @@ reference.
   and reevaluates the saved bounds.
 - `make_report.py` generates the CSV and LaTeX tables from the evidence.
   `source/report_template.tex` holds the fixed report prose and table layout.
-  The report is at `../output/pdf/Part2_Team7.pdf`.
+  The current combined-report component is `../Part2_Team7.pdf`. Rebuild all components with `python build_final_report.py` from the package root.
 
 ## Reproduce
 
@@ -37,9 +37,9 @@ Run from this directory with Python 3.12.
 
 ```bash
 python -m pip install -r requirements.txt
-python run_part2.py
-python run_part2.py --families L --seeds 701 --ratios 4 --time-limit 240
-python run_part2.py --families L --seeds 702 --ratios 8 --time-limit 240
+python run_part2.py --out rerun_all
+python run_part2.py --families L --seeds 701 --ratios 4 --time-limit 240 --out rerun_L_701_4
+python run_part2.py --families L --seeds 702 --ratios 8 --time-limit 240 --out rerun_L_702_8
 python -m unittest -v test_part2
 python make_report.py
 ```
@@ -50,3 +50,5 @@ rerun at 240 seconds after their first Track C solve hit the cap.
 A time-limited incumbent is displayed with a dagger, and its bound and solve
 status are in the CSV. LP duals are taken from optimal LP solves. The license
 file is stored outside this project.
+
+`make_report.py` writes `generated/summary.csv` and `source/Part2_Team7.tex`, preserving the archived summary. The reported historical time-limited values are distinguished from later certified integer optima.

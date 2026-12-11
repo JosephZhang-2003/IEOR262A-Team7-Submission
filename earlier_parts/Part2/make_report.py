@@ -69,6 +69,10 @@ def results_text(rows, fam):
     cold = [gap(r, "boxed_cold", "hull") for r in matched]
     plain = [gap(r, "unboxed_cold", "lp") for r in matched]
     boxed_warm = max(gap(r, "boxed_warm", "hull") for r in matched)
+    # A reported "within" threshold must round upward, never below the
+    # actual largest shortfall. Ordinary rounding would report 0.01% for
+    # a 0.0139% shortfall in the L cohort.
+    boxed_warm_upper = math.ceil(max(0.0, boxed_warm - 1e-12) * 100) / 100
     post = [gap(r, "unboxed_warm", "lp") for r in matched]
     count_cover = sum(r["cover"] > r["hull"] + 1e-4 for r in matched)
     max_cover = max(r["cover"] - r["hull"] for r in matched)
@@ -83,7 +87,7 @@ def results_text(rows, fam):
         f"CFL+ prices attain the boxed base optimum at iteration 0. Compact C+ prices "
         f"attain the boxed modular optimum immediately in {zero_mod}/{len(modular)} cases, "
         f"and the full hull raises the C+ LP value by up to {fmt(hull)}. "
-        f"The best boxed warm iterates finish within {boxed_warm:.2f}\\% of the hull. "
+        f"The best boxed warm iterates finish within {boxed_warm_upper:.2f}\\% of the hull. "
         f"The unboxed start drops as low as {fmt(min_start)}. Without the shipment "
         f"bounds, a single customer can absorb all capacity at each site and the "
         f"strengthened LP prices can make that heavily profitable. After ascent the "
@@ -109,7 +113,7 @@ def results_text(rows, fam):
             f"Both LP-price certificates pass in all {len(matched)} runs. CFL+ prices attain "
             f"the boxed base optimum immediately. Compact C+ prices do so in "
             f"{zero_mod}/{len(modular)} cases, and the hull improves on C+ by up to {fmt(hull)}. "
-            f"Boxed warm runs finish within {boxed_warm:.2f}\\% of the hull. The largest unboxed "
+            f"Boxed warm runs finish within {boxed_warm_upper:.2f}\\% of the hull. The largest unboxed "
             f"shortfalls are {max(plain):.2f}\\% cold and {max(post):.2f}\\% warm, and warm "
             f"beats cold in {warm_beats_cold}/{len(matched)} runs. The cover strengthens "
             f"{count_cover}/{len(matched)} bounds by up to {fmt(max_cover)}, with "
@@ -137,7 +141,10 @@ def results_text(rows, fam):
 
 def main():
     rows = [make_row(c, t) for c in load() for t in ("base", "modular")]
-    with (ROOT / "results/summary.csv").open("w", newline="") as file:
+    # Keep the originally submitted results unchanged during regeneration.
+    derived = ROOT / "generated"
+    derived.mkdir(exist_ok=True)
+    with (derived / "summary.csv").open("w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)

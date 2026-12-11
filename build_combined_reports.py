@@ -1,4 +1,4 @@
-"""Combine supplied 3+3-page reports with the revised six-page Part 3."""
+"""Combine the revised 3+3-page reports with the six-page Part 3."""
 import hashlib
 import json
 from pathlib import Path
@@ -26,12 +26,12 @@ def build():
     for target,last in zip(targets,[inputs[2],inputs[3]]):
         out=fitz.open()
         for d in [inputs[0],inputs[1],last]:out.insert_pdf(d)
-        toc=[[1,'Part 1: supplied report',1],[1,'Part 2: supplied report',4],
+        toc=[[1,'Part 1: revised report',1],[1,'Part 2: revised report',4],
              [1,'Part 3: revised report',7]]
         if len(out)>12:toc.append([1,'Part 3 evidence appendices',13])
         out.set_toc(toc)
         out.set_metadata({'title':'IEOR 262A Team 7: combined final report',
-                          'subject':'Unchanged supplied Parts 1/2 with revised Part 3'})
+                          'subject':'Revised Parts 1/2 and Part 3 with supporting appendices'})
         out.save(ROOT/target,garbage=4,deflate=True);counts[target]=len(out);out.close()
     assert counts['Team7_Final_Main.pdf']==12
     state=dict(source_sha256=hashes,target_sha256={n:sha(ROOT/n) for n in targets},pages=counts)

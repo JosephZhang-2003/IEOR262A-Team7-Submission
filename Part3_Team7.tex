@@ -143,7 +143,7 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Prediction and root protocol.} Cuts strengthen bounds but add LP/separation cost. All sets \texttt{Cuts=2}; Implied sets \texttt{ImpliedCuts=2} with \texttt{Cuts=0}. We record the last \texttt{MIPNODE\_OBJBND} with explored count zero and optimal node status: this is a global bound at that callback, not the current-node objective [G2]. Completion requires optimal termination or evidence of $\ge1$ explored node. P/A identifies primary 10-second/separate root-only 120-second sources; their times remain separate. Partial roots are excluded.
+\subtopic{Prediction and root protocol.} Cuts improve bounds but add work. All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. The last optimal-node \texttt{MIPNODE\_OBJBND} at zero explored nodes is a root-stage global-bound proxy, not necessarily the final root LP objective [G2]. We retain it only if root completion is observed. P/A identifies the 10-second primary or separate root-only source; partial roots and auxiliary times are excluded.
 \[
 \rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
 \rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
@@ -193,7 +193,7 @@ L & C$^+$ & 0/0 & 1.0 / 10.046 & 3/1 & 35.4 / 9.925\\
 }
 On 13 L cases with incumbents in both runs, paired mean gaps are 5.96\% $\to$ 1.52\% (baseline $\to$ all cuts); discovery is 25/36 $\to$ 13/36. This is not an unconditional ranking; Appendix H separates models. S node/time wins are 28/36 and 0/36.
 
-\subtopic{Links and covers.} CFL's $y_i=0\Rightarrow x_{ij}=0$ and $x_{ij}\le d_j$ at $y_i=1$ yield $x_{ij}\le d_jy_i$. C uses $s_i+\ell_i$, so one-variable implications need not recover its link (Appendix F). For CFL, $v_i=1-y_i$ gives $\sum_iq_iv_i\le\sum_iq_i-D$. If $\sum_{i\in K}q_i>\sum_iq_i-D$, a valid cover is $\sum_{i\in K}v_i\le|K|-1$ (\S5.5.4). Binary-activated flows also support flow covers. Cover/Flow cover appear in 14/59 of 72 logs. Separation and larger LPs can offset node savings (\S5.5.6, Definition 5.5.9); $\rho$ includes all root processing.
+\subtopic{Links and covers.} CFL's $y_i=0\Rightarrow x_{ij}=0$ and $x_{ij}\le d_j$ imply its links; C uses $s_i+\ell_i$ (Appendix F). Setting $v_i=1-y_i$ gives $\sum_iq_iv_i\le\sum_iq_i-D$: any $K$ with $\sum_{i\in K}q_i>\sum_iq_i-D$ yields the cover $\sum_{i\in K}v_i\le|K|-1$ (\S5.5.4). Cover/Flow cover appear in 14/59 of 72 logs. Separation and larger LPs may offset node savings (\S5.5.6, Definition 5.5.9).
 
 \newpage
 \topic{Part 3f Scaling and the separate long-budget confirmation}
@@ -250,13 +250,13 @@ C$^+$ & 413.5 [412.1, 422.4] & 571.3 [557.7, 573.7]\\
 }
 For this case, both linked formulations have smaller completed search trees but slower baseline medians (Appendix L): relaxation strength and total LP cost must be assessed together.
 
-\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1495 saved vectors; 29850/29850 consistency checks and 28/28 tests pass. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
+\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1495 saved vectors; 29850/29850 consistency checks pass; the archived run passed 28/28 tests. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
 
 Supplement hardware is INTEL(R) XEON(R) PLATINUM 8573C, 9.73 GiB RAM; Python 3.12.16, NumPy 2.3.5, Pyomo 6.11.0, Gurobi 14.0.0. One solver thread is used; timing repeats are serial and other grids use at most two processes. Each supplemental batch has separate metadata; both extensions match the recorded hardware/software and concurrency. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
 
-\subtopic{Submission scope.} Supplied Parts 1/2 contribute three pages each; their unchanged reports plus this six-page text form a twelve-page combined main report. Part 3's requirement under Responsibility rule (4) remains unaddressed at the team's request; the checklist identifies this item. The Git bundle records this revision's actual history; prior team history was not supplied.
+\subtopic{Submission scope.} Parts 1, 2 and 3 comprise three, three and six main-text pages. The revision-history bundle contains recorded snapshot and revision history; the team's earlier repository history was not supplied.
 {\small
-\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; course result numbers follow its references. [G1--G4] Gurobi \emph{Parameters}, \emph{Callback Codes}, \emph{MIP Logging}, and \emph{14.0 Changes}; URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib figures, Python files/tests, LaTeX/Tectonic typesetting, and PyMuPDF PDF checks. Supplied Parts 1/2 reports and code remain unchanged in \texttt{earlier\_parts/}.
+\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; course result numbers follow its references. [G1--G4] Gurobi \emph{Parameters}, \emph{Callback Codes}, \emph{MIP Logging}, and \emph{14.0 Changes}; URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib figures, Python files/tests, LaTeX/Tectonic typesetting, and PyMuPDF PDF checks. Revised Parts 1/2 sources, archived reports and code are in \texttt{earlier\_parts/}.
 
 \subtopic{Statement of contributions.}
 \textbf{Zitong Yu:} Responsible for Parts 3(a)--(b), including computing and comparing LP integrality gaps across formulations and capacity ratios, constructing a small example to explain the capacity-ratio effect, comparing baseline branch-and-bound runs with primal heuristics, analyzing node counts, runtimes and root gaps using the pruning conditions, and writing the corresponding analysis sections.
@@ -264,6 +264,8 @@ Supplement hardware is INTEL(R) XEON(R) PLATINUM 8573C, 9.73 GiB RAM; Python 3.1
 \textbf{Haotian Zhang:} Responsible for Parts 3(e)--(f), including conducting cut-generation and scaling experiments, comparing root bounds and gap closure across cut settings, relating implied-bound and cover cuts to the strengthened formulations, analyzing scaling results against enumeration, verifying overall numerical consistency, and writing the corresponding experimental and interpretation sections.
 
 \textbf{Yufei Li:} Responsible for Parts 3(c)--(d), including comparing branching rules, developing an independent heuristic and evaluating its MIP start, analyzing search strategies under different MIPFocus settings, recording first-incumbent times and plotting incumbent and bound trajectories, explaining branching-direction choices, and writing the corresponding algorithmic and computational analysis sections.
+
+\subtopic{AI disclosure.} OpenAI ChatGPT (Codex, GPT-6; finer version not recorded) assisted with grammar checking across the report and code improvements, including the Part 2 runner and report-generation scripts.
 }
 
 \ifdefined\mainonly

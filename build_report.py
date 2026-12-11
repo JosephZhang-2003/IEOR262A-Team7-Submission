@@ -607,6 +607,11 @@ def make():
         '- Historical original-S construction times lost by the former cache are missing; they are not reconstructed from another solve.\n'
         '- A time-limited incumbent is feasible, not a proof of optimality; the complete assigned nine-case grid does not establish a population-wide ranking.\n'
         '- Review the supplied team allocation and the course responsibility/submission requirements before submission.\n')
+    notes += ('\n## Final combined-report revision\n\n'
+        '- Consolidated the team-confirmed AI disclosure at the end of the main report.\n'
+        '- Corrected the Part 2 plan gap denominator, retained historical incumbents, and cited later certified optima.\n'
+        '- Restored the Part 2 report template, corrected sibling paths, and kept archived numerical evidence unchanged.\n'
+        '- Identified the root-stage callback as a proxy; all recorded bounds and experiment budgets are preserved.\n')
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 

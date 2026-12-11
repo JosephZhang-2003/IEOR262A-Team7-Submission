@@ -1,0 +1,140 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.70in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\topic}[1]{\vspace{4pt}{\large\bfseries #1}\par\vspace{2pt}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Capacitated Facility Location}\\[3pt]
+{\large Part 1 Modeling and Stronger Formulations}\\[5pt]
+IEOR 262A \quad Fall 2026 \quad Team 7 \quad Track C\\[2pt]
+Zitong Yu, Haotian Zhang, Yufei Li \quad November 22 2026
+\end{center}
+\vspace{-3pt}
+Customer-level opening links preserve all integer feasible solutions and strengthen the LP relaxation. We formulate the base and modular-capacity models, prove validity and a local convex-hull result, and verify them on an assigned family S instance.
+
+\topic{Part 1a Models and implementation}
+Let $I$ index sites and $J$ customers. Site $i$ has opening cost $f_i$ and capacity $q_i$; customer $j$ has demand $d_j>0$; $c_{ij}$ is shipping cost per unit. In the base model, $y_i$ indicates opening and $x_{ij}$ is shipment quantity. Following the project handout [H],
+\begin{equation}\tag{CFL}
+\begin{aligned}
+\min\quad &\sum_{i\in I}f_i y_i+\sum_{i\in I}\sum_{j\in J}c_{ij}x_{ij}\\
+\text{s.t.}\quad &\sum_{i\in I}x_{ij}=d_j &&j\in J,\\
+&\sum_{j\in J}x_{ij}\le q_i y_i &&i\in I,\\
+&y_i\in\{0,1\},\quad x_{ij}\ge0 &&i\in I,\ j\in J.
+\end{aligned}
+\end{equation}
+Demand may be split across sites. The LP relaxation replaces $y_i\in\{0,1\}$ by $0\le y_i\le1$. Nonnegativity and demand already imply $x_{ij}\le d_j$.
+
+\textbf{Track C modular capacity.} Each site is closed, small, or large. Let $s_i,\ell_i$ be the binary small/large indicators; the generator sets $q_i^{(2)}=2q_i$ and $f_i^{(2)}=\operatorname{round}(1.6f_i)$. The extension is
+\begin{equation}\tag{C}
+\begin{aligned}
+\min\quad &\sum_i(f_i s_i+f_i^{(2)}\ell_i)+\sum_{i,j}c_{ij}x_{ij}\\
+\text{s.t.}\quad &\sum_i x_{ij}=d_j &&j\in J,\\
+&\sum_jx_{ij}\le q_i s_i+q_i^{(2)}\ell_i &&i\in I,\\
+&s_i+\ell_i\le1 &&i\in I,\\
+&s_i,\ell_i\in\{0,1\},\quad x_{ij}\ge0 &&i\in I,\ j\in J.
+\end{aligned}
+\end{equation}
+The three integer states are exactly $(s_i,\ell_i)=(0,0),(1,0),(0,1)$. This is a linear mixed-integer program; its LP relaxes both indicators to $[0,1]$.
+
+\textbf{Implementation and original predictions.} The recorded predictions were nondecreasing LP bounds, unchanged integer optima within each pair, and a modular optimum no larger than the base optimum (small-only solutions remain feasible). No monotonic runtime prediction was made. These records are unchanged. The Pyomo instance uses Team 7's seed 701, family S ($20$ sites, $80$ customers), ratio 4. All runs use $\texttt{Presolve=0}$, $\texttt{Cuts=0}$, $\texttt{Heuristics=0}$.
+
+{\small
+\textbf{Sources.} [H] IEOR 262A project handout, Fall 2026, Part 1; supplied \texttt{cfl\_data.py} (unchanged) and \texttt{cfl\_model.py} (starting model). [N] A. Atamt\"urk, \emph{A Graduate Course in Mathematical Optimization}, October 28, 2026, Proposition 2.4.1(a), Definitions 2.4.2, 2.4.3 and 2.10.1. Values come from saved Pyomo/Gurobi runs.
+}
+
+\newpage
+\topic{Part 1b Valid strengthenings and strictness}
+\textbf{Base problem.} Add the customer-level opening links
+\begin{equation}\label{eq:base-link}
+x_{ij}\le d_jy_i,\qquad i\in I,\ j\in J,
+\end{equation}
+and call the result $\mathrm{CFL}^{+}$. If $y_i=0$, capacity and nonnegativity force $x_{ij}=0$. If $y_i=1$, demand and nonnegativity give $x_{ij}\le d_j$. Thus every integer feasible solution satisfies \eqref{eq:base-link}; the entire integer feasible set and objective are preserved.
+
+\textbf{Fractional extreme point cut off.} With one site and customer, $q=20,d=10$, the point $(x,y)=(10,1/2)$ satisfies $x=d=qy$ but violates \eqref{eq:base-link}: $10>5$. It pays half the opening cost while supplying all demand. It is an extreme point: demand fixes $x=10$ and feasibility forces $y\ge1/2$, so any strict convex combination yielding this point must use the same point twice (Definition 2.10.1 [N]). The original LP therefore does not imply the link in general.
+
+\textbf{Track C.} Define $C^{+}$ by adding
+\begin{equation}\label{eq:mod-link}
+x_{ij}\le d_j(s_i+\ell_i),\qquad i\in I,\ j\in J.
+\end{equation}
+For integer indicators, $s_i+\ell_i$ equals zero or one. If zero, capacity forces $x_{ij}=0$; if one, demand gives $x_{ij}\le d_j$. Thus \eqref{eq:mod-link} preserves every integer solution. With $q=20,q^{(2)}=40,d=10$, the LP points $(x,s,\ell)=(10,1/2,0)$ and $(10,0,1/4)$ satisfy demand, capacity and exclusivity but violate the link. Each pays for a fractional module while shipping all demand.
+
+\textbf{Violations in the assigned instance.} The original LP solutions also violate the links. The table uses zero-based indices; opening fraction means $y_i$ for CFL and $s_i+\ell_i$ for C. Values are independently read from the saved CSVs.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+Model & $(i,j)$ & $x_{ij}$ & Opening fraction & Link RHS & Violation\\
+\midrule
+$\mathrm{CFL}$ & $(4,70)$ & 34 & 0.196787 & 6.690763 & 27.309237 \\
+$C$ & $(4,70)$ & 34 & 0.098394 & 3.345382 & 30.654618 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The modular witness has $s_{4}=0$ and $\ell_{4}=0.098394$. In both rows the site supplies the customer's full demand while paying part of the relevant opening cost.
+
+\textbf{Implication and bound comparisons.} Both original LPs imply $x_{ij}\le d_j$. They do not imply their respective opening links in general, as the examples show; the strengthened LPs imply those links by construction. Summing demand and capacity gives the LP-redundant row
+\[
+D:=\sum_jd_j=\sum_{i,j}x_{ij}\le\sum_iq_iy_i.
+\]
+The modular analogue $\sum_i(q_i s_i+q_i^{(2)}\ell_i)\ge D$ follows identically. Neither total-capacity row is used as the strict strengthening.
+
+Let $z^*_{\rm IP}$ and $z^*_{C,\rm IP}$ be the base and modular integer optima. Feasible-set containment and integer equivalence imply
+\[
+z_{\rm LP}^{\rm CFL}\le z_{\rm LP}^{\mathrm{CFL}^{+}}\le z^*_{\rm IP},
+\qquad
+z_{\rm LP}^{C}\le z_{\rm LP}^{C^{+}}\le z^*_{C,\rm IP}.
+\]
+The base and modular integer optima need not equal each other. The exact convex-hull theorem below concerns the single-binary facility set in Part 1c.
+
+\textbf{Track C scope.} Compact $C^+$ is valid, without a complete modular-hull claim. A full modular local hull uses separate small/large flows with capacity and customer perspective bounds for each mode, then sums the flows. This distinction matters for the later Lagrangian comparison.
+
+\newpage
+\topic{Part 1c The convex hull of one facility}
+Let $X=\{(x,y)\in\R^{|J|}\times\{0,1\}:\sum_jx_j\le qy,\ 0\le x_j\le d_j\}$. Then
+\vspace{3pt}
+\begin{equation}\label{eq:hull}
+\conv(X)=Q:=\bigl\{(x,y):0\le y\le1,\ 0\le x_j\le d_jy\ (j\in J),\ {\textstyle\sum_j}x_j\le qy\bigr\}.
+\end{equation}
+\textbf{Proof.} The inequalities of $Q$ are valid for $X$ by the two-case argument above. As an intersection of halfspaces, $Q$ is convex (Proposition 2.4.1(a) [N]); hence $\conv(X)\subseteq Q$ by Definition 2.4.3 [N]. Conversely, take $(x,y)\in Q$. If $y=0$, the links force $x=0$, so $(x,y)\in X$. If $y>0$, then $\widehat{x}=x/y$ satisfies $0\le\widehat{x}_j\le d_j$ and $\sum_j\widehat{x}_j\le q$. Thus $(\widehat{x},1)\in X$, and
+\((x,y)=y(\widehat{x},1)+(1-y)(0,0)\in\conv(X)\) by Definitions 2.4.2 and 2.4.3 [N]. This proves the reverse inclusion and \eqref{eq:hull}.
+
+\textbf{Local and global comparison.} Each facility block of $\mathrm{CFL}^{+}$ is exactly $Q$. Intersecting these local hulls with demand equations need not give the global integer hull. In this instance, $z_{\rm LP}^{\mathrm{CFL}^+}=49,564.63<51,056.85=z^*_{\rm IP}$ certifies a remaining global integrality gap. A fractional feasible point alone would not prove this: convex combinations of integer points may have fractional coordinates.
+
+\topic{Numerical results and consistency checks}
+Seed 701 has $D=1515$, small capacity 6059 and actual ratio 3.999340. 8 of 8 solves proved optimal (status: optimal). Gap is $(z^*_{\rm IP}-z_{\rm LP})/z^*_{\rm IP}$; nodes, simplex iterations and Gurobi runtime refer to the IP.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model & LP bound & IP optimum & LP gap & Nodes & Iterations & Seconds\\
+\midrule
+$\mathrm{CFL}$ & 43,405.33 & 51,056.85 & 14.99\% & 103 & 1,516 & 0.071 \\
+$\mathrm{CFL}^{+}$ & 49,564.63 & 51,056.85 & 2.92\% & 40 & 3,046 & 0.193 \\
+$C$ & 37,275.00 & 50,744.69 & 26.54\% & 289 & 3,366 & 0.155 \\
+$C^{+}$ & 49,431.46 & 50,744.69 & 2.59\% & 196 & 10,462 & 0.655 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The recorded bound and integer-equivalence predictions hold. The strengthened LPs have 4 (base) and 4 (modular) fractional opening variables. Both strengthenings explore fewer nodes but require more simplex iterations, consistent with extra LP work outweighing a smaller tree. These subsecond timings establish no general speed ordering. The base optimum opens $\{2, 3, 5, 9\}$; C uses small modules $\{5, 9, 13\}$ and large module $\{16\}$ (zero-based).
+
+\textbf{Checks and reproduction.} CSVs satisfy applicable model constraints and reproduce objectives. Maximum feasibility residual: $5.7\times10^{-14}$ overall, $0$ for IPs (tolerance $10^{-5}$). The archived 17-test run passed, covering saved solutions, counterexamples, log consistency and report data flow. Logs, LPs and solutions are included. Python 3.12.14, Pyomo 6.11.0, Gurobi 14.0.0; 1 thread, seed 0, MIP gaps 0/0, limit 120 s.
+
+\topic{Statement of contributions}
+\textbf{Zitong Yu:} Responsible for Part 1(a), including formulating and implementing the base CFL and Track C models in Pyomo, solving their LP relaxations and integer programs, and writing the corresponding modeling and implementation section.
+
+\textbf{Haotian Zhang:} Responsible for Part 1(b), including implementing the strengthened formulations, proving the validity of the added inequalities, constructing fractional counterexamples, conducting the corresponding LP and IP experiments, and writing the strengthening and analysis section.
+
+\textbf{Yufei Li:} Responsible for Part 1(c), including the single-facility convex-hull characterization and proof, comparison with strengthened formulations, verification of LP/IP objectives, integrality gaps, feasibility and agreement between saved solutions and logs, and report consistency review.
+
+\end{document}

@@ -1,0 +1,99 @@
+\RequirePackage{fix-cm}
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.61in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\newcommand{\topic}[1]{\vspace{2pt}{\large\bfseries #1}\par\vspace{1pt}}
+\newcommand{\subtopic}[1]{\textbf{#1}}
+\begin{document}
+\noindent IEOR 262A \hfill Fall 2026\par
+\topic{Part 2. Lagrangian relaxation}
+Team 7 $\cdot$ Track C, modular capacity $\cdot$ seeds 701, 702, 703 and ratios 2, 4, 8
+
+\subtopic{(a) Site subproblems.} Write $g_j(x)=d_j-\sum_i x_{ij}$ and use free $\lambda_j$. For site $i$ and mode $k$ (closed, small, and for Track C also large), let $Q_{ik}$ and $F_{ik}$ denote capacity and cost, both zero when closed. Then
+\[
+w(\lambda)=\lambda^\top d+\sum_i\min_k h_{ik}(\lambda),\qquad
+h_{ik}(\lambda)=F_{ik}+\min\left\{\sum_j(c_{ij}-\lambda_j)x_{ij}:\ \sum_jx_{ij}\le Q_{ik},\ 0\le x_{ij}\le d_j\right\}.
+\]
+The relaxed feasible set is a product of site sets. Treat one customer's $d_j$ units as a fractional item with density $\lambda_j-c_{ij}$. By Remark 5.3.3, fill in descending positive density order, possibly taking part of the last item. Compare each open-mode cost with zero and, for Track C, compare both module sizes. Without the shipment bounds, put all capacity on one minimum reduced-cost customer if its cost is negative.
+
+\subtopic{(b) Concavity and supergradient.} For any two multipliers and $t\in[0,1]$, every feasible site plan gives $L(x,y,t\lambda+(1-t)\mu)\ge t w(\lambda)+(1-t)w(\mu)$. Minimizing gives concavity (Prop. 4.8.2). At a minimizing plan $(\bar x,\bar y)$ for $\lambda$,
+$w(\mu)\le L(\bar x,\bar y,\mu)=w(\lambda)+g(\bar x)^\top(\mu-\lambda)$; hence $g(\bar x)$ is a supergradient, including at ties (Prop. 4.9.1).
+
+\subtopic{(c)--(d) Ascent and exact reference values.} Use Sec. 4.9.2 with $\lambda^{t+1}=\lambda^t+\alpha_tg^t$ and free multipliers. With exact LP target $T$, use $\alpha_t=1.6(T-w(\lambda^t))/\|g^t\|^2$. For the cover and runs without an LP target, use $\alpha_t=0.8\sqrt{|J|}/[(1+t/20)^{0.8}\|g^t\|]$. Stop at $g^t=0$, within $10^{-6}$ of an available target, or after 2,000 updates (300 for cover). Save the maximum evaluated value. Part (d) also evaluates each oracle from the strengthened LP's demand prices.
+
+An affine minimum is unchanged by convexifying the remaining set. Reimposing demand on the product of site hulls and using LP duality (Prop. 4.8.3 and Thm. 3.6.2) gives $\max_\lambda w(\lambda)$, attained at the corresponding LP's demand prices. With shipment bounds, Part 1(c) gives the CFL$^+$ LP hull. Without them, $x_i/y_i$ for $y_i>0$ proves that capacity and $0\le y_i\le1$ describe the base site hull. For Track C, the unboxed hull has capacity $q_i y_i^s+q_i^{(2)}y_i^\ell$: split shipments proportionally to scaled capacities. The boxed hull uses $x_i=x_i^s+x_i^\ell$ with separate capacities $\sum_jx_{ij}^k\le Q_{ik}y_i^k$, links $0\le x_{ij}^k\le d_jy_i^k$, $k\in\{s,\ell\}$, and $y_i^s+y_i^\ell\le1$. Normalize each positive-weight shipment by its mode weight and assign the remaining weight to the closed plan. We solve this extended LP for the boxed reference.
+
+\subtopic{(e) Capacity cover.} Summing demand and capacity gives $\sum_iq_iy_i\ge D=\sum_jd_j$ even in the CFL LP. After relaxing demand the row couples choices: minimize $\sum_i h_{i1}y_i$ subject to $\sum_iq_iy_i\ge D$ and binary $y$. With $v_i=1-y_i$, this is the maximization knapsack of Definition 5.1.2, with profits $h_{i1}$ and capacity $\sum_iq_i-D$, up to an objective constant and sign. Track C chooses one mode per site. Both are solved exactly with $V_i(b)=\min_k\{h_{ik}+V_{i+1}((b-Q_{ik})_+)\}$, terminal $V_{|I|+1}(0)=0$, $V_{|I|+1}(b>0)=+\infty$, followed by backtracking from $b=D$. The cover removes integer plans before convexification and can raise the dual (Prop. 4.8.1 gives the lower-bound direction). For two sites with $q_i=f_i=6$, zero unit cost and $D=10$, the LP and boxed dual equal 10; the cover forces both sites open, giving 12 at $\lambda=0$.
+
+\subtopic{Sources.} IEOR 262A project handout and starter generator; Atamt\"urk, \emph{A Graduate Course in Mathematical Optimization} (Nov. 21, 2026); Team 7 Part 1 models; Balas (1998), disaggregation. Python/NumPy implement the oracles; Pyomo 6.11 and Gurobi 14.0 solve benchmarks with Presolve=Cuts=Heuristics=0, one thread, and IP limits from 120 to 240 seconds (per case in the CSV). The modular extended hull uses barrier without crossover and tolerance $10^{-11}$. Numerical results are from recorded runs.
+
+\newpage
+\topic{Family S results}
+\subtopic{Reading the tables.} LP and LP$^+$ are the Part 1 formulations; Hull is the boxed-dual reference; LP is the unboxed-dual reference. Cold B/U are best zero-start boxed/unboxed values. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate from $U_0$. Cover is the best boxed value with the capacity row. Costs are rounded to one decimal.
+\newcommand{\resulttable}[1]{{\fontsize{7.4}{8.8}\selectfont\setlength{\tabcolsep}{2.3pt}\begin{center}\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Seed/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U & $B_0$ & $U_0$ & Warm U & Cover\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\par\smallskip\subtopic{Base CFL}\par
+\resulttable{701/2 & 56,695.1 & 58,304.2 & 58,304.2 & 59,791.2 & 58,304.2 & 56,639.3 & 58,304.2 & 44,749.1 & 56,541.8 & 58,656.2 \\
+701/4 & 43,405.3 & 49,564.6 & 49,564.6 & 51,056.9 & 49,551.0 & 43,390.3 & 49,564.6 & -8,460.6 & 43,383.2 & 50,448.4 \\
+701/8 & 34,398.7 & 49,974.1 & 49,974.1 & 50,429.5 & 49,968.6 & 34,352.9 & 49,974.1 & -114,069.6 & 34,367.2 & 50,310.7 \\
+702/2 & 57,023.5 & 58,053.5 & 58,053.5 & 59,614.4 & 58,053.2 & 56,987.8 & 58,053.5 & 43,778.0 & 57,008.3 & 58,715.9 \\
+702/4 & 43,893.5 & 50,719.9 & 50,719.9 & 51,777.0 & 50,719.9 & 43,809.8 & 50,719.9 & -2,690.2 & 43,859.7 & 51,380.6 \\
+702/8 & 34,655.2 & 49,237.5 & 49,237.5 & 49,676.9 & 49,237.4 & 34,576.0 & 49,237.5 & -130,060.7 & 34,527.2 & 49,646.3 \\
+703/2 & 63,204.5 & 64,400.2 & 64,400.2 & 65,198.9 & 64,400.2 & 63,113.6 & 64,400.2 & 49,461.8 & 63,196.0 & 64,942.2 \\
+703/4 & 47,777.5 & 52,444.8 & 52,444.8 & 54,145.1 & 52,440.6 & 47,711.6 & 52,444.8 & -4,266.9 & 47,648.6 & 53,433.1 \\
+703/8 & 37,812.8 & 48,964.4 & 48,964.4 & 49,124.0 & 48,956.2 & 37,695.3 & 48,964.4 & -139,933.6 & 37,793.1 & 49,123.9 \\}
+\par\smallskip\subtopic{Track C}\par
+\resulttable{701/2 & 47,469.8 & 52,363.2 & 53,158.4 & 53,660.4 & 53,151.1 & 47,453.0 & 52,363.2 & -6,283.4 & 47,466.3 & 53,458.8 \\
+701/4 & 37,275.0 & 49,431.5 & 49,564.6 & 50,744.7 & 49,552.1 & 37,217.0 & 49,431.5 & -125,035.8 & 37,187.6 & 50,290.7 \\
+701/8 & 29,974.6 & 48,462.5 & 49,708.5 & 50,272.2 & 49,704.3 & 29,912.0 & 48,462.5 & -348,884.1 & 29,951.9 & 50,103.3 \\
+702/2 & 48,049.6 & 54,302.3 & 54,756.3 & 55,577.2 & 54,754.3 & 47,975.7 & 54,302.3 & 3,607.5 & 48,029.5 & 54,912.4 \\
+702/4 & 37,623.5 & 50,013.7 & 50,368.2 & 51,777.0 & 50,367.4 & 37,541.3 & 50,013.7 & -96,404.7 & 37,525.2 & 51,344.4 \\
+702/8 & 30,173.5 & 48,689.0 & 49,237.5 & 49,676.9 & 49,237.4 & 30,096.7 & 48,689.0 & -409,442.9 & 30,136.1 & 49,645.4 \\
+703/2 & 52,065.0 & 56,344.0 & 56,397.8 & 57,246.0 & 56,397.8 & 51,963.4 & 56,344.0 & 438.6 & 52,062.8 & 56,775.3 \\
+703/4 & 41,054.9 & 51,224.1 & 51,574.5 & 51,846.4 & 51,568.6 & 40,911.2 & 51,224.1 & -108,701.1 & 40,968.4 & 51,846.4 \\
+703/8 & 32,791.7 & 48,964.1 & 48,964.4 & 49,124.0 & 48,955.5 & 32,657.1 & 48,964.1 & -421,241.4 & 32,648.9 & 49,123.8 \\}
+
+\subtopic{Predictions and observations.} We expected boxed and unboxed duals to match their respective LP-hull and original-LP references, and CFL$^+$ prices to attain the boxed base bound immediately. Compact modular prices need not attain the full modular hull. We expected unboxed warm starts to need further ascent and the cover to improve at least one ratio-2 instance. Both LP-price certificates agree with their reference values in all 18 runs. CFL+ prices attain the boxed base optimum at iteration 0. Compact C+ prices attain the boxed modular optimum immediately in 0/9 cases, and the full hull raises the C+ LP value by up to 1,246.0. The best boxed warm iterates finish within 0.01\% of the hull. The unboxed start drops as low as -421,241.4. Without the shipment bounds, a single customer can absorb all capacity at each site and the strengthened LP prices can make that heavily profitable. After ascent the largest unboxed warm shortfall is 0.44\%. Warm beats cold in 11/18 unboxed runs. The largest cold shortfalls are 0.03\% boxed and 0.41\% unboxed. The cover improves on the exact boxed reference in 18/18 runs, by up to 988.3. It improves at the exact boxed starting prices in 0/18 runs. When the value is unchanged, a minimizing opening pattern still meets the cover there. Further ascent can find prices where the removed patterns matter. Ratio 2 improves in 6/6 runs. The cover removes some least-cost opening patterns whose total capacity cannot serve all demand, including patterns at ratios 4 and 8. Aggregate supply across all candidate sites does not determine the capacity of the open set chosen by the relaxation. Gurobi proves 18/18 IP optima.
+
+\subtopic{Consistency checks.} The oracle and supergradient inequality are checked by enumerating shipments and opening modes on a small integral-capacity instance. Tests also recover the Part 1 S/701/4 objectives and verify the modular hull benchmark and strict-cover example. Across both sizes, 36/36 track/instance records pass their available checks. Each saved best bound is reevaluated at its saved multiplier and checked against its trace.
+
+\newpage
+\topic{Family L results and Part 3 plan}
+\par\smallskip\subtopic{Base CFL}\par
+\resulttable{701/2 & 286,928.7 & 288,476.0 & 288,476.0 & 288,956.9 & 288,475.6 & 286,417.6 & 288,476.0 & 255,267.1 & 286,816.5 & 288,476.0 \\
+701/4 & 209,842.3 & 218,826.7 & 218,826.7 & 219,295.0 & 218,824.1 & 209,389.9 & 218,826.7 & 79,088.3 & 209,773.1 & 218,826.7 \\
+701/8 & 159,492.9 & 189,091.2 & 189,091.2 & 190,095.0 & 189,080.4 & 158,960.3 & 189,091.2 & -242,284.7 & 159,175.9 & 189,091.2 \\
+702/2 & 299,144.5 & 300,448.4 & 300,448.4 & 301,109.5 & 300,448.1 & 298,769.8 & 300,448.4 & 273,553.6 & 299,025.0 & 300,448.4 \\
+702/4 & 221,022.1 & 229,872.6 & 229,872.6 & 230,665.5 & 229,867.8 & 220,617.1 & 229,872.6 & 112,473.1 & 220,792.2 & 229,872.6 \\
+702/8 & 168,349.6 & 195,904.0 & 195,904.0 & 197,300.8 & 195,892.7 & 168,025.6 & 195,904.0 & -208,212.6 & 167,701.0 & 195,904.0 \\
+703/2 & 272,798.1 & 274,779.8 & 274,779.8 & 275,288.1 & 274,778.6 & 272,257.6 & 274,779.8 & 244,526.3 & 272,693.0 & 274,779.8 \\
+703/4 & 201,034.3 & 208,634.0 & 208,634.0 & 209,474.6 & 208,630.5 & 200,420.4 & 208,634.0 & 99,993.7 & 200,893.4 & 208,683.3 \\
+703/8 & 153,183.1 & 184,304.0 & 184,304.0 & 187,942.3$^\dagger$ & 184,272.2 & 152,467.3 & 184,304.0 & -219,304.0 & 153,041.7 & 184,320.3 \\}
+\par\smallskip\subtopic{Track C}\par
+\resulttable{701/2 & 232,396.2 & 240,664.4 & 240,706.3 & 241,515.5 & 240,703.2 & 231,938.8 & 240,664.4 & 108,715.1 & 232,145.3 & 240,794.9 \\
+701/4 & 175,685.1 & 204,093.2 & 204,614.0 & 205,690.8 & 204,596.5 & 174,971.1 & 204,093.2 & -200,653.4 & 175,154.4 & 204,614.0 \\
+701/8 & 134,884.9 & 185,864.7 & 188,104.4 & 188,550.5 & 188,076.9 & 133,830.9 & 185,864.7 & -1,085,704.2 & 133,851.2 & 188,104.4 \\
+702/2 & 244,364.2 & 252,645.0 & 252,650.7 & 253,329.3 & 252,647.3 & 243,880.4 & 252,645.0 & 133,977.1 & 244,062.9 & 252,650.7 \\
+702/4 & 185,346.8 & 211,553.8 & 211,993.3 & 212,729.7 & 211,979.4 & 184,655.0 & 211,553.8 & -168,498.2 & 184,763.3 & 211,993.3 \\
+702/8 & 142,205.0 & 192,423.8 & 194,787.1 & 195,892.3 & 194,773.3 & 140,754.1 & 192,431.6 & -928,308.1 & 141,351.1 & 194,837.0 \\
+703/2 & 222,353.8 & 229,088.6 & 229,105.0 & 229,924.1 & 229,100.4 & 221,675.8 & 229,088.6 & 125,565.8 & 222,203.9 & 229,105.0 \\
+703/4 & 168,548.0 & 197,402.2 & 198,223.6 & 199,583.4 & 198,190.9 & 167,696.8 & 197,402.2 & -209,818.6 & 168,039.2 & 198,223.6 \\
+703/8 & 129,701.6 & 182,593.9 & 184,262.8 & 188,940.5$^\dagger$ & 184,235.6 & 128,315.8 & 182,593.9 & -1,078,547.4 & 128,810.7 & 184,262.8 \\}
+
+Both LP-price certificates pass in all 18 runs. CFL+ prices attain the boxed base optimum immediately. Compact C+ prices do so in 0/9 cases, and the hull improves on C+ by up to 2,363.3. Boxed warm runs finish within 0.02\% of the hull. The largest unboxed shortfalls are 1.07\% cold and 0.77\% warm, and warm beats cold in 17/18 runs. The cover strengthens 4/18 bounds by up to 88.6, with 0/18 increases at the starting prices. Gurobi proves 16/18 IP optima. $^\dagger$ marks a feasible time-limit incumbent. The IP intervals from the solver's lower and upper bounds are 703/8 CFL [185,011.5, 187,942.3], 703/8 Track C [183,780.5, 188,940.6].
+
+\subtopic{Updated integer references.} The $\dagger$ values and intervals above describe the original Part 2 time-limited runs. Subsequent Part 3 runs proved the L/703/8 optima: $186{,}606.79$ for CFL and $185{,}908.94$ for C (Appendix A, R35--R36). The historical runs have not been reclassified.
+
+\subtopic{Part 3 plan.} For each family, seed, ratio and formulation, compare LP gaps $(z^*_{\rm IP}-z^*_{\rm LP})/z^*_{\rm IP}$ and explain the effect of capacity ratio with a small example. Compare baseline, primal heuristics, branching, a feasible MIP start, \texttt{MIPFocus=1/3}, and \texttt{Cuts=2}/\texttt{ImpliedCuts=2}; retain bounds, nodes, time, first-incumbent time and search plots. Finally compare scaling with $2^{|I|}$ enumeration and retain limit statuses.
+
+\subtopic{Statement of contributions.} \textbf{Zitong Yu:} Parts 2(a)--(b), including site subproblems, greedy rule, concavity, and the supergradient proof. \textbf{Haotian Zhang:} Part 2(e), including the aggregate capacity constraint, knapsack subproblem, lower-bound comparisons, consistency and Part 3 plan. \textbf{Yufei Li:} Parts 2(c)--(d), including subgradient implementation, experiments, LP-bound comparisons, and LP-price initialization.
+\end{document}

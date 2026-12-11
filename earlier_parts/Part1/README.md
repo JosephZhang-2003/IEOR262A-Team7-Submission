@@ -6,7 +6,7 @@ Reported instance: family S, 20 facilities, 80 customers, capacity ratio paramet
 
 ## Submission contents
 
-- `Part1_Team7.pdf`: the final three-page report, including the models, proofs, numerical results, sources, AI disclosure, and individual contributions.
+- `Part1_Team7.pdf`: the revised three-page component, identical to `../Part1_Team7.pdf`; the final AI statement appears once at the end of the combined main report.
 - `cfl_part1.py`: Pyomo formulations and the experiment driver for CFL, CFL+, modular C, and C+.
 - `cfl_data.py`: the instructor-provided instance generator, unchanged.
 - `test_part1.py`: eight model and solution consistency tests.
@@ -40,4 +40,4 @@ This solves the LP relaxation and integer program for each of the four formulati
 
 All LP/IP solves use `Presolve=0`, `Cuts=0`, and `Heuristics=0`. Additional settings are `Threads=1`, `Seed=0`, `MIPGap=0`, `MIPGapAbs=0`, and `TimeLimit=120` seconds. Timing and search statistics can differ across runs; compare objective values and use the statistics from the same run together.
 
-The submitted report and experiment records are unchanged. All three member names and their contribution statements appear in the report. The report-check fixtures are included so that the full set of 17 tests can be run from this package.
+The original experiment records are unchanged. The revised report component is regenerated from the current template and saved evidence. All three member names and their contribution statements appear in the report. The report-check fixtures are included so that the full set of 17 tests can be run from this package.

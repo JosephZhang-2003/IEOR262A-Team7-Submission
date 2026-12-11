@@ -2,10 +2,6 @@
 \usepackage[margin=0.70in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,array}
 \usepackage{microtype}
-\pdfmapfile{+cm.map}
-\pdfmapfile{+cmextra.map}
-\pdfmapfile{+symbols.map}
-\pdfmapfile{+latxfont.map}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\abovedisplayskip}{5pt}
@@ -52,7 +48,7 @@ The three integer states are exactly $(s_i,\ell_i)=(0,0),(1,0),(0,1)$. This is a
 \textbf{Implementation and original predictions.} The recorded predictions were nondecreasing LP bounds, unchanged integer optima within each pair, and a modular optimum no larger than the base optimum (small-only solutions remain feasible). No monotonic runtime prediction was made. These records are unchanged. The Pyomo instance uses Team @@TEAM@@'s seed @@SEED@@, family @@FAMILY@@ ($@@SITES@@$ sites, $@@CUSTOMERS@@$ customers), ratio @@RATIO@@. All runs use $\texttt{Presolve=0}$, $\texttt{Cuts=0}$, $\texttt{Heuristics=0}$.
 
 {\small
-\textbf{Sources and assistance.} [H] IEOR 262A project handout, Fall 2026, Part 1; supplied \texttt{cfl\_data.py} (unchanged) and \texttt{cfl\_model.py} (starting model). [N] A. Atamt\"urk, \emph{A Graduate Course in Mathematical Optimization}, October 28, 2026, Proposition 2.4.1(a), Definitions 2.4.2, 2.4.3 and 2.10.1. Python standard-library tools handle files/tests; LaTeX typesets the report. @@AI_PLATFORM@@ (@@AI_MODEL@@; finer version not exposed) assisted with formulations and proofs in Parts 1a--1c, \texttt{cfl\_part1.py}, the test files, and report generation in \texttt{make\_report.py}, \texttt{report\_evidence.py} and the template. Values come from actual saved Pyomo/Gurobi runs; the team remains responsible for the submission.
+\textbf{Sources.} [H] IEOR 262A project handout, Fall 2026, Part 1; supplied \texttt{cfl\_data.py} (unchanged) and \texttt{cfl\_model.py} (starting model). [N] A. Atamt\"urk, \emph{A Graduate Course in Mathematical Optimization}, October 28, 2026, Proposition 2.4.1(a), Definitions 2.4.2, 2.4.3 and 2.10.1. Values come from saved Pyomo/Gurobi runs.
 }
 
 \newpage
