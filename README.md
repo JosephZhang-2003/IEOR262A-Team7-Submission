@@ -20,9 +20,14 @@ component PDFs use the page numbers of their positions in the combined report.
   zero-open-node log objective. The values match to display precision in 126
   cases and differ in 18. The last printed line is a snapshot; neither value
   alone certifies the final post-cut root LP objective.
-- Added `collect_root_lp.py` to capture the relaxation-vector objective in a
-  fresh Gurobi run. The saved historical runs did not record that objective,
-  and no new Gurobi measurement is claimed in this report revision.
+- Reran all 144 S/L cut-setting combinations in Gurobi 14.0 with a uniform
+  300-second root-only diagnostic cap, one solver thread and at most two
+  processes. All roots completed. The new root LP values are evaluated from
+  the last optimal root relaxation vector, independently reconstructed and
+  checked against demand, capacity, linking and domain constraints. Complete
+  vectors, callback histories, logs, settings, input hashes and completion
+  witnesses are included. These are floating-point values at solver precision,
+  not exact rational certificates.
 - Unified the three parts' body type, margins, title and heading styles, and
   made page numbering continuous through the appendices. Wide result tables
   use smaller type so that their columns fit.
@@ -37,9 +42,11 @@ component PDFs use the page numbers of their positions in the combined report.
   tests with the supplied `earlier_parts/Part1` directory. Report regeneration
   writes its derived summary to `earlier_parts/Part2/generated/` rather than
   overwriting the historical `results/summary.csv`.
-- Clarified the Part 3 root callback as a root-stage global-bound proxy; no
-  callback value, solver result, numerical experiment, or assigned solver
-  setting was changed.
+- Replaced the cut section's proxy-based LP table and closure calculations
+  with the fresh vector-based LP objectives. Appendix F shows individual LPs;
+  Appendix M separates historical proxies, fresh global bounds and fresh LP
+  objectives. Every original experiment, proxy, timeout and timing is retained
+  unchanged; the diagnostic runtimes do not replace strategy runtimes.
 - Preserved the previously supplied revision-history bundle and added this
   actual revision. The team's earlier original repository history was not
   present in the supplied material and is not invented here.
@@ -76,15 +83,18 @@ python -m unittest -v test_readable_tables
 
 Those checks use saved evidence and NumPy; they do not require a Gurobi
 license. The original 17-test Part 1 and 28-test Part 3 transcripts document
-runs in the earlier recorded environment; a transcript is not a claim that the
-full suite was rerun during this report revision. The full optimization tests
-and large instances require Pyomo, Gurobi and an unrestricted academic license.
+earlier runs. This revision also reruns the complete current Part 3 suite,
+including optimization tests and new vector-evidence checks; its transcript is
+`results/exact_root_lp_test_results.txt`. Full optimization tests and large
+instances require Pyomo, Gurobi and an unrestricted academic license.
 
 The 144-case root log audit and offline callback-arithmetic checks are:
 
 ```bash
 python audit_root_measurements.py
 python -m unittest -v tests/test_root_lp_measure.py
+python analyze_exact_root_lp.py
+python -m unittest discover -s tests -v
 ```
 
 To collect a **new** final root relaxation objective for one case, use an
@@ -106,16 +116,25 @@ For the fixed 144-case S/L cut grid, preview the plan first, then run it in a
 fresh directory:
 
 ```bash
-python collect_root_lp_grid.py --output-dir root_lp_validation --dry-run
-python collect_root_lp_grid.py --output-dir root_lp_validation
+python collect_root_lp_grid.py --time-limit 300 --workers 2 --output-dir root_lp_validation --dry-run
+python collect_root_lp_grid.py --time-limit 300 --workers 2 --output-dir root_lp_validation
 ```
 
-The grid runs serially; if all 144 cases reach their 120-second limits, nominal
-solver time is about 4.8 hours, plus setup. Use `--families S` to measure 72 small cases only.
+The grid uses at most two single-thread worker processes. The cap is uniform,
+but each run stops after root passage or optimal termination. Use
+`--families S` to measure 72 small cases only.
 Pass `--resume` after interruption; existing records, including time limits,
 are retained. A new directory is required to rerun a time-limited diagnostic.
-These new JSON records and `grid_summary.json` are independent evidence; they
-do not silently replace the proxy values or regenerate the report's root table.
+The included batch is `root_lp_measurements/runs/`; its plan and environment
+metadata identify this diagnostic cohort. To build the report from a new batch,
+explicitly select that directory in `analyze_exact_root_lp.py`; its validation
+requires all 144 cells and the documented 300-second settings. Run the analysis,
+`build_report.py`, then `build_final_report.py`. Original proxy records remain
+separate. `results/exact_root_lp.csv` keeps round-trip floating-point precision,
+per-instance closure, remaining root gap and evidence paths. Group means average
+the per-instance ratios; zero initial LP gaps have no closure ratio. The frozen
+hashes in `root_lp_measurements/original_native_sha256.json` check preservation
+of 6,900 supplied native files.
 
 For an independent Part 2 sample run, use a *new* output directory:
 
@@ -137,6 +156,8 @@ Budgets and measured timings should be compared within the documented cohorts.
 - `source/report_template.tex`, `Part3_Team7.tex`, `figures/`: Part 3 sources.
 - `results/`, `root_diagnostics/`, `supplement*/`: observed logs, solutions,
   diagnostics, plans, and separately labelled 10-/120-second experiment batches.
+- `root_lp_measurements/`: fresh root-only plan, metadata, vectors and logs;
+  `results/exact_root_lp*.csv`: full-precision measurements and audit tables.
 - `reproducibility/revision_history.bundle`: actual available revision history.
 - `reference/`: preserved benchmarks, handout and provenance records.
 - `SUBMISSION_CHECKLIST.md` and `REVISION_NOTES.md`: scope and manual checks.

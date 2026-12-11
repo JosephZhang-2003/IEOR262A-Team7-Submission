@@ -170,7 +170,10 @@ def figures(data):
 
 
 def make():
-    d=analyze();figures(d)
+    d=analyze()
+    from analyze_exact_root_lp import analyze as exact_root_analysis
+    exact=exact_root_analysis();d['exact_roots']=exact
+    figures(d)
     rows=d['rows'];summ=d['summary'];pairs=d['pairs'];gaps=d['gaps'];roots=d['roots'];scaling=d['scaling'];c=d['coverage']
     tokens={};rr=[]
     for fam,track,ratio in itertools.product(['S','L'],['base','modular'],[2,4,8]):
@@ -234,20 +237,20 @@ def make():
         tokens['FOCUS_H_'+fam]=str(sum(r['h_marker_count']>0 for r in a))
     rr=[]
     for fam,(track,strong),tag in itertools.product(['L'],MODELS,['all_cuts','implied_cuts']):
-        a=pick(roots,family=fam,track=track,strong=strong,variant=tag)
-        rr.append([fam,NAMES[track,strong],'All' if tag=='all_cuts' else 'Implied',fmt(avg(a,'root_bound'),1),
+        a=pick(exact['rows'],family=fam,track=track,strong=strong,variant=tag)
+        rr.append([fam,NAMES[track,strong],'All' if tag=='all_cuts' else 'Implied',fmt(avg(a,'root_lp_objective'),2),
              interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),1,100),
              interval(avg(a,'closure_lower'),avg(a,'closure_upper'),1,100),
-             f"{sum(x['root_source']=='P' for x in a)}/{sum(x['root_source']=='A' for x in a)}"])
-    tokens['ROOT_BOUNDS']=table('lllrrrr',r'Family & Model & Cuts & Proxy bound & Proxy gap (\%) & Proxy closed (\%) & P/A',rr,r'\small')
+             f"{sum(x['root_lp_objective'] is not None for x in a)}/9"])
+    tokens['ROOT_BOUNDS']=table('lllrrrr',r'Family & Model & Cuts & Root LP & Root gap (\%) & Closed (\%) & n',rr,r'\small')
     rr=[]
     for track in ['base','modular']:
-        r=pick(roots,family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
-        log=pick(d['root_log_checks'],family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
+        r=pick(exact['rows'],family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
         ref=pick(gaps,family='S',seed=701,ratio=4,track=track)[0]
-        rr.append(['CFL' if track=='base' else 'C',fmt(r['root_bound'],2),
-                   fmt(log['departure_bound'],2),fmt(ref['strong_lp'],2)])
-    tokens['IMPLIED_EXAMPLE']=table('lrrr',r'Model & Implied: last root CB & Later log BestBd & Linked LP',rr)
+        rr.append(['CFL' if track=='base' else 'C',fmt(r['root_lp_objective'],8),fmt(ref['strong_lp'],8),
+                   fmt(r['root_lp_minus_linked_lp'],8)])
+        if track=='modular':tokens['EXACT_C_EXAMPLE']=fmt(r['root_lp_objective'],8)
+    tokens['IMPLIED_EXAMPLE']=table('lrrr',r'Model & Original + implied: root LP & Linked LP & Difference',rr)
     tokens['ROOT_LOG_AUDITS']=str(len(d['root_log_checks']))
     rr=[]
     for fam,(track,strong) in itertools.product(['S','L'],MODELS):
@@ -261,8 +264,8 @@ def make():
     rr=[]
     refidx={(r['family'],r['seed'],r['ratio'],r['track']):r for r in gaps}
     for fam,track in itertools.product(['S','L'],['base','modular']):
-        a=pick(roots,family=fam,track=track,strong=False,variant='implied_cuts')
-        delta=[r['root_bound']-refidx[fam,r['seed'],r['ratio'],track]['strong_lp'] for r in a if r['root_bound'] is not None]
+        a=pick(exact['rows'],family=fam,track=track,strong=False,variant='implied_cuts')
+        delta=[r['root_lp_objective']-refidx[fam,r['seed'],r['ratio'],track]['strong_lp'] for r in a if r['root_lp_objective'] is not None]
         rr.append([fam,'CFL' if track=='base' else 'C',len(delta),sum(z>=-1e-4 for z in delta),
                    fmt(min(delta) if delta else None),fmt(max(delta) if delta else None)])
     tokens['LINK_COMPARISON']=table('llrrrr',r'Family & Track & Roots & At least linked LP & Min. difference & Max. difference',rr,r'\footnotesize')
@@ -388,6 +391,23 @@ def make():
             interval(r['closure_lower'],r['closure_upper'],1,100),(r['root_source'] or '--')+fmt(r['measurement_budget'],0)])
     tokens['ROOT_DETAIL_APPENDIX']=longtable('lllrrrrl',r'Case & Model & Setting & LP & Root proxy & Gap \% & Proxy closed \% & Source',rr)
     rr=[]
+    for r in exact['rows']:
+        raw=json.loads((ROOT/r['file']).read_text())
+        rr.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],SHORT[r['variant']],
+            fmt(r['lp'],2),fmt(r['root_lp_objective'],8),
+            interval(r['root_gap_lower'],r['root_gap_upper'],3,100),
+            interval(r['closure_lower'],r['closure_upper'],3,100),fmt(raw['root_samples'][-1]['seconds'],3)])
+    tokens['EXACT_ROOT_DETAIL_APPENDIX']=longtable('lllrrrrr',r'Case & Model & Cuts & Initial LP & Final root LP & Gap \% & Closed \% & Root sample s',rr,'8','9.8')
+    rr=[]
+    for r in exact['rows']:
+        rr.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],SHORT[r['variant']],
+            fmt(r['historical_proxy'],6),fmt(r['fresh_global_proxy'],6),fmt(r['root_lp_objective'],8),
+            fmt(r['root_lp_minus_fresh_proxy'],8)])
+    tokens['EXACT_ROOT_PROXY_COMPARISON']=longtable('lllrrrr',r'Case & Model & Cuts & Archived proxy & Fresh proxy & Fresh root LP & LP $-$ fresh proxy',rr,'8','9.8')
+    tokens['EXACT_ROOT_N']=str(exact['coverage']['measured'])
+    tokens['EXACT_ROOT_CHECKS']=str(exact['coverage']['checks_passed'])
+    tokens['EXACT_ROOT_DIFFERS']=str(exact['coverage']['differs_from_same_callback_global_proxy'])
+    rr=[]
     starts=[r for r in rows+d['repeats'] if r['variant']=='mip_start']
     for protocol,fam,track,strong in itertools.product(['primary10','long120','serial_repeats'],['S','L'],['base','modular'],[False,True]):
         a=pick(starts,protocol=protocol,family=fam,track=track,strong=strong)
@@ -465,7 +485,7 @@ def make():
            '. Focus 3 has F/O='+fo(focus10)+' out of 36 at ten seconds and '+fo(focus120)+
            ' out of '+str(len(focus120))+' at 120 seconds. At the longer fixed budget its final LB exceeds matched baseline in '+
            ', '.join(boundwins)+'. Its H markers and automatic NoRel tree activity mean the effect includes heuristics; it is not a node-selection-only experiment. No literal best-first switch or dominance is claimed.'),
-      'e':('Root-stage proxy bounds, remaining gaps and per-instance proxy closure are separated from timed search. '
+      'e':('Fresh post-cut root-LP objectives and per-instance gap closure are separated from timed search; the original global-bound proxies remain archived. '
            'All-cut fewer-node wins in S are '+wins('all_cuts','node_wins_on_common_optimal')+
            '; faster-solve wins are '+wins('all_cuts','time_wins_on_common_optimal')+
            '. Implied cuts are compared directly with the linked LP in Appendix F; reaching its bound does not establish row equivalence. '
@@ -594,7 +614,7 @@ def make():
         '## Actual supplemental computations in this snapshot\n\n'
         f"- Retained initial 120-second L cohort: 108/108 trials, 47 certified and 99 with incumbents.\n"
         f"- Retained first L extension: {c['long120_extension_runs']}/108 trials, {c['long120_extension_optimal']} certified, {c['long120_extension_feasible']} with incumbents and {c['long120_extension_limited']} time limits.\n"
-        f"- Newly executed final L batch, L/701/8, L/702/2, L/703/4: {c['long120_final_runs']}/108 trials, {c['long120_final_optimal']} certified, {c['long120_final_feasible']} with incumbents and {c['long120_final_limited']} time limits.\n"
+        f"- Retained final L batch, L/701/8, L/702/2, L/703/4: {c['long120_final_runs']}/108 trials, {c['long120_final_optimal']} certified, {c['long120_final_feasible']} with incumbents and {c['long120_final_limited']} time limits.\n"
         f"- Complete assigned long-budget grid: {c['long120_runs']}/324 trials across all nine L cases; {c['long120_optimal']} certified and {c['long120_feasible']} with incumbents.\n"
         f"- Serial S repeats: {c['repeated_runs']}/540 retained, {c['repeated_optimal']} certified.\n"
         f"- Retained scaling confirmation: {c['scaling120_measured']}/20 trials at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
@@ -611,7 +631,8 @@ def make():
         '- Consolidated the team-confirmed AI disclosure at the end of the main report.\n'
         '- Corrected the Part 2 plan gap denominator, retained historical incumbents, and cited later certified optima.\n'
         '- Restored the Part 2 report template, corrected sibling paths, and kept archived numerical evidence unchanged.\n'
-        '- Identified the root-stage callback as a proxy; all recorded bounds and experiment budgets are preserved.\n')
+        '- Preserved all original global-bound proxies and budgets, and collected 144 fresh post-cut LP objectives from optimal MIPNODE_REL vectors with explicit root-completion witnesses.\n'
+        f"- Fresh root diagnostics: {exact['coverage']['measured']}/144 measured, {exact['coverage']['checks_passed']}/{exact['coverage']['checks']} checks passed; saved vectors independently reconstruct every objective.\n")
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 

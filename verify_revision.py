@@ -48,7 +48,8 @@ def verify():
     assert sum(page.get_text().count("ChatGPT") for page in full) == 1
     assert len({link.get("uri") for link in main[11].get_links() if link.get("uri")}) >= 5
     assert "Cold" in main[4].get_text() and "exact LP target" in normalized_body
-    assert "global-bound proxy" in normalized_body and "was not recorded" in normalized_body
+    assert "global-bound proxies" in normalized_body and "MIPNODE_REL" in normalized_body
+    assert "All 144 roots complete" in normalized_body
     assert all("Appendix Q." in page.get_text() for page in appendix)
     assert all(full[len(full)-4+i].get_text() == appendix[i].get_text() for i in range(4))
     with (ROOT / "results/root_measurement_audit.csv").open(newline="") as handle:
@@ -57,6 +58,9 @@ def verify():
     assert sum(r["matches_displayed_precision"] == "True" for r in root_audit) == 126
     assert sum(r["matches_displayed_precision"] == "False" for r in root_audit) == 18
     assert all(r["final_root_lp_captured"] == "False" for r in root_audit)
+    exact=json.loads((ROOT/'results/exact_root_lp_coverage.json').read_text())
+    assert exact['measured']==exact['completed']==144 and exact['checks']==exact['checks_passed']
+    assert (ROOT/'root_lp_measurements/runs/status.json').is_file()
     for i, page in enumerate(full, 1):
         assert abs(page.rect.width - 612) < 0.1 and abs(page.rect.height - 792) < 0.1
         footer = [w[4] for w in page.get_text("words")
@@ -109,6 +113,8 @@ def verify():
                       "sources_sections": 1, "continuous_page_numbers": len(full),
                       "part2_detailed_appendix_pages": len(appendix),
                       "root_proxy_log_audit_cases": len(root_audit),
+                      "new_exact_root_lp_values":exact['measured'],
+                      "new_exact_root_lp_checks":exact['checks_passed'],
                       "lp_gap_reference_checks": len(gaps), "text_clipping": len(clipped)}, indent=2))
 
 

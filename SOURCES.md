@@ -42,3 +42,15 @@ The updated Chapter 5 notes themselves were not included with this request.
 
 The callback field is the global best bound at its event, while the log may
 print a later open-child state. The native log audit preserves both values.
+
+The fresh root-only measurements use the distinction in [G2]: MIPNODE is
+called once per root cut pass, and its explored-node count remains zero until
+the root is complete. The final such relaxation includes the root cut passes.
+The Python `Model.cbGetNodeRel` method returns that relaxation vector only at
+an optimal MIPNODE event:
+https://docs.gurobi.com/projects/optimizer/en/current/reference/python/model.html#Model.cbGetNodeRel
+The collector evaluates the linear objective, including its constant, at that
+vector and independently records root completion. Its full-precision numeric
+value is distinct from `MIPNODE_OBJBND` and the printed progress log. Saved
+vectors permit an independent objective and primal-row audit. These are
+floating-point solver measurements, not rational optimality certificates.

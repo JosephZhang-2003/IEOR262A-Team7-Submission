@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 from cfl_data import family, generate
 from cfl_part1 import build_cfl, solution_checks
-from root_lp_measure import node_relaxation_objective, completed_root_value
+from root_lp_measure import node_relaxation_objective, completed_root_value, linear_objective
 
 BASE = dict(Presolve=0, Cuts=0, Heuristics=0, Threads=1, Seed=0,
             MIPGap=0, MIPGapAbs=0)
@@ -140,9 +140,12 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
     previous = [None]
     root_finished = []
     root_witness = []
+    root_lp_snapshot = []
     parameter_names=list(BASE)+['TimeLimit','MIPFocus','VarBranch','NoRelTreeHeur',
                                 'NoRelHeurTime','NoRelHeurWork','Method','NodeMethod']
     effective_parameters={name:gm.getParamInfo(name)[2] for name in parameter_names}
+    if capture_root_lp:
+        effective_parameters['ImpliedCuts'] = gm.getParamInfo('ImpliedCuts')[2]
     # Root relaxation vectors are deliberately optional: collecting one at each
     # cut pass has overhead and must not silently change the original protocol.
     if capture_root_lp:
@@ -173,10 +176,13 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
                               "node_status":int(gp.GRB.OPTIMAL),"explored_nodes":0.}
                     if capture_root_lp:
                         try:
-                            sample["root_lp_objective"] = node_relaxation_objective(
-                                g, root_variables, root_coefficients, root_constant)
+                            values = list(g.cbGetNodeRel(root_variables))
+                            sample["root_lp_objective"] = linear_objective(
+                                root_coefficients, values, root_constant)
+                            root_lp_snapshot[:] = [values]
                         except (gp.GurobiError, ValueError, OverflowError):
                             sample["root_lp_objective"] = None
+                            root_lp_snapshot.clear()
                     roots.append(sample)
             return
         if where == gp.GRB.Callback.MIPSOL:
@@ -238,6 +244,33 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
         row["root_lp_measurement"] = (
             "last optimal root MIPNODE relaxation objective" if row["root_lp_objective"] is not None
             else "unavailable: root incomplete or relaxation callback missing")
+        row['root_lp_completion_source'] = ('root passage witness' if root_witness else
+            'optimal solver termination' if row['optimal'] else 'not completed')
+        row['root_lp_sample_count'] = len(roots)
+        if row['root_lp_objective'] is not None and root_lp_snapshot:
+            values=np.asarray(root_lp_snapshot[-1],dtype=float)
+            index=lambda variable: solver._pyomo_var_to_solver_var_map[variable].index
+            shipments=np.array([[values[index(model.x[i,j])] for j in inst['J']] for i in inst['I']])
+            small=np.array([values[index(model.y[i] if track=='base' else model.ys[i])] for i in inst['I']])
+            large=np.zeros(len(inst['I'])) if track=='base' else np.array([values[index(model.yl[i])] for i in inst['I']])
+            demand=np.asarray(inst['d'],dtype=float)
+            capacities=np.asarray(inst['q'])*small+np.asarray(inst['q2'])*large
+            costs=np.array([[inst['c'][i,j] for j in inst['J']] for i in inst['I']])
+            audited=float(np.dot(inst['f'],small)+np.dot(inst['f2'],large)+np.sum(costs*shipments))
+            checks=dict(demand_error=float(np.max(np.abs(shipments.sum(axis=0)-demand))),
+                capacity_violation=float(max(0.,np.max(shipments.sum(axis=1)-capacities))),
+                domain_violation=float(max(0.,-shipments.min(),-small.min(),-large.min(),
+                    small.max()-1,large.max()-1,(small+large).max()-1)),
+                link_violation=float(max(0.,np.max(shipments-demand[None,:]*(small+large)[:,None]))) if strong else 0.,
+                objective_reconstruction_error=abs(audited-row['root_lp_objective']))
+            row['root_lp_audit']=checks
+            row['root_lp_numpy_objective']=audited
+            vector_file=out/f'{label}_root_lp_vector.npz'
+            np.savez_compressed(vector_file,values=values,objective_coefficients=np.asarray(root_coefficients),
+                objective_constant=np.asarray(root_constant),small=small,large=large,shipments=shipments,
+                variable_names=np.asarray([v.VarName for v in root_variables]))
+            row['root_lp_vector_file']=vector_file.name
+            row['root_lp_vector_sha256']=hashlib.sha256(vector_file.read_bytes()).hexdigest()
     if not relax and row["root_bound"] is None and gm.NodeCount <= 1 and row["optimal"]:
         row["root_bound"] = row["bound"]
         row["root_bound_source"] = "optimality established at root"

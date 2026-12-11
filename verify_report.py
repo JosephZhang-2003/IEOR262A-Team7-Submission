@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parent
 
 def verify():
     coverage=json.loads((ROOT/'results/coverage.json').read_text())
+    root_lp=json.loads((ROOT/'results/exact_root_lp_coverage.json').read_text())
     main=fitz.open(ROOT/'Part3_Team7_Main.pdf')
     full=fitz.open(ROOT/'Part3_Team7.pdf')
     warnings=[]
@@ -31,10 +32,13 @@ def verify():
         main_page_limit=6,tex_box_warnings=warnings,out_of_page_text_spans=outside,
         saved_primal_solutions_audited=coverage['audited_vectors'],
         consistency_checks=coverage['checks'],consistency_checks_passed=coverage['checks_passed'],
-        long120_trials=coverage['long120_runs'],long120_final_trials=coverage['long120_final_runs'])
+        long120_trials=coverage['long120_runs'],long120_final_trials=coverage['long120_final_runs'],
+        fresh_root_lp_values=root_lp['measured'],fresh_root_lp_checks=root_lp['checks_passed'],
+        supplied_native_files_preserved=root_lp['native_files_preserved'])
     result['all_passed']=(len(main)==6 and len(full)>6 and same and not warnings and not outside
         and result['body_documentclass_11pt'] and coverage['checks']==coverage['checks_passed']
-        and coverage['long120_runs']==324 and coverage['long120_final_runs']==108)
+        and coverage['long120_runs']==324 and coverage['long120_final_runs']==108
+        and root_lp['completed']==root_lp['measured']==144 and root_lp['checks']==root_lp['checks_passed'])
     (ROOT/'results/report_qa.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
     if not result['all_passed']:raise SystemExit('Report QA failed; inspect the retained metadata.')

@@ -15,7 +15,8 @@ import fitz
 
 ROOT=Path(__file__).resolve().parent
 FOLDERS={'figures','reference','results','root_diagnostics','source','supplement','tests','vendor',
-         'supplement_scaling120','supplement_L120_extension','supplement_L120_final','earlier_parts','reproducibility'}
+         'supplement_scaling120','supplement_L120_extension','supplement_L120_final','earlier_parts','reproducibility',
+         'root_lp_measurements','root_lp_pilot'}
 ROOT_SUFFIXES={'.py','.md','.tex','.pdf','.bat','.json'}
 
 
@@ -55,6 +56,8 @@ def main():
     from verify_report import verify
     qa=verify()
     assert qa['all_passed'] and qa['long120_trials']==324
+    exact=read('results/exact_root_lp_coverage.json')
+    assert exact['completed']==exact['measured']==144 and exact['checks']==exact['checks_passed']
     tests=(ROOT/'results/test_results.txt').read_text()
     match=re.search(r'Ran (\d+) tests',tests)
     assert match and int(match.group(1))>=28 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
@@ -126,8 +129,10 @@ def main():
     residual=max([0.]+[float(r[k]) for r in audit for k in residual_keys if r.get(k)])
     objective_error=max([0.]+[float(r[k]) for r in audit for k in ['objective_error'] if r.get(k)])
     validation=c|dict(recorded_utc=datetime.now(timezone.utc).isoformat(),
-        archived_tests_passed=ntests,archived_tests_total=ntests,
-        current_full_gurobi_suite_executed=False,
+        tests_passed=ntests,tests_total=ntests,
+        current_full_gurobi_suite_executed=True,
+        fresh_exact_root_lp_count=exact['measured'],fresh_exact_root_lp_checks=exact['checks_passed'],
+        uploaded_native_files_preserved=exact['native_files_preserved'],
         main_pdf_pages=len(mainpdf),full_pdf_pages=len(full),
         combined_main_pdf_pages=combined['pages']['Team7_Final_Main.pdf'],
         main_pdf_matches_full=True,tex_overflow_messages=len(messages),

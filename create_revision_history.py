@@ -36,12 +36,14 @@ def main():
                   Path('supplement_L120_extension/resume_plan.json'),
                   Path('supplement_L120_extension/resume_environment.json'),
                   Path('supplement_L120_final/plan.json'),Path('supplement_L120_final/environment.json'),
-                  Path('supplement_L120_final/status.json'),Path('supplement_L120_final/outcomes.json')]):
+                  Path('supplement_L120_final/status.json'),Path('supplement_L120_final/outcomes.json'),
+                  Path('results/exact_root_lp_coverage.json'),
+                  Path('root_lp_measurements/original_native_sha256.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Record actual report, reproducibility, and validation revisions')
+            'Measure and audit 144 final root LPs and rebuild report from direct relaxation vectors')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

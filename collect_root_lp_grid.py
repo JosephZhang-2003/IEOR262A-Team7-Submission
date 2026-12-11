@@ -4,6 +4,9 @@ This never replaces archived experiment records. An interrupted grid can be
 resumed; previously written diagnostics are retained, including time limits.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import hashlib
 import importlib.util
 import itertools
 import json
@@ -27,13 +30,17 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--workers", type=int, choices=[1,2], default=2)
     args = parser.parse_args()
     if args.time_limit <= 0:
         parser.error("--time-limit must be positive")
     chosen = jobs(list(dict.fromkeys(args.families)))
     plan = {"cases": len(chosen), "families": list(dict.fromkeys(args.families)),
             "time_limit_per_case_seconds": args.time_limit,
-            "nominal_solver_hours_if_all_hit_limit": len(chosen) * args.time_limit / 3600}
+            "nominal_solver_hours_if_all_hit_limit": len(chosen) * args.time_limit / 3600,
+            "maximum_solver_processes":args.workers,"solver_threads":1,
+            "variants":["all_cuts","implied_cuts"],"presolve":0,"heuristics":0,
+            "termination":"first witness of completed root; no archived runtime is replaced"}
     print(json.dumps(plan, indent=2), flush=True)
     if args.dry_run:
         return 0
@@ -55,8 +62,15 @@ def main():
     target.mkdir(parents=True, exist_ok=True)
     if not args.resume:
         plan_file.write_text(json.dumps(plan, indent=2) + "\n")
+        from run_supplement import hardware
+        (target/'environment.json').write_text(json.dumps(hardware(),indent=2)+'\n')
+        (target/'source_sha256.json').write_text(json.dumps({n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest()
+            for n in ['run_part3.py','root_lp_measure.py','collect_root_lp.py','collect_root_lp_grid.py',
+                      'vendor/cfl_data.py','vendor/cfl_part1.py']},indent=2)+'\n')
     results = []
-    for family, seed, ratio, track, strong, variant in chosen:
+    logs=target/'controller_logs';logs.mkdir(exist_ok=True)
+    def execute(job):
+        family, seed, ratio, track, strong, variant=job
         case = f"{family}_s{seed}_r{ratio}"
         form = f"{track}_{'strong' if strong else 'original'}"
         result_file = target / case / form / f"{variant}.json"
@@ -69,22 +83,37 @@ def main():
                        "--output-dir", str(target)]
             if strong:
                 command.append("--strong")
-            outcome = subprocess.run(command, cwd=ROOT, check=False)
+            log=logs/f'{case}_{form}_{variant}.log'
+            if log.exists():
+                history=logs/'previous_runs'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')
+                history.mkdir(parents=True,exist_ok=True);log.rename(history/log.name)
+            with log.open('w') as output:
+                outcome = subprocess.run(command, cwd=ROOT, check=False,stdout=output,stderr=subprocess.STDOUT)
             if not result_file.exists():
                 raise SystemExit(f"Diagnostic failed before saving {case}/{form}/{variant}; exit {outcome.returncode}.")
         saved = json.loads(result_file.read_text())
         if (saved.get("settings", {}).get("TimeLimit") != args.time_limit
                 or saved.get("track") != track or saved.get("strong") != strong):
             raise SystemExit(f"Saved diagnostic does not match the current plan: {result_file}")
-        results.append({"case": case, "form": form, "variant": variant,
+        return {"case": case, "form": form, "variant": variant,
                         "status": saved["status"], "root_lp_objective": saved.get("root_lp_objective"),
                         "proxy_bound": saved.get("root_bound"),
-                        "source": str(result_file.relative_to(target))})
-        summary = {"plan": plan, "finished": len(results),
-                   "root_lp_values": sum(x["root_lp_objective"] is not None for x in results),
-                   "results": results}
-        (target / "grid_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-        print(f"Finished {len(results)}/{len(chosen)}; measured {summary['root_lp_values']}", flush=True)
+                        "root_lp_audit":saved.get('root_lp_audit'),
+                        "source": str(result_file.relative_to(target))}
+    from run_part3 import save
+    save(target/'status.json',dict(stage='running',planned=len(chosen)))
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures=[pool.submit(execute,job) for job in chosen]
+        from concurrent.futures import as_completed
+        for future in as_completed(futures):
+            results.append(future.result())
+            summary = {"plan": plan, "finished": len(results),
+                       "root_lp_values": sum(x["root_lp_objective"] is not None for x in results),
+                       "results": sorted(results,key=lambda r:r['source'])}
+            save(target/'grid_summary.json',summary)
+            print(f"Finished {len(results)}/{len(chosen)}; measured {summary['root_lp_values']}", flush=True)
+    save(target/'status.json',dict(stage='complete' if all(r['root_lp_objective'] is not None for r in results)
+         else 'measurements_missing',finished=len(results),measured=sum(r['root_lp_objective'] is not None for r in results)))
     return 0 if all(r["root_lp_objective"] is not None for r in results) else 2
 
 

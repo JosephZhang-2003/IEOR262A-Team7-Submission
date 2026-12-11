@@ -92,18 +92,18 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Prediction and root protocol.} Cuts improve bounds but add work. All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. The last optimal-node \texttt{MIPNODE\_OBJBND} is a root-stage global-bound proxy $b_{\rm proxy}$, not the final root LP objective [G2], which was not recorded. P/A identifies a completed primary root or a separate root-only source; partial roots and auxiliary times are excluded. An audit of 144 completed cut runs found 126 matches and 18 differences at display precision versus the last printed root LP snapshot (Appendix M).
+\subtopic{Root protocol.} All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. Fresh Gurobi diagnostics measure all 144 objectives $z_{\rm root}=c^Tx_{\rm root}+c_0$ from the last optimal root \texttt{MIPNODE\_REL} vector [G2]. All 144 roots complete (300-second cap; one thread; at most two processes), confirmed by root passage or optimal termination. Saved vectors reconstruct every objective. Archived global-bound proxies and 10/120-second search results remain separate (Appendices F/M).
 \[
-\widetilde\rho=\frac{b_{\rm proxy}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
-\widetilde\rho\in\left[\frac{b_{\rm proxy}-z_{\rm LP}}{U-z_{\rm LP}},
-                  \frac{b_{\rm proxy}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
+\rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
+\rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
+                  \frac{z_{\rm root}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
 \]
-Proxy ratios are averaged per instance and are not exact final root-LP closure; zero initial gaps give N/A. Different denominators preclude ranking solely by $\widetilde\rho$. These L means each use nine instances; Appendix F includes S and all individual sources.
+Average per-instance ratios; zero initial gaps give N/A. Different denominators preclude ranking solely by $\rho$; remaining root gaps are reported. Each L mean uses nine cases. Appendix F gives eight decimals; CSVs retain full precision and sources.
 @@ROOT_BOUNDS@@
 
-\subtopic{Direct comparison, S/701/4.} The later log row has zero explored nodes but open children. It is a distinct departure observation; Appendix M compares @@ROOT_LOG_AUDITS@@ representative callbacks with both logged stages.
+\subtopic{Direct comparison, S/701/4.} Fresh original-plus-implied LPs versus explicitly linked initial LPs:
 @@IMPLIED_EXAMPLE@@
-CFL's callback matches the linked LP; its departure bound is slightly stronger. C remains below its linked LP under both observations. Matching bounds does not prove identical generated rows.
+CFL reaches its linked LP value; C remains below it. Equal objectives do not establish identical generated rows. Global bounds and log snapshots remain separate observations.
 
 \subtopic{Independent 10-second search outcomes.} These rows contain only original trials; F/O is out of nine and time is native solver runtime.
 @@CUT_PERFORMANCE@@
@@ -133,7 +133,7 @@ The table shows medians [Q1,Q3] of $T_H+T_{\rm solve}$ for S/702/4, five \emph{s
 @@REPEAT_COST@@
 For this case, both linked formulations have smaller completed search trees but slower baseline medians (Appendix L): relaxation strength and total LP cost must be assessed together.
 
-\subtopic{Validation and environment.} The primary grid has @@PROVEN_MIP_RUNS@@ certified optima and @@LIMITED_MIP_RUNS@@ time limits (@@MIP_RUNS_WITHOUT_INCUMBENT@@ without incumbent); all 324 S solves are optimal. All @@REPEATED_RUNS@@ repeat trials are certified. Independent NumPy audits cover @@AUDITED_VECTORS@@ saved vectors; @@CHECKS@@ consistency checks pass; the archived run passed @@TESTS@@ tests. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. @@REFERENCES_NOTE@@
+\subtopic{Validation and environment.} The primary grid has @@PROVEN_MIP_RUNS@@ certified optima and @@LIMITED_MIP_RUNS@@ time limits (@@MIP_RUNS_WITHOUT_INCUMBENT@@ without incumbent); all 324 S solves are optimal. All @@REPEATED_RUNS@@ repeat trials are certified. Independent NumPy audits cover @@AUDITED_VECTORS@@ saved vectors; @@CHECKS@@ consistency checks pass; the current Gurobi test suite passes @@TESTS@@ tests. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. @@REFERENCES_NOTE@@
 
 Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. One solver thread is used; timing repeats are serial and other grids use at most two processes. Each supplemental batch has separate metadata; both extensions match the recorded hardware/software and concurrency. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
 
@@ -189,10 +189,14 @@ Each block preserves family, track, formulation and budget. F/O means incumbent/
 @@GROUP_APPENDIX@@
 
 \newpage
-\topic{Appendix F Completed-root provenance and link comparison}
-P10 identifies a completed root in the primary 10-second trial; A120 identifies its separate completed-root supplement. Source file, measurement budget/time, primary partial-root state and partial bound are retained in \texttt{completed\_roots.csv}. Only completed roots enter this table's proxy/gap/closure values. N/A closure means the initial LP gap is zero.
+\topic{Appendix F Fresh final root-LP objectives and link comparison}
+All 144 cut-setting combinations were rerun with a uniform 300-second diagnostic cap, retaining the prescribed single-factor controls. At each optimal zero-explored \texttt{MIPNODE} event, the complete relaxation vector is recorded; the last such vector is retained only after root passage or optimal termination. These supplementary times do not replace a strategy runtime. Root sample s is the native time of the selected vector, rather than total diagnostic runtime. Full-precision values, per-instance gap/closure, vector hashes and source files are in \texttt{exact\_root\_lp.csv}; compressed vectors and callback histories are in \path{root_lp_measurements/runs/}. N/A closure means zero initial LP gap. The following comparison uses freshly measured LP objectives.
 @@LINK_COMPARISON@@
-Differences above are $b_{\rm proxy}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the linked bound does not imply identical generated rows. C's link depends on a mutually exclusive two-mode sum, which single-variable implications need not recover.
+Differences above are $z_{\rm root}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the linked bound does not imply identical generated rows. C's link depends on a mutually exclusive two-mode sum, which single-variable implications need not recover.
+@@EXACT_ROOT_DETAIL_APPENDIX@@
+\newpage
+\topic{Appendix F continued Archived root-stage global-bound proxies}
+These historical observations are preserved for comparison. P10 identifies a completed root in the original 10-second trial; A120 identifies its separate supplement. Their sources, budgets/times, partial-root states and partial bounds remain in \texttt{completed\_roots.csv}. These proxy gaps and proxy closures are not the new LP-based quantities above. The baseline/heuristic root-gap summaries in Parts 3(b)--3(c) still describe this archived proxy metric.
 @@ROOT_DETAIL_APPENDIX@@
 
 \newpage
@@ -253,11 +257,14 @@ Reported simplex iterations and total solver times measure overall LP/search wor
 
 \newpage
 \topic{Appendix M Callback and root-log audit}
-\texttt{MIPNODE\_OBJBND} is the current best global objective bound. It is not the objective of the current-node relaxation; retrieving that solution would require \texttt{MIPNODE\_REL} [G2]. Our root measurement is the last optimal-node callback with explored count zero, retained only when the run subsequently certifies passage beyond the root or solves optimally. Its value is never replaced by a final multi-node bound.
+\texttt{MIPNODE\_OBJBND} is the current best global objective bound. It is not the objective of the current-node relaxation; retrieving that solution would require \texttt{MIPNODE\_REL} [G2]. The archived proxy is the last global-bound callback at zero explored nodes; it is never replaced by a final multi-node bound. Fresh measurements evaluate the linear objective directly at the last optimal root relaxation vector, after all root cut passes [G2]. Completion is confirmed separately before publishing that LP value.
 
-Logs print snapshots. A new audit covers all 144 completed S/L all-cut and implied-cut roots: the last printed zero-explored/zero-open node objective matches the final callback proxy to display precision in 126 cases and differs in 18. Neither snapshot certifies the unrecorded final root LP objective. \texttt{root\_measurement\_audit.csv} retains every source and line. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All @@ROOT_LOG_AUDITS@@ selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
+Logs print snapshots. A new audit covers all 144 completed S/L all-cut and implied-cut roots: the last printed zero-explored/zero-open node objective matches the final callback proxy to display precision in 126 cases and differs in 18. Neither historical snapshot is used as the new LP objective. The separate fresh measurements below directly reconstruct the objective from saved relaxation vectors; the original audit is retained unchanged. \texttt{root\_measurement\_audit.csv} retains every source and line. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All @@ROOT_LOG_AUDITS@@ selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
 @@ROOT_LOG_TABLE@@
-The retained S/701/4 implied-cut callbacks give 49,564.63 (CFL) and 48,931.31 (C), while their departure log bounds are 49,566.73 and 49,052.08. The numerical distinction is retained and explains why choosing a different zero-explored row changes the reported observation. No original callback value or log was overwritten.
+The retained S/701/4 implied-cut callbacks give 49,564.63 (CFL) and 48,931.31 (C), while their departure log bounds are 49,566.73 and 49,052.08. The numerical distinction is retained and explains why choosing a different zero-explored row changes the reported observation. No original callback value or log was overwritten. The fresh C relaxation objective is @@EXACT_C_EXAMPLE@@, which differs from the global-bound proxy; Part 3(e) uses the direct LP metric.
+
+\subtopic{New vector-based measurements.} All @@EXACT_ROOT_N@@ root LPs are measured, with @@EXACT_ROOT_CHECKS@@ independent checks including archived-file preservation. In @@EXACT_ROOT_DIFFERS@@ runs the final root LP differs from the same callback's global bound by more than $10^{-5}$. The values are full-precision floating-point solver results, not exact rational certificates. The first global-bound column below is historical; the latter two numeric observations belong to the same fresh run. All root samples, completion witnesses, input hashes, settings and compressed vectors are supplied.
+@@EXACT_ROOT_PROXY_COMPARISON@@
 
 \newpage
 \topic{Appendix N Search mechanisms and first-solution quality}
