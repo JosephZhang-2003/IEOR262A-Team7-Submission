@@ -25,7 +25,7 @@ def main():
         if (p.suffix in {'.py','.md','.tex','.bat'} or p.name in {'requirements.txt','.gitignore'} or
             (p.suffix in {'.pdf','.png'} and (len(r.parts)==1 or r.parts[0] in {'figures','earlier_parts'})) or
             (r.parent==Path('results') and p.suffix in {'.csv','.txt'}) or
-            r in [Path('combined_report_sources.json'),Path('results/coverage.json'),Path('reference/vendor_sha256.json'),
+            r in [Path('combined_report_sources.json'),Path('results/coverage.json'),Path('results/report_qa.json'),Path('reference/vendor_sha256.json'),
                   Path('reference/input_manifest.json'),Path('earlier_parts/provenance.json'),
                   Path('supplement_scaling120/plan.json'),Path('supplement_scaling120/environment.json'),
                   Path('supplement_scaling120/status.json'),Path('supplement_scaling120/outcomes.json'),
@@ -34,12 +34,14 @@ def main():
                   Path('supplement_L120_extension/initial_six_case_plan.json'),
                   Path('supplement_L120_extension/scope_amendment.json'),
                   Path('supplement_L120_extension/resume_plan.json'),
-                  Path('supplement_L120_extension/resume_environment.json')]):
+                  Path('supplement_L120_extension/resume_environment.json'),
+                  Path('supplement_L120_final/plan.json'),Path('supplement_L120_final/environment.json'),
+                  Path('supplement_L120_final/status.json'),Path('supplement_L120_final/outcomes.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Add three L cases at 120 seconds under amended scope; update six-case comparisons and verified reports')
+            'Complete all nine L cases at 120 seconds; preserve prior batches and update paired evidence and reports')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

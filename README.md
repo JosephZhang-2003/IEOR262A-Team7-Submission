@@ -8,10 +8,11 @@ This revision addresses the review's mechanism and evidence questions:
 first-feasible cost versus proof time; solver-heuristic activity under
 MIPFocus=1; direct implied-cut/linked-LP comparisons; event-specific
 root/log verification; and millisecond first-incumbent displays.
-The new optimization series adds three L cases, 108 trials at 120 seconds.
-The initial three-case/108-trial L cohort, all twenty 120-second scaling
-confirmations and all other supplied evidence remain unchanged. The
-combined long-budget cohort has six cases (216 trials), not all nine.
+The new optimization series completes the final three L cases with 108
+trials at 120 seconds. The earlier six-case/216-trial long-budget cohort,
+all twenty 120-second scaling confirmations and all other supplied
+evidence remain unchanged. All nine assigned L cases now have complete
+120-second grids: 324 trials matched to the original 324 ten-second trials.
 
 ## Separate experimental series
 
@@ -40,10 +41,13 @@ combined long-budget cohort has six cases (216 trials), not all nine.
    the original six-case request and dated amendment to three cases.
    The first selected case had begun before the amendment; do not
    describe this amended extension as a blind preregistration.
-   L/701/8, L/702/2 and L/703/4 remain ten-second-only strategy cases.
-   Combined long-budget comparisons use the same six cases for both
-   budgets and all settings. Batch-specific summaries/pairs retain the
-   original and extension cohorts separately.
+   Its amended completion and interruption history are retained unchanged.
+8. Final L batch: L/701/8, L/702/2, L/703/4, all four models and nine
+   settings, 108 new MIPs at 120 seconds. Its separate pre-execution plan
+   fixes every cell, preserves previous native hashes and selects L/701/8
+   for the additional search plots. Raw data and metadata are in
+   supplement_L120_final. Combined comparisons match all nine assigned
+   cases at both budgets; summaries also retain all three batches separately.
 
 supplement/plan.json predates the initial supplementary solves, fixes the cases,
 budgets, repetitions and setting order, and contains SHA-256 hashes of
@@ -74,9 +78,10 @@ MIPGap=0 and MIPGapAbs=0, except the stated one-factor variant:
 Original and long grids run at most two single-thread solver processes.
 The timing-repeat phase runs one solver process, with deterministic
 varied setting order across repetitions. Hardware, memory, versions and
-concurrency are in supplement/environment.json; the extension records
+concurrency are in supplement/environment.json; each extension records
 its own matching CPU/software/concurrency snapshot in
-supplement_L120_extension/environment.json. Primary provenance is retained
+supplement_L120_extension/environment.json and
+supplement_L120_final/environment.json. Primary provenance is retained
 separately. Do not pool runtime observations across budgets; complete
 long-budget cells retain an execution_batch field for cohort checks.
 
@@ -113,6 +118,7 @@ From the package root:
     python build_report.py
     tectonic Part3_Team7.tex --outdir . --keep-logs
     tectonic Part3_Team7_Main.tex --outdir . --keep-logs
+    python verify_report.py
     python build_combined_reports.py
     python package_submission.py --output-dir ../submission_output
 
@@ -133,6 +139,10 @@ To resume the three-case L extension without changing any original grid:
 
     python run_long120_extension.py
 
+To resume the separate final three cases while preserving matching records:
+
+    python run_final_L120.py
+
 Matching optimal and time-limit records are preserved on resume. There
 is no extra run that disables NoRel or changes another control. The new
 records also retain read-only snapshots of effective solver parameters,
@@ -147,11 +157,13 @@ primary grid, root-only measurements and supplement:
     python complete_roots.py
     python run_supplement.py
     python run_long120_extension.py
+    python run_final_L120.py
+    python run_scaling120.py
 
 The supplementary runner resumes matching executed trials, including
 time limits, in its separate directories. Original files are never used
-as destinations for supplemental solves. All 216 combined long trials have the
-same budget, and every selected case receives all nine settings. The
+as destinations for supplemental solves. All 324 combined long trials have the
+same budget, and every assigned L case receives all nine settings. The
 original table remains separate. There is no 300-second strategy
 series in this delivery unless a separately labeled series is added.
 
@@ -165,8 +177,9 @@ previous_runs if a destination is deliberately reused.
 
 For an independent supplement replication, copy code, vendor inputs and
 reference evidence into an isolated directory without the delivered
-supplement and supplement_L120_extension folders; run_supplement.py
-and run_long120_extension.py record fresh plans there. Retain
+supplement, supplement_L120_extension and supplement_L120_final folders;
+run_supplement.py, run_long120_extension.py and run_final_L120.py record
+fresh plans there. Retain
 the delivered evidence separately. Scaling runs baseline only, not nine
 settings. The current PDF can be reproduced directly from its saved
 canonical data without repeating optimization.
@@ -265,6 +278,9 @@ canonical data without repeating optimization.
 - SOURCES.md, CONTRIBUTIONS.md and REVISION_NOTES.md.
 - package_submission.py: completed-grid, PDF, test, original-record and
   credential checks, SHA-256 manifest and submission ZIP generation.
+- verify_report.py: current page counts, 11-point document class, main/full
+  agreement, TeX box warnings and text clipping checks; it replaces the
+  superseded report_qa.json from earlier snapshots when the PDFs are rebuilt.
 
 The six-page main text combines with Parts 1/2's three pages each for
 the twelve-page main-report limit. Contributions use the supplied team
@@ -316,12 +332,12 @@ actual amended 108-cell grid without rerunning matching completed trials.
 This is a controller/scope event, not a fabricated solver failure or proof.
 
 long120_batch_summaries.csv retains full counts, primal/dual bounds and
-conditional-time/gap denominators by the initial and extension batches;
+conditional-time/gap denominators by the initial, extension and final batches;
 long120_batch_comparisons.csv contains same-case pairs within each batch.
 long120_budget_pairs.csv records every same-case/setting cross-budget pair,
 including both source paths, incumbents, bounds, gaps, native times and statuses.
-All six-case aggregates use identical matched cases. No result from a
-different budget or from a deferred case fills a missing long-budget cell.
+All nine-case aggregates use identical matched cases. No result from a
+different budget fills a missing long-budget cell.
 The saved original predictions are unchanged.
 
 L/701/4 shares its input with the m=100, n=500, seed=701, ratio=4
@@ -341,3 +357,27 @@ optimal/time-limit records. An unfinished attempt is not assigned a
 fabricated solver termination status. The saved per-case/track start is
 reused across the restart; standalone MIP-start costs still include its
 original measured construction cost. No idle time is counted as solve time.
+
+## Completion of the final three L cases
+
+After the amended first extension was completed, the user requested the
+last three assigned cases, L/701/8, L/702/2 and L/703/4. Their separate
+supplement_L120_final/plan.json fixes 108 new cells before the batch starts,
+with the same nine one-factor settings, 120-second limit, one solver thread
+and maximum two concurrent solver processes. It hashes the earlier native
+evidence without changing the original predictions or the old amendment.
+The full assigned seed-by-ratio grid is now covered at both budgets.
+This removes within-grid case selection but does not establish a ranking
+for an unobserved population. Batch-specific tables remain available.
+
+The final runner retains matching completed records before checking the
+license. If an execution is interrupted, it archives unfinalized attempts
+under interrupted_runs before resuming missing cells. Such attempts never
+receive a fabricated solver status. A hardware/software/concurrency change
+requires a separately labeled replication; it is not silently pooled.
+
+reference/revision5_tables preserves the previous report's derived tables;
+the canonical results/ tables and PDF exports reflect the complete grid.
+long120_budget_summaries.csv also gives per-model/setting cross-budget
+feasibility/proof counts, valid-bound counts and paired gap means on the
+identical subset with gaps in both runs. The report displays these in Appendix P.

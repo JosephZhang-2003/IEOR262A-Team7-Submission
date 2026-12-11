@@ -79,8 +79,8 @@ class AnalysisTests(unittest.TestCase):
         if status['stage']!='complete':self.skipTest('Supplemental solves still executing; rerun before final delivery.')
         a=list(csv.DictReader(io.StringIO((ROOT/'results/all_trials.csv').read_text())))
         a=[r for r in a if r['protocol']=='long120']
-        self.assertEqual(len(a),216)
-        cases=[(701,2),(702,4),(703,8),(701,4),(702,8),(703,2)]
+        self.assertEqual(len(a),324)
+        cases=list(itertools.product([701,702,703],[2,4,8]))
         self.assertEqual({(int(r['seed']),int(r['ratio'])) for r in a},set(cases))
         from run_part3 import VARIANTS
         expected={(s,q,t,h,v) for (s,q),t,h,v in itertools.product(cases,['base','modular'],['False','True'],VARIANTS)}

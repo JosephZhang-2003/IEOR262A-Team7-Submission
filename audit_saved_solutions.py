@@ -17,11 +17,12 @@ def audit():
     paths+=list((ROOT/'root_diagnostics').glob('*/*/*_solution.json'))
     paths+=list((ROOT/'supplement/long120/results').glob('*/*/*_solution.json'))
     paths+=list((ROOT/'supplement_L120_extension/long120/results').glob('*/*/*_solution.json'))
+    paths+=list((ROOT/'supplement_L120_final/long120/results').glob('*/*/*_solution.json'))
     paths+=list((ROOT/'supplement/repeats').glob('rep*/results/*/*/*_solution.json'))
     paths+=list((ROOT/'supplement_scaling120/results').glob('*/*/*_solution.json'))
     for path in sorted(paths):
         rawpath=path.with_name(path.name.replace('_solution.json','.json'))
-        if any(p in {'supplement','supplement_scaling120','supplement_L120_extension'} for p in path.parts):
+        if any(p in {'supplement','supplement_scaling120','supplement_L120_extension','supplement_L120_final'} for p in path.parts):
             if not rawpath.exists():continue
             if not json.loads(rawpath.read_text()).get('experiment'):continue
         case=path.parent.parent.name
