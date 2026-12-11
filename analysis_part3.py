@@ -1,0 +1,301 @@
+"""Stratified, paired and explicitly censored analysis of retained evidence."""
+import collections
+import csv
+import itertools
+import json
+from pathlib import Path
+
+import numpy as np
+from collect_results import collect, gap_interval, read, write_csv
+from run_part3 import ROOT, BASE, VARIANTS
+
+MODELS=[('base',False),('base',True),('modular',False),('modular',True)]
+
+
+def average(rows,key):
+    a=[r[key] for r in rows if r.get(key) is not None]
+    return float(np.mean(a)) if a else None
+
+
+def root_measures(lp,root,lower,upper):
+    if root is None:return dict(root_gap_lower=None,root_gap_upper=None,closure_lower=None,closure_upper=None)
+    gl,gu=gap_interval(root,lower,upper)
+    numerator=max(0.,root-lp)
+    return dict(root_gap_lower=gl,root_gap_upper=gu,
+                closure_lower=numerator/(upper-lp) if upper-lp>1e-8 else None,
+                closure_upper=numerator/(lower-lp) if lower-lp>1e-8 else None)
+
+
+def key(r):return (r['seed'],r['ratio'],r['track'],r['strong'])
+
+
+def paired_metrics(setting,baseline):
+    """Every conditional comparison uses the same instance IDs on both sides."""
+    b={key(r):r for r in baseline}
+    paired=[(b[key(r)],r) for r in setting if key(r) in b]
+    feasible=[(a,c) for a,c in paired if a.get('objective') is not None and c.get('objective') is not None]
+    defined_gaps=[(a,c) for a,c in feasible if a.get('solver_gap') is not None and c.get('solver_gap') is not None]
+    solved=[(a,c) for a,c in paired if a['optimal'] and c['optimal']]
+    first=[(a,c) for a,c in paired if a.get('first_incumbent_seconds') is not None and c.get('first_incumbent_seconds') is not None]
+    return dict(n_pairs=len(paired),n_common_feasible=len(feasible),n_common_gap=len(defined_gaps),n_common_optimal=len(solved),
+        baseline_gap_on_common=average([a for a,c in defined_gaps],'solver_gap'),
+        setting_gap_on_common=average([c for a,c in defined_gaps],'solver_gap'),
+        baseline_primal_gap_lower_on_common=average([a for a,c in feasible],'primal_gap_lower'),
+        baseline_primal_gap_upper_on_common=average([a for a,c in feasible],'primal_gap_upper'),
+        setting_primal_gap_lower_on_common=average([c for a,c in feasible],'primal_gap_lower'),
+        setting_primal_gap_upper_on_common=average([c for a,c in feasible],'primal_gap_upper'),
+        node_wins_on_common_optimal=sum(c['nodes']<a['nodes']-1e-8 for a,c in solved),
+        time_wins_on_common_optimal=sum(c['seconds']<a['seconds']-1e-8 for a,c in solved),
+        n_common_first=len(first),
+        earlier_first=sum(c['first_incumbent_seconds']<a['first_incumbent_seconds']-1e-8 for a,c in first),
+        gained_incumbents=sum(a.get('objective') is None and c.get('objective') is not None for a,c in paired),
+        lost_incumbents=sum(a.get('objective') is not None and c.get('objective') is None for a,c in paired))
+
+
+def formulation_comparisons(rows):
+    """Compare original/linked models on identical cases and solver settings."""
+    groups=collections.defaultdict(list)
+    for r in rows:groups[r['protocol'],r['family'],r['track'],r['variant']].append(r)
+    result=[]
+    for (protocol,fam,track,tag),a in sorted(groups.items()):
+        original={(r['seed'],r['ratio'],r.get('repetition')):r for r in a if not r['strong']}
+        paired=[(original[r['seed'],r['ratio'],r.get('repetition')],r) for r in a
+                if r['strong'] and (r['seed'],r['ratio'],r.get('repetition')) in original]
+        solved=[(b,s) for b,s in paired if b['optimal'] and s['optimal']]
+        result.append(dict(protocol=protocol,family=fam,track=track,variant=tag,n_pairs=len(paired),
+            original_feasible=sum(b['objective'] is not None for b,s in paired),
+            linked_feasible=sum(s['objective'] is not None for b,s in paired),
+            original_optimal=sum(b['optimal'] for b,s in paired),linked_optimal=sum(s['optimal'] for b,s in paired),
+            n_common_optimal=len(solved),
+            linked_node_wins=sum(s['nodes']<b['nodes']-1e-8 for b,s in solved),
+            linked_time_wins=sum(s['seconds']<b['seconds']-1e-8 for b,s in solved),
+            original_nodes_on_common_optimal=average([b for b,s in solved],'nodes'),
+            linked_nodes_on_common_optimal=average([s for b,s in solved],'nodes'),
+            original_seconds_on_common_optimal=average([b for b,s in solved],'seconds'),
+            linked_seconds_on_common_optimal=average([s for b,s in solved],'seconds'),
+            original_iterations_on_common_optimal=average([b for b,s in solved],'iterations'),
+            linked_iterations_on_common_optimal=average([s for b,s in solved],'iterations')))
+    return result
+
+
+def root_complete(r):
+    return bool(r.get('optimal') or r.get('root_complete') or r.get('nodes',0)>1
+                or any(e['nodes']>=1 for e in r.get('trace',[]) if e['event']=='mip'))
+
+
+def discovery_curve(rows,budget):
+    """Executed failures stay in the denominator; unexecuted trials are absent."""
+    if not rows:return [],[]
+    times=sorted(r['first_incumbent_seconds'] for r in rows if r.get('first_incumbent_seconds') is not None)
+    horizon=max([budget,*times])
+    return [0.,*times,horizon],[0.,*[(i+1)/len(rows) for i in range(len(times))],len(times)/len(rows)]
+
+
+def summarize(rows):
+    result=[]
+    groups=collections.defaultdict(list)
+    for r in rows:groups[r['protocol'],r['family'],r['track'],r['strong'],r['variant']].append(r)
+    for (protocol,fam,track,strong,tag),a in groups.items():
+        result.append(dict(protocol=protocol,family=fam,track=track,strong=strong,variant=tag,
+             n=len(a),n_planned=9 if protocol=='primary10' else 3,
+             n_feasible=sum(r['objective'] is not None for r in a),
+             n_optimal=sum(r['optimal'] for r in a),
+             n_first=sum(r['first_incumbent_seconds'] is not None for r in a),
+             n_gap=sum(r['solver_gap'] is not None for r in a),
+             mean_nodes=average(a,'nodes'),mean_seconds=average(a,'seconds'),
+             mean_first_seconds=average(a,'first_incumbent_seconds'),
+             mean_objective=average(a,'objective'),n_objective=sum(r['objective'] is not None for r in a),
+             mean_bound=average(a,'bound'),n_bound=sum(r['bound'] is not None for r in a),
+             mean_solver_gap=average(a,'solver_gap'),
+             mean_primal_gap_lower=average(a,'primal_gap_lower'),mean_primal_gap_upper=average(a,'primal_gap_upper'),
+             mean_dual_gap_lower=average(a,'dual_gap_lower'),mean_dual_gap_upper=average(a,'dual_gap_upper')))
+    return result
+
+
+def accounting(r,raw):
+    if r['variant']!='mip_start':
+        return dict(construction_seconds=0.,construction_source='not a MIP-start trial',
+                    first_native_seconds=r.get('first_incumbent_seconds'),
+                    first_native_plus_construction=r.get('first_incumbent_seconds'),
+                    first_wall_plus_construction=raw.get('first_incumbent_wall_seconds'),
+                    native_plus_construction=r['seconds'],
+                    wall_plus_construction=raw.get('full_call_wall_plus_start_seconds',raw['wall_seconds']),
+                    setup_seconds=raw.get('setup_seconds'),start_shared_across_two_formulations=False)
+    p=Path(r['file']);startpath=p.parent.parent/f"heuristic_{r['track']}"/'start.json'
+    start=read(ROOT/startpath)
+    actual_cost=raw.get('mip_start_cost')
+    if actual_cost is None:actual_cost=start['cost']
+    # The first original-S construction was overwritten by a second construction.
+    # Its time cannot be reconstructed. New serial repeats replace that timing evidence.
+    if (r['protocol']=='primary10' and r['family']=='S' and not r['strong']
+            and raw.get('start_construction_seconds') is None):
+        construction=None;origin='not retained for original S formulation'
+    elif raw.get('start_construction_seconds') is not None:
+        construction=raw['start_construction_seconds'];origin='recorded in this run'
+    else:
+        construction=start['construction_seconds'];origin='retained start cache; final S construction or shared L construction'
+    first=r.get('first_incumbent_seconds')
+    wallfirst=raw.get('first_incumbent_wall_seconds')
+    shared=r['protocol']!='primary10' or r['family']=='L' or raw.get('start_construction_seconds') is not None
+    amortized=construction/(2 if shared else 1) if construction is not None else None
+    return dict(construction_seconds=construction,construction_source=origin,
+        start_cost=actual_cost,
+        start_gap_lower=max(0.,actual_cost/r['ip_upper']-1),
+        start_gap_upper=max(0.,actual_cost/r['ip_lower']-1),
+        first_native_seconds=first,
+        first_native_plus_construction=construction+first if construction is not None and first is not None else None,
+        first_wall_plus_construction=construction+wallfirst if construction is not None and wallfirst is not None else None,
+        native_plus_construction=construction+r['seconds'] if construction is not None else None,
+        wall_plus_construction=raw.get('full_call_wall_plus_start_seconds',construction+raw['wall_seconds']) if construction is not None else None,
+        construction_amortized_seconds=amortized,
+        native_plus_amortized_construction=amortized+r['seconds'] if amortized is not None else None,
+        setup_seconds=raw.get('setup_seconds'),
+        start_shared_across_two_formulations=shared)
+
+
+def enrich(raw,path,protocol,family,seed,ratio,refs):
+    track=raw['track'];strong=raw['strong'];ref=refs[family,seed,ratio,track]
+    lower=ref['ip_lower'];upper=ref['ip_upper'];obj=raw['objective'];bound=raw['bound']
+    row={k:raw.get(k) for k in ['variant','optimal','status','objective','bound','nodes','iterations','seconds','first_incumbent_seconds',
+                               'mip_start_cost','root_bound','wall_seconds','setup_seconds','first_incumbent_wall_seconds']}
+    row.update(protocol=protocol,family=family,seed=seed,ratio=ratio,track=track,strong=strong,
+         file=str(path.relative_to(ROOT)),time_limit=raw['settings']['TimeLimit'],
+         ip_lower=lower,ip_upper=upper,ip_proven=ref['ip_proven'],
+         lp=ref['strong_lp' if strong else 'original_lp'],root_complete=root_complete(raw),
+         cut_classes=json.dumps(raw['cut_classes'],sort_keys=True),
+         solver_gap=(obj-bound)/abs(obj) if obj is not None and bound is not None else None,
+         primal_gap_lower=max(0.,obj/upper-1) if obj is not None else None,
+         primal_gap_upper=max(0.,obj/lower-1) if obj is not None else None)
+    row['dual_gap_lower'],row['dual_gap_upper']=gap_interval(bound,lower,upper) if bound is not None else (None,None)
+    row.update(accounting(row,raw))
+    row['repetition']=raw.get('repetition')
+    return row
+
+
+def load_rows(refs):
+    result=[];repeats=[]
+    specs=[('primary10',ROOT/'results','[SL]_*/*/*.json'),
+           ('long120',ROOT/'supplement/long120/results','L_*/*/*.json')]
+    for protocol,folder,pattern in specs:
+        for path in sorted(folder.glob(pattern)):
+            if path.name.endswith('_solution.json') or path.stem not in VARIANTS:continue
+            raw=read(path)
+            if protocol=='long120' and raw.get('experiment')!='long120':continue
+            fam,ss,rr=path.parent.parent.name.split('_')
+            result.append(enrich(raw,path,protocol,fam,int(ss[1:]),int(rr[1:]),refs))
+    for path in sorted((ROOT/'supplement/repeats').glob('rep*/results/S_*/*/*.json')):
+        if path.name.endswith('_solution.json') or path.stem not in VARIANTS:continue
+        raw=read(path)
+        if raw.get('experiment')!='serial_repeats':continue
+        fam,ss,rr=path.parent.parent.name.split('_')
+        repeats.append(enrich(raw,path,'serial_repeats',fam,int(ss[1:]),int(rr[1:]),refs))
+    return result,repeats
+
+
+def completed_roots(rows):
+    result=[]
+    for r in rows:
+        if r['protocol']!='primary10' or r['variant'] not in ['baseline','heuristics','all_cuts','implied_cuts']:continue
+        raw=read(ROOT/r['file'])
+        source='P' if r['root_complete'] and r['root_bound'] is not None else None
+        primary_state='complete' if source else 'partial' if r['root_bound'] is not None else 'unobserved'
+        aux=ROOT/'root_diagnostics'/Path(r['file']).parent.parent.name/Path(r['file']).parent.name/Path(r['file']).name
+        if source is None and aux.exists():
+            extra=read(aux)
+            if extra.get('root_complete') and extra.get('root_bound') is not None:raw=extra;source='A'
+        bound=raw['root_bound'] if source else None
+        result.append({k:r[k] for k in ['family','seed','ratio','track','strong','variant','lp','ip_lower','ip_upper']}|
+             dict(root_bound=bound,root_source=source,primary_root_state=primary_state,
+                  primary_partial_bound=r['root_bound'],measurement_budget=raw['settings']['TimeLimit'] if source else None,
+                  measurement_seconds=raw['seconds'] if source else None,
+                  bound_measurement=raw.get('root_bound_source') if source else None,
+                  source_file=r['file'] if source=='P' else str(aux.relative_to(ROOT)) if source=='A' else None)|
+             root_measures(r['lp'],bound,r['ip_lower'],r['ip_upper']))
+    return result
+
+
+def repeated_statistics(rows):
+    groups=collections.defaultdict(list)
+    base={(r['seed'],r['ratio'],r['track'],r['strong'],r['repetition']):r for r in rows if r['variant']=='baseline'}
+    for r in rows:groups[r['seed'],r['ratio'],r['track'],r['strong'],r['variant']].append(r)
+    result=[]
+    for (seed,ratio,track,strong,tag),a in sorted(groups.items()):
+        times=[r['seconds'] for r in a]
+        costs=[r['native_plus_construction'] for r in a if r.get('native_plus_construction') is not None]
+        ratios=[r['seconds']/base[seed,ratio,track,strong,r['repetition']]['seconds'] for r in a
+                if (seed,ratio,track,strong,r['repetition']) in base]
+        result.append(dict(seed=seed,ratio=ratio,track=track,strong=strong,variant=tag,n=len(a),
+             median_seconds=float(np.median(times)),q25_seconds=float(np.quantile(times,.25)),q75_seconds=float(np.quantile(times,.75)),
+             median_pair_ratio=float(np.median(ratios)) if ratios else None,
+             median_nodes=float(np.median([r['nodes'] for r in a])),
+             median_cost_seconds=float(np.median(costs)) if costs else None,
+             cost_q25_seconds=float(np.quantile(costs,.25)) if costs else None,
+             cost_q75_seconds=float(np.quantile(costs,.75)) if costs else None,
+             median_first_native= float(np.median([r['first_incumbent_seconds'] for r in a if r['first_incumbent_seconds'] is not None])) if any(r['first_incumbent_seconds'] is not None for r in a) else None,
+             mean_construction=average(a,'construction_seconds'),
+             mean_first_wall_plus_construction=average(a,'first_wall_plus_construction'),
+             mean_wall_plus_construction=average(a,'wall_plus_construction')))
+    return result
+
+
+def analyze():
+    gaps,primary,scaling,checks=collect()
+    refs={(r['family'],r['seed'],r['ratio'],r['track']):r for r in gaps}
+    rows,repeats=load_rows(refs)
+    summary=summarize(rows);pairs=[]
+    for protocol,fam,track,strong in itertools.product(['primary10','long120'],['S','L'],['base','modular'],[False,True]):
+        a=[r for r in rows if (r['protocol'],r['family'],r['track'],r['strong'])==(protocol,fam,track,strong)]
+        if not a:continue
+        b=[r for r in a if r['variant']=='baseline']
+        for tag in VARIANTS:
+            if tag!='baseline':
+                pairs.append(dict(protocol=protocol,family=fam,track=track,strong=strong,variant=tag)|
+                             paired_metrics([r for r in a if r['variant']==tag],b))
+    roots=completed_roots(rows);repeat_stats=repeated_statistics(repeats)
+    model_pairs=formulation_comparisons(rows+repeats)
+    start_rows=[r for r in rows+repeats if r['variant']=='mip_start']
+    dest=ROOT/'results'
+    for name,data in [('all_trials',rows),('grouped_results',summary),('paired_comparisons',pairs),('completed_roots',roots),
+                      ('heuristic_accounting',start_rows),('repeated_trials',repeats),('repeat_statistics',repeat_stats),
+                      ('formulation_comparisons',model_pairs)]:
+        write_csv(dest/f'{name}.csv',data)
+    extra_checks=[]
+    for r in rows+repeats:
+        if r['protocol']=='primary10':continue
+        raw=read(ROOT/r['file']);case=r['file']
+        extra_checks.append(dict(check='Supplement settings and prescribed budget',case=case,
+             passed=all(raw['settings'][k]==v for k,v in (BASE|VARIANTS[r['variant']]).items())
+                    and raw['settings']['TimeLimit']==(120 if r['protocol']=='long120' else 10)))
+        extra_checks.append(dict(check='Supplement feasible incumbent or honest censoring',case=case,
+             passed=raw.get('checks',{}).get('passed',False) if r['objective'] is not None else not r['optimal']))
+        extra_checks.append(dict(check='Supplement bounds consistent with IP reference',case=case,
+             passed=(r['bound'] is None or r['bound']<=r['ip_upper']+1e-4)
+                    and (r['objective'] is None or r['objective']>=r['ip_lower']-1e-4)))
+        if r['optimal']:
+            extra_checks.append(dict(check='Supplement certified optimum agrees with reference',case=case,
+                 passed=abs(r['objective']-r['ip_upper'])<=1e-4))
+    plan=read(ROOT/'supplement/plan.json') if (ROOT/'supplement/plan.json').exists() else {}
+    for rel,expected in plan.get('original_evidence_sha256',{}).items():
+        import hashlib
+        extra_checks.append(dict(check='Original evidence preserved byte for byte',case=rel,
+             passed=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==expected))
+    original_predictions=ROOT/'reference/original10s_tables/predictions.json'
+    if original_predictions.exists():
+        extra_checks.append(dict(check='Original pre-grid predictions unchanged',case='predictions.json',
+             passed=(ROOT/'predictions.json').read_bytes()==original_predictions.read_bytes()))
+    allchecks=checks+extra_checks
+    write_csv(dest/'consistency_checks.csv',allchecks)
+    coverage=read(dest/'coverage.json')
+    coverage.update(long120_runs=sum(r['protocol']=='long120' for r in rows),
+        long120_optimal=sum(r['protocol']=='long120' and r['optimal'] for r in rows),
+        long120_feasible=sum(r['protocol']=='long120' and r['objective'] is not None for r in rows),
+        repeated_runs=len(repeats),repeated_optimal=sum(r['optimal'] for r in repeats),
+        checks=len(allchecks),checks_passed=sum(r['passed'] for r in allchecks),
+        audited_vectors=sum(r['check']=='Independent saved-vector feasibility and cost audit' for r in checks))
+    (dest/'coverage.json').write_text(json.dumps(coverage,indent=2)+'\n')
+    print(json.dumps(coverage,indent=2))
+    return dict(gaps=gaps,rows=rows,repeats=repeats,summary=summary,pairs=pairs,roots=roots,model_pairs=model_pairs,
+                repeat_stats=repeat_stats,scaling=scaling,checks=allchecks,coverage=coverage)
+
+
+if __name__=='__main__':analyze()

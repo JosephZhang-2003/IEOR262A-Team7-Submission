@@ -1,0 +1,26 @@
+# Sources and tools
+
+- IEOR 262A Fall 2026 project handout, `262A-group-project (2)(1).pdf`,
+  provided by the user. Requirements, prescribed solver settings, course
+  theorem/section references, experiment grid, reporting rules.
+- Team 7 `Part1_Team7_Submission(1).zip`: unchanged `cfl_data.py` and
+  `cfl_part1.py`, model notation, Track C, authors, and report design.
+- Team 7 `Part2_Team7(1).zip`: the 18 cases' benchmark blocks and solver
+  logs, explicitly historical rather than new measurements. The original
+  archive hashes and per-case evidence hashes are in `reference/`.
+- Gurobi Optimizer Reference Manual, Parameter Reference:
+  https://docs.gurobi.com/projects/optimizer/en/current/reference/parameters.html
+  VarBranch, MIPFocus, Cuts, ImpliedCuts, and common controls.
+- Gurobi Optimizer Reference Manual, Callback Codes:
+  https://docs.gurobi.com/projects/optimizer/en/current/reference/numericcodes/callbacks.html
+  Native MIP, MIPSOL, MIPNODE bound/incumbent/node/time observations.
+- NumPy: arrays and diagnostics; Matplotlib: grayscale figures; standard
+  Python libraries: file processing, hashes and independent tests; LaTeX:
+  report typesetting; Tectonic: PDF compilation; PyMuPDF: PDF page-count
+  and layout inspection. Pyomo constructs every optimization model and Gurobi
+  solves it. No alternative solver is substituted for the required solver.
+
+Course references are those explicitly identified by the handout:
+Section 5.1.8; Theorem 5.3.1; Remark 5.3.5; Example 5.3.2 and Exercise 11
+of Section 5.3; Section 5.5.4; Definition 5.5.9 of Section 5.5.6.
+The updated Chapter 5 notes themselves were not included with this request.
