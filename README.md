@@ -195,9 +195,11 @@ python run_target_free.py
 python analyze_interpretation.py
 ```
 
-The runner refuses to overwrite its saved directory. For a fresh independent
-rerun, use a separate project checkout or change the output directory explicitly;
-do not erase the included evidence. Cases, schedules and source hashes are in
+The runner refuses to overwrite its saved directory. For an independent rerun,
+make a separate copy of the project and, in that copy, rename
+`supplement_interpretation/target_free/` to `target_free_archived/` in the same
+parent directory before running the commands above. This preserves the earlier
+records and gives the runner a fresh output path. Do not erase included evidence. Cases, schedules and source hashes are in
 `supplement_interpretation/target_free/plan.json`. All target-free traces are
 saved before reading exact reference objectives; the latter are used only for
 the separate known-target control and ex-post assessment. The two schedules
