@@ -1,0 +1,74 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.70in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\topic}[1]{\vspace{3pt}{\large\bfseries #1}\par\vspace{2pt}}
+\newcommand{\subtopic}[1]{\textbf{#1}}
+\begin{document}
+\setcounter{page}{4}
+\begin{center}
+{\Large\bfseries Capacitated Facility Location}\\[3pt]
+{\large Part 2 Lagrangian Relaxation}\\[5pt]
+IEOR 262A \quad Fall 2026 \quad Team 7 \quad Track C\\[2pt]
+Zitong Yu, Haotian Zhang, Yufei Li
+\end{center}
+\vspace{-3pt}
+Experiments use seeds 701--703 and capacity ratios 2, 4 and 8.
+
+\subtopic{(a) Site subproblems.} Write $g_j(x)=d_j-\sum_i x_{ij}$ and use free $\lambda_j$. For site $i$ and mode $k$ (closed, small, and for Track C also large), let $Q_{ik}$ and $F_{ik}$ denote capacity and cost, both zero when closed. Then
+\[
+w(\lambda)=\lambda^\top d+\sum_i\min_k h_{ik}(\lambda),\qquad
+h_{ik}(\lambda)=F_{ik}+\min\left\{\sum_j(c_{ij}-\lambda_j)x_{ij}:\ \sum_jx_{ij}\le Q_{ik},\ 0\le x_{ij}\le d_j\right\}.
+\]
+The relaxed feasible set is a product of site sets. Treat one customer's $d_j$ units as a fractional item with density $\lambda_j-c_{ij}$. By Remark 5.3.3 [N2], fill in descending positive density order, possibly taking part of the last item. Compare each open-mode cost with zero and, for Track C, compare both module sizes. Without the shipment bounds, put all capacity on one minimum reduced-cost customer if its cost is negative.
+
+\subtopic{(b) Concavity and supergradient.} For any two multipliers and $t\in[0,1]$, every feasible site plan gives $L(x,y,t\lambda+(1-t)\mu)\ge t w(\lambda)+(1-t)w(\mu)$. Minimizing gives concavity (Prop. 4.8.2 [N2]). At a minimizing plan $(\bar x,\bar y)$ for $\lambda$,
+$w(\mu)\le L(\bar x,\bar y,\mu)=w(\lambda)+g(\bar x)^\top(\mu-\lambda)$; hence $g(\bar x)$ is a supergradient, including at ties (Prop. 4.9.1 [N2]).
+
+\subtopic{(c)--(d) Ascent and exact reference values.} Use Sec. 4.9.2 [N2] with $\lambda^{t+1}=\lambda^t+\alpha_tg^t$ and free multipliers. For boxed/unboxed cold and warm runs, $T$ is the exact hull/original LP value and $\alpha_t=1.6(T-w(\lambda^t))/\|g^t\|^2$. For the cover and runs without an LP target, use $\alpha_t=0.8\sqrt{|J|}/[(1+t/20)^{0.8}\|g^t\|]$. Stop at $g^t=0$, within $10^{-6}$ of an available target, or after 2,000 updates (300 for cover). Save the maximum evaluated value. Part (d) also evaluates each oracle from the strengthened LP's demand prices.
+
+An affine minimum is unchanged by convexifying the remaining set. Reimposing demand on the product of site hulls and using LP duality (Prop. 4.8.3 and Thm. 3.6.2 [N2]) gives $\max_\lambda w(\lambda)$, attained at the corresponding LP's demand prices. With shipment bounds, Part 1(c) gives the CFL$^+$ LP hull. Without them, $x_i/y_i$ for $y_i>0$ proves that capacity and $0\le y_i\le1$ describe the base site hull. For Track C, the unboxed hull has capacity $q_i y_i^s+q_i^{(2)}y_i^\ell$: split shipments proportionally to scaled capacities. The disaggregated boxed hull [B] uses $x_i=x_i^s+x_i^\ell$ with separate capacities $\sum_jx_{ij}^k\le Q_{ik}y_i^k$, links $0\le x_{ij}^k\le d_jy_i^k$, $k\in\{s,\ell\}$, and $y_i^s+y_i^\ell\le1$. Normalize each positive-weight shipment by its mode weight and assign the remaining weight to the closed plan. We solve this extended LP for the boxed reference.
+
+\subtopic{(e) Capacity cover.} Summing demand and capacity gives $\sum_iq_iy_i\ge D=\sum_jd_j$ even in the CFL LP. After relaxing demand the row couples choices: minimize $\sum_i h_{i1}y_i$ subject to $\sum_iq_iy_i\ge D$ and binary $y$. With $v_i=1-y_i$, this is the maximization knapsack of Definition 5.1.2 [N2], with profits $h_{i1}$ and capacity $\sum_iq_i-D$, up to an objective constant and sign. Track C chooses one mode per site. Both are solved exactly with $V_i(b)=\min_k\{h_{ik}+V_{i+1}((b-Q_{ik})_+)\}$, terminal $V_{|I|+1}(0)=0$, $V_{|I|+1}(b>0)=+\infty$, followed by backtracking from $b=D$. The cover removes integer plans before convexification and can raise the dual (Prop. 4.8.1 [N2] gives the lower-bound direction). For two sites with $q_i=f_i=6$, zero unit cost and $D=10$, the LP and boxed dual equal 10; the cover forces both sites open, giving 12 at $\lambda=0$.
+
+\subtopic{Computational setup.} Pyomo 6.11 and Gurobi 14.0 solve benchmarks with Presolve=Cuts=Heuristics=0, one thread, and @@IP_LIMITS@@. The modular extended hull uses barrier without crossover and tolerance $10^{-11}$. Numerical results are from recorded runs.
+
+\newpage
+\topic{Family S results}
+\subtopic{Reading the tables.} The tables show seed 701; all seeds and values appear in Appendix Q. The text summarizes all nine cases per family and both tracks. LP and LP$^+$ are the Part 1 formulations; Hull is the boxed-dual reference. Cold B/U are best zero-start boxed/unboxed values. ``Cold'' refers only to the starting multipliers: these runs also use the exact LP target $T$ for steps and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate from $U_0$. Cover is the best boxed value with the capacity row. Costs are rounded to one decimal.
+\newcommand{\reftable}[1]{{\normalsize\setlength{\tabcolsep}{4pt}\begin{center}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Track/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\newcommand{\starttable}[1]{{\normalsize\setlength{\tabcolsep}{5pt}\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule
+Track/r & $B_0$ & $U_0$ & Warm U & Cover\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\reftable{@@S_REP_REFS@@}
+\starttable{@@S_REP_STARTS@@}
+
+\subtopic{Predictions and observations.} We expected boxed and unboxed duals to match their respective LP-hull and original-LP references, and CFL$^+$ prices to attain the boxed base bound immediately. Compact modular prices need not attain the full modular hull. We expected unboxed warm starts to need further ascent and the cover to improve at least one ratio-2 instance. @@S_TEXT@@
+
+\subtopic{Consistency checks.} The oracle and supergradient inequality are checked by enumerating shipments and opening modes on a small integral-capacity instance. Tests also recover the Part 1 S/701/4 objectives and verify the modular hull benchmark and strict-cover example. Across both sizes, @@CHECK_COUNT@@ track/instance records pass their available checks. Each saved best bound is reevaluated at its saved multiplier and checked against its trace.
+
+\newpage
+\topic{Family L results and Part 3 plan}
+The tables show seed 701; Appendix Q contains all cases. Column definitions are on the preceding page.
+\reftable{@@L_REP_REFS@@}
+\starttable{@@L_REP_STARTS@@}
+
+@@L_TEXT@@
+
+\subtopic{Updated integer references.} The $\dagger$ values in Appendix Q and the intervals above describe the original Part 2 time-limited runs. Subsequent Part 3 runs proved the L/703/8 optima: $186{,}606.79$ for CFL and $185{,}908.94$ for C (Appendix A, R35--R36). The historical runs have not been reclassified.
+
+\subtopic{Part 3 plan.} For each family, seed, ratio and formulation, compare LP gaps $(z^*_{\rm IP}-z^*_{\rm LP})/z^*_{\rm IP}$ and explain the effect of capacity ratio with a small example. Compare baseline, primal heuristics, branching, a feasible MIP start, \texttt{MIPFocus=1/3}, and \texttt{Cuts=2}/\texttt{ImpliedCuts=2}; retain bounds, nodes, time, first-incumbent time and search plots. Finally compare scaling with $2^{|I|}$ enumeration and retain limit statuses.
+
+\subtopic{Statement of contributions.} \textbf{Zitong Yu:} Parts 2(a)--(b), including site subproblems, greedy rule, concavity, and the supergradient proof. \textbf{Haotian Zhang:} Part 2(e), including the aggregate capacity constraint, knapsack subproblem, lower-bound comparisons, consistency and Part 3 plan. \textbf{Yufei Li:} Parts 2(c)--(d), including subgradient implementation, experiments, LP-bound comparisons, and LP-price initialization.
+\end{document}

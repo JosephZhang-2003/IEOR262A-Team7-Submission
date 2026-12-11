@@ -16,7 +16,7 @@ import fitz
 ROOT=Path(__file__).resolve().parent
 FOLDERS={'figures','reference','results','root_diagnostics','source','supplement','tests','vendor',
          'supplement_scaling120','supplement_L120_extension','supplement_L120_final','earlier_parts','reproducibility',
-         'root_lp_measurements','root_lp_pilot','root_lp_baseline_heuristics'}
+         'root_lp_measurements','root_lp_pilot','root_lp_baseline_heuristics','supplement_interpretation'}
 ROOT_SUFFIXES={'.py','.md','.tex','.pdf','.bat','.json'}
 
 
@@ -60,6 +60,8 @@ def main():
     assert exact['completed']==exact['measured']==144 and exact['checks']==exact['checks_passed']
     b_exact=read('results/baseline_heuristic_root_lp_coverage.json')
     assert b_exact['completed']==b_exact['measured']==144 and b_exact['checks']==b_exact['checks_passed']
+    interpretation=read('results/interpretation_coverage.json')
+    assert interpretation['checks']==interpretation['checks_passed'] and interpretation['target_free_runs']==8 and interpretation['known_target_controls']==8
     tests=(ROOT/'results/test_results.txt').read_text()
     match=re.search(r'Ran (\d+) tests',tests)
     assert match and int(match.group(1))>=28 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
@@ -136,6 +138,9 @@ def main():
         fresh_exact_root_lp_count=exact['measured'],fresh_exact_root_lp_checks=exact['checks_passed'],
         baseline_heuristic_root_lp_count=b_exact['measured'],baseline_heuristic_root_lp_checks=b_exact['checks_passed'],
         complete_supplied_native_files_preserved=b_exact['native_files_preserved'],
+        interpretation_checks=interpretation['checks_passed'],
+        latest_supplied_native_files_preserved=interpretation['supplied_native_files_preserved'],
+        target_free_runs=interpretation['target_free_runs'],known_target_controls=interpretation['known_target_controls'],
         uploaded_native_files_preserved=exact['native_files_preserved'],
         main_pdf_pages=len(mainpdf),full_pdf_pages=len(full),
         combined_main_pdf_pages=combined['pages']['Team7_Final_Main.pdf'],

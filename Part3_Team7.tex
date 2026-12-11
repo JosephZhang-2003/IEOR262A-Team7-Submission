@@ -91,7 +91,7 @@ C$^+$ & 3/1 & 9/1 & 9/0 & 9/0 & 0/0\\
 \bottomrule\end{tabular}\end{center}
 }
 
-\subtopic{Pruning and root LP gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics improve $U$; root propagation remains possible with cuts off. LPs agree within $10^{-5}$ in 70/72 pairs. Separate diagnostics measure all 144 root LPs (300-second cap). Means use nine cases and $100(1-z_{\rm root}^{\rm LP}/z^*)$, with certified $z^*$. Original nodes/times remain unchanged; Appendix F supplies the protocol and proxies.
+\subtopic{Pruning and root LP gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$. LPs agree within $10^{-5}$ in 70/72 pairs; Appendix F details the two exceptions without assigning a cause. Separate diagnostics measure all 144 root LPs (300-second cap). Means use nine cases and $100(1-z_{\rm root}^{\rm LP}/z^*)$, with certified $z^*$. Original nodes/times remain unchanged; Appendix F supplies the protocol and proxies.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrr@{}}\toprule
@@ -202,7 +202,7 @@ On 13 L cases with incumbents in both runs, paired mean gaps are 5.96\% $\to$ 1.
 \begin{center}
 \includegraphics[width=\linewidth]{figures/scaling120.pdf}
 \end{center}
-The figure and table use the separate 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in 14/20 trials versus 9/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
+The figure and table use the separate 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in 14/20 trials versus 9/20 originally. Appendix C gives both budgets' bounds/statuses and a separate plot of actual nodes.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}rrrrrr@{}}\toprule
@@ -251,7 +251,7 @@ C$^+$ & 413.5 [412.1, 422.4] & 571.3 [557.7, 573.7]\\
 }
 For this case, both linked formulations have smaller completed search trees but slower baseline medians (Appendix L): relaxation strength and total LP cost must be assessed together.
 
-\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1495 saved vectors; 29850/29850 consistency checks pass; the current Gurobi test suite passes 40/40 tests. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
+\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1495 saved vectors; 29850/29850 consistency checks pass; the current Gurobi test suite passes 43/43 tests. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
 
 Supplement hardware is INTEL(R) XEON(R) PLATINUM 8573C, 9.73 GiB RAM; Python 3.12.16, NumPy 2.3.5, Pyomo 6.11.0, Gurobi 14.0.0. One solver thread is used; timing repeats are serial and other grids use at most two processes. Each supplemental batch has separate metadata; both extensions match the recorded hardware/software and concurrency. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
 
@@ -1079,7 +1079,11 @@ Sites & Model & UB & LB & Gap \% & Nodes & Seconds & First ms & Status\\\midrule
 }
 \begin{center}\includegraphics[width=\linewidth]{figures/scaling.pdf}\end{center}
 The figure above preserves the original ten-second scaling series. The main-text figure uses the new 120-second confirmation.
-The 72 original \texttt{Cuts=2} logs report: Cover, Flow cover, Gomory, Implied bound, Inf proof, Lift-and-project, MIR, Relax-and-lift, RLT, Mixing, Network, StrongCG. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
+\newpage
+\topic{Appendix C continued Actual explored-node counts}
+\begin{center}\includegraphics[width=\linewidth]{figures/scaling_nodes_only.pdf}\end{center}
+The vertical axes are logarithmic and show only measured explored-node counts, making formulation differences visible. Crosses mark time limits; a crossed point is work performed before interruption, not a completed search tree. All twenty cells per budget remain included. No zero count occurs in these data; the plotting rule would place zero at one and leave the raw value unchanged. The main overview retains $2^{|I|}$ to compare search work with CFL enumeration; Track C has $3^{|I|}$ mode patterns. Nodes are partial assignments, not complete enumeration vectors. Neither this plot nor the five sizes identifies a complexity growth rate.
+\subtopic{Original cut-class union.} The 72 original \texttt{Cuts=2} logs report: Cover, Flow cover, Gomory, Implied bound, Inf proof, Lift-and-project, MIR, Relax-and-lift, RLT, Mixing, Network, StrongCG. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
 
 \newpage
 \topic{Appendix D Root-only supplemental measurements}
@@ -1630,6 +1634,39 @@ L/703/8 & C & Heur .05 & 129,701.64366602 & 30.234 & 130,199.39791736 & 0.386\\
 L/703/8 & C$^+$ & Baseline & 182,593.89038010 & 1.783 & 182,594.34234042 & 8.705\\
 L/703/8 & C$^+$ & Heur .05 & 182,593.89038010 & 1.783 & 182,606.33146609 & 14.435\\
 \end{longtable}\endgroup
+\newpage
+\topic{Appendix F continued Two differing root-LP pairs}
+The main comparison agrees within $10^{-5}$ on 70 of 72 pairs. The exceptions are below; ``first'' and ``last'' refer to optimal zero-explored \texttt{MIPNODE} snapshots from the same run, and each root has a separate completion witness [G2]. Values are evaluated from the relaxation vector, not the global bound or an incumbent.
+{\small
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Case/model & Common first LP & Last: baseline & Last: heur. & H $-$ B\\\midrule
+S/703/4, C & 41,054.89024792 & 41,054.89024792 & 41,257.05882479 & 202.16857687\\
+S/703/8, C$^+$ & 48,964.08559280 & 48,964.08559280 & 48,964.42222720 & 0.33663439\\
+\bottomrule\end{tabular}\end{center}
+}
+The first LP objective agrees in each pair. The later heuristic-run snapshots differ, while the baseline snapshots retain their initial values. Input hashes, variable/row counts and declared controls match; only \texttt{Heuristics} changes from 0 to 0.05. These are solver-processed node relaxations. The observations establish neither a change to the submitted static LP formulation nor a particular internal cause. Multiple root callbacks are expected [G2], but that fact alone does not explain the numerical changes.
+
+The retained logs and callbacks were checked. They do not provide a history of internal variable-bound changes, incumbent-cutoff propagation or intermediate reoptimizations. Consequently, the cause remains unresolved; root propagation is a possibility, not a demonstrated explanation. No retrospective cause is assigned and neither result is discarded. A future causal diagnosis would need additional instrumentation and separately labelled runs.
+{\small
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Case/model & Setting & Snapshot & Root LP & Global bound & Native ms\\\midrule
+S/703/4, C & B & 1 & 41,054.89024792 & 41,802.07085162 & 5.182\\
+S/703/4, C & B & 2 & 41,054.89024792 & 41,802.07085162 & 8.301\\
+S/703/4, C & B & 3 & 41,054.89024792 & 41,802.07085162 & 10.024\\
+S/703/4, C & H & 1 & 41,054.89024792 & 41,802.07085162 & 11.917\\
+S/703/4, C & H & 2 & 41,054.89024792 & 41,802.07085162 & 15.104\\
+S/703/4, C & H & 3 & 41,257.05882479 & 42,143.64970638 & 39.836\\
+S/703/8, C$^+$ & B & 1 & 48,964.08559280 & 48,965.02684229 & 41.727\\
+S/703/8, C$^+$ & B & 2 & 48,964.08559280 & 48,965.02684229 & 50.549\\
+S/703/8, C$^+$ & B & 3 & 48,964.08559280 & 48,965.02684229 & 52.619\\
+S/703/8, C$^+$ & H & 1 & 48,964.08559280 & 48,965.02684229 & 51.541\\
+S/703/8, C$^+$ & H & 2 & 48,964.42222720 & 48,966.87136518 & 63.529\\
+S/703/8, C$^+$ & H & 3 & 48,964.42222720 & 48,966.87136518 & 80.239\\
+\bottomrule\end{tabular}\end{center}
+}
+B is baseline and H is \texttt{Heuristics=0.05}; native times are milliseconds within each diagnostic, not paired full-search runtimes. Every row has node status optimal and zero explored nodes. Full precision, input hashes and JSON paths are in \path{results/root_lp_exceptions.csv}; the callback sequence is in \path{results/root_lp_exception_callbacks.csv}. Original logs and saved final vectors remain unchanged.
 \newpage
 \topic{Appendix F continued Archived root-stage global-bound proxies}
 These historical observations are preserved for comparison. P10 identifies a completed root in the original 10-second trial; A120 identifies its separate supplement. Their sources, budgets/times, partial-root states and partial bounds remain in \texttt{completed\_roots.csv}. These proxy gaps and proxy closures are not the new LP-based quantities above. Part 3(b)'s baseline/heuristic summary now uses separately measured direct root LP objectives.

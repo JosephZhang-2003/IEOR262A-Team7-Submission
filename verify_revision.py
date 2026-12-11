@@ -34,8 +34,10 @@ def verify():
     full = fitz.open(ROOT / "Team7_Final_Report.pdf")
     part3 = fitz.open(ROOT / "Part3_Team7.pdf")
     appendix = fitz.open(ROOT / "earlier_parts/Part2_Appendix.pdf")
+    target_free_appendix=fitz.open(ROOT/'earlier_parts/Part2_TargetFree_Appendix.pdf')
     assert len(main) == 12 and len(appendix) == 4
-    assert len(full) == 6 + len(part3) + len(appendix), (len(main), len(full))
+    assert len(target_free_appendix)>=1
+    assert len(full) == 6 + len(part3) + len(appendix)+len(target_free_appendix), (len(main), len(full))
     assert all(main[i].get_text() == full[i].get_text() for i in range(12)), "Combined main/full differ"
     body = "\n".join(main[i].get_text() for i in range(12))
     assert body.count("AI disclosure.") == 1 and body.count("ChatGPT") == 1
@@ -58,7 +60,15 @@ def verify():
     assert 'Prediction and protocol.' in e_text and 'Aggressive cuts should strengthen root bounds' in e_text
     assert 'Appendix K' in e_text
     assert all("Appendix Q." in page.get_text() for page in appendix)
-    assert all(full[len(full)-4+i].get_text() == appendix[i].get_text() for i in range(4))
+    q_start=6+len(part3)
+    assert all(full[q_start+i].get_text() == appendix[i].get_text() for i in range(4))
+    assert all(full[q_start+4+i].get_text()==target_free_appendix[i].get_text() for i in range(len(target_free_appendix)))
+    assert 'Appendix R' in main[5].get_text()
+    assert 'Two differing root-LP pairs' in normalized_full
+    assert 'cause remains unresolved' in normalized_full
+    assert (ROOT/'figures/scaling_nodes_only.pdf').is_file()
+    interpretation=json.loads((ROOT/'results/interpretation_coverage.json').read_text())
+    assert interpretation['checks']==interpretation['checks_passed'] and interpretation['target_free_runs']==8
     with (ROOT / "results/root_measurement_audit.csv").open(newline="") as handle:
         root_audit = list(csv.DictReader(handle))
     assert len(root_audit) == 144
@@ -110,7 +120,8 @@ def verify():
     for name in ["Part3_Team7.log", "Part3_Team7_Main.log",
                  "earlier_parts/Part1/source/Part1_Team7.log",
                  "earlier_parts/Part2/source/Part2_Team7.log",
-                 "earlier_parts/Part2/source/Part2_Appendix.log"]:
+                 "earlier_parts/Part2/source/Part2_Appendix.log",
+                 "earlier_parts/Part2/source/Part2_TargetFree_Appendix.log"]:
         lines = (ROOT / name).read_text(errors="replace")
         assert not re.search(r"Overfull \\[hv]box", lines), f"Overfull TeX box in {name}"
     with (ROOT / "results/gaps.csv").open(newline="") as handle:
@@ -122,6 +133,8 @@ def verify():
                       "ai_disclosure_count": 1, "native_records_sha256_verified": len(paths),
                       "sources_sections": 1, "continuous_page_numbers": len(full),
                       "part2_detailed_appendix_pages": len(appendix),
+                      "target_free_appendix_pages":len(target_free_appendix),
+                      "interpretation_checks":interpretation['checks_passed'],
                       "root_proxy_log_audit_cases": len(root_audit),
                       "new_exact_root_lp_values":exact['measured'],
                       "new_exact_root_lp_checks":exact['checks_passed'],

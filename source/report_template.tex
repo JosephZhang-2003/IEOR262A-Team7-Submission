@@ -56,7 +56,7 @@ Across 36 S pairs, heuristics reduce nodes in @@S_HEUR_NODES@@ and native time i
 \subtopic{L feasibility at 10 seconds.} F/O means feasible incumbents/certified optima out of nine cases. Missing incumbents remain counted.
 @@L_FEASIBILITY@@
 
-\subtopic{Pruning and root LP gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics improve $U$; root propagation remains possible with cuts off. LPs agree within $10^{-5}$ in @@B_ROOT_EQUAL@@/@@B_ROOT_PAIR_N@@ pairs. Separate diagnostics measure all @@B_ROOT_N@@ root LPs (300-second cap). Means use nine cases and $100(1-z_{\rm root}^{\rm LP}/z^*)$, with certified $z^*$. Original nodes/times remain unchanged; Appendix F supplies the protocol and proxies.
+\subtopic{Pruning and root LP gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$. LPs agree within $10^{-5}$ in @@B_ROOT_EQUAL@@/@@B_ROOT_PAIR_N@@ pairs; Appendix F details the two exceptions without assigning a cause. Separate diagnostics measure all @@B_ROOT_N@@ root LPs (300-second cap). Means use nine cases and $100(1-z_{\rm root}^{\rm LP}/z^*)$, with certified $z^*$. Original nodes/times remain unchanged; Appendix F supplies the protocol and proxies.
 @@BASE_ROOT_GAPS@@
 
 \subtopic{Branching and start counterexample.} \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings (Remark 5.3.5). Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; the timing discussion charges construction.
@@ -117,7 +117,7 @@ On @@CUT_COMMON_N@@ L cases with incumbents in both runs, paired mean gaps are @
 \begin{center}
 \includegraphics[width=\linewidth]{figures/scaling120.pdf}
 \end{center}
-The figure and table use the separate 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in @@SCALE120_OPT@@/@@SCALE120_N@@ trials versus @@SCALE_OPT@@/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
+The figure and table use the separate 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in @@SCALE120_OPT@@/@@SCALE120_N@@ trials versus @@SCALE_OPT@@/20 originally. Appendix C gives both budgets' bounds/statuses and a separate plot of actual nodes.
 @@SCALE120@@
 
 \subtopic{120-second complete L grid, Parts 3b--3e.} All nine assigned L cases receive all nine settings and four formulations. Cells give \emph{10-second F/O $\to$ 120-second F/O} on identical cases. Across 324 matched cells, F/O changes from @@LONG_MATCHED10_FEASIBLE@@/@@LONG_MATCHED10_OPTIMAL@@ to @@LONG120_FEASIBLE@@/@@LONG120_OPTIMAL@@. Appendices E/H give bounds and paired comparisons; O separates the three batches.
@@ -176,7 +176,11 @@ All 20 cells retain the original generator, seed, ratio, baseline controls and s
 @@SCALE120_APPENDIX@@
 \begin{center}\includegraphics[width=\linewidth]{figures/scaling.pdf}\end{center}
 The figure above preserves the original ten-second scaling series. The main-text figure uses the new 120-second confirmation.
-The 72 original \texttt{Cuts=2} logs report: @@CUT_CLASSES@@. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
+\newpage
+\topic{Appendix C continued Actual explored-node counts}
+\begin{center}\includegraphics[width=\linewidth]{figures/scaling_nodes_only.pdf}\end{center}
+The vertical axes are logarithmic and show only measured explored-node counts, making formulation differences visible. Crosses mark time limits; a crossed point is work performed before interruption, not a completed search tree. All twenty cells per budget remain included. No zero count occurs in these data; the plotting rule would place zero at one and leave the raw value unchanged. The main overview retains $2^{|I|}$ to compare search work with CFL enumeration; Track C has $3^{|I|}$ mode patterns. Nodes are partial assignments, not complete enumeration vectors. Neither this plot nor the five sizes identifies a complexity growth rate.
+\subtopic{Original cut-class union.} The 72 original \texttt{Cuts=2} logs report: @@CUT_CLASSES@@. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
 
 \newpage
 \topic{Appendix D Root-only supplemental measurements}
@@ -198,6 +202,15 @@ Differences above are $z_{\rm root}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the 
 \topic{Appendix F continued Baseline and heuristic root LPs}
 Part 3(b) separately measures all @@B_ROOT_N@@ baseline/\texttt{Heuristics=0.05} root LPs, with the same 300-second cap, one thread and at most two solver processes. The only changed solver control is \texttt{Heuristics}; presolve and all cuts remain off. Each value is reconstructed from the last optimal zero-explored relaxation vector, with root completion checked separately. The LP gap is $100(z^*-z_{\rm root}^{\rm LP})/|z^*|$, relative to the identified certified optimum, rather than a possibly weak current incumbent. Means on the main page average nine matched instances per family/model/setting. Neither the diagnostic time nor its truncated node count replaces a full strategy observation. The original proxy rows remain in the next table. Full precision, evidence paths and independent checks are in \path{results/baseline_heuristic_root_lp.csv} and its companion audit tables; vectors and native logs are in \path{root_lp_baseline_heuristics/runs/}. All @@B_ROOT_CHECKS@@ checks pass, including preservation of the supplied native evidence and all earlier cut-root vectors.
 @@B_ROOT_DETAIL_APPENDIX@@
+\newpage
+\topic{Appendix F continued Two differing root-LP pairs}
+The main comparison agrees within $10^{-5}$ on 70 of 72 pairs. The exceptions are below; ``first'' and ``last'' refer to optimal zero-explored \texttt{MIPNODE} snapshots from the same run, and each root has a separate completion witness [G2]. Values are evaluated from the relaxation vector, not the global bound or an incumbent.
+@@ROOT_EXCEPTION_COMPARISON@@
+The first LP objective agrees in each pair. The later heuristic-run snapshots differ, while the baseline snapshots retain their initial values. Input hashes, variable/row counts and declared controls match; only \texttt{Heuristics} changes from 0 to 0.05. These are solver-processed node relaxations. The observations establish neither a change to the submitted static LP formulation nor a particular internal cause. Multiple root callbacks are expected [G2], but that fact alone does not explain the numerical changes.
+
+The retained logs and callbacks were checked. They do not provide a history of internal variable-bound changes, incumbent-cutoff propagation or intermediate reoptimizations. Consequently, the cause remains unresolved; root propagation is a possibility, not a demonstrated explanation. No retrospective cause is assigned and neither result is discarded. A future causal diagnosis would need additional instrumentation and separately labelled runs.
+@@ROOT_EXCEPTION_CALLBACKS@@
+B is baseline and H is \texttt{Heuristics=0.05}; native times are milliseconds within each diagnostic, not paired full-search runtimes. Every row has node status optimal and zero explored nodes. Full precision, input hashes and JSON paths are in \path{results/root_lp_exceptions.csv}; the callback sequence is in \path{results/root_lp_exception_callbacks.csv}. Original logs and saved final vectors remain unchanged.
 \newpage
 \topic{Appendix F continued Archived root-stage global-bound proxies}
 These historical observations are preserved for comparison. P10 identifies a completed root in the original 10-second trial; A120 identifies its separate supplement. Their sources, budgets/times, partial-root states and partial bounds remain in \texttt{completed\_roots.csv}. These proxy gaps and proxy closures are not the new LP-based quantities above. Part 3(b)'s baseline/heuristic summary now uses separately measured direct root LP objectives.

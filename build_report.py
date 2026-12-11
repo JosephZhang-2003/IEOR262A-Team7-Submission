@@ -167,6 +167,19 @@ def figures(data):
         ax.set_yscale('log');ax.set(xlabel='Sites |I|',ylabel=label,xticks=sizes,xlim=(15,105))
         ax.grid(alpha=.18);ax.legend(fontsize=7,ncol=2)
     fig.savefig(ROOT/'figures/scaling120.pdf');fig.savefig(ROOT/'figures/scaling120.png',dpi=170);plt.close(fig)
+    # Keep enumeration in the required overview, and separate the measured trees here.
+    fig,axes=plt.subplots(1,2,figsize=(7.05,2.85),layout='constrained')
+    for ax,field,title in zip(axes,['scaling','scaling120'],['10-second budget','120-second budget']):
+        for (track,strong),marker,style in zip(MODELS,['o','s','^','D'],['-','--','-.',':']):
+            rr=sorted(pick(data[field],track=track,strong=strong),key=lambda r:r['sites'])
+            ax.plot([r['sites'] for r in rr],[max(r['nodes'],1) for r in rr],
+                color='.15' if track=='base' else '.5',ls=style,lw=1.,marker=marker,ms=4.5,
+                markerfacecolor='white',markeredgecolor='black',label=NAMES[track,strong])
+            limited=[r for r in rr if not r['optimal']]
+            ax.scatter([r['sites'] for r in limited],[max(r['nodes'],1) for r in limited],marker='x',color='black',s=35,zorder=5)
+        ax.set_yscale('log');ax.set(xlabel='Sites |I|',ylabel='Explored nodes',title=title,xticks=sizes,xlim=(15,105))
+        ax.grid(alpha=.2);ax.legend(fontsize=8,ncol=2)
+    fig.savefig(ROOT/'figures/scaling_nodes_only.pdf');fig.savefig(ROOT/'figures/scaling_nodes_only.png',dpi=180);plt.close(fig)
 
 
 def make():
@@ -175,6 +188,8 @@ def make():
     exact=exact_root_analysis();d['exact_roots']=exact
     from analyze_b_root_lp import analyze as b_root_analysis
     exact_b=b_root_analysis();d['baseline_heuristic_roots']=exact_b
+    from analyze_interpretation import analyze as interpretation_analysis
+    interpretation=interpretation_analysis();d['interpretation']=interpretation
     figures(d)
     rows=d['rows'];summ=d['summary'];pairs=d['pairs'];gaps=d['gaps'];roots=d['roots'];scaling=d['scaling'];c=d['coverage']
     tokens={};rr=[]
@@ -221,6 +236,16 @@ def make():
             fmt(r['root_lp_objective'],8),interval(r['root_gap_lower'],r['root_gap_upper'],3,100),
             fmt(r['fresh_global_proxy'],8),fmt(raw['root_samples'][-1]['seconds'],3)])
     tokens['B_ROOT_DETAIL_APPENDIX']=longtable('lllrrrr',r'Case & Model & Setting & Final root LP & LP gap \% & Global-bound proxy & Root sample s',rr,'8','9.8')
+    rr=[]
+    for r in interpretation['exceptions']:
+        rr.append([r['case']+', '+('C$^+$' if r['model']=='C+' else 'C'),
+            fmt(r['first_root_lp'],8),fmt(r['baseline_last'],8),fmt(r['heuristic_last'],8),fmt(r['difference'],8)])
+    tokens['ROOT_EXCEPTION_COMPARISON']=table('lrrrr',r'Case/model & Common first LP & Last: baseline & Last: heur. & H $-$ B',rr)
+    rr=[]
+    for r in interpretation['callbacks']:
+        rr.append([r['case']+', '+('C$^+$' if r['model']=='C+' else 'C'),
+            'B' if r['setting']=='baseline' else 'H',r['sample'],fmt(r['root_lp'],8),fmt(r['global_bound'],8),fmt(1000*r['seconds'],3)])
+    tokens['ROOT_EXCEPTION_CALLBACKS']=table('llrrrr',r'Case/model & Setting & Snapshot & Root LP & Global bound & Native ms',rr)
     rr=[]
     for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=9$')]:
         for track,strong in MODELS:
@@ -651,6 +676,12 @@ def make():
         f"- New Part 3(b) baseline/heuristic diagnostics: {exact_b['coverage']['measured']}/144 measured, {exact_b['coverage']['checks_passed']}/{exact_b['coverage']['checks']} checks passed. All {exact_b['coverage']['native_files_preserved']} supplied native evidence files, including earlier cut-root vectors, remain unchanged.\n"
         '- Checked the handout: Part 3(b) requires node counts, times and root gaps; direct LP gaps now replace the proxy-only main table. Diagnostic and strategy timings remain separate.\n'
         '- Restored the short original Part 3(e) prediction beside the results, retaining predictions.json verbatim.\n')
+    notes += ('\n## Interpretation and optional reference-free experiment\n\n'
+        '- Added the two differing Part 3(b) pairs, their initial/final objectives and all root callback snapshots; the internal cause is explicitly unresolved.\n'
+        '- Kept enumeration plots and added a separate logarithmic plot of actual nodes for both scaling budgets.\n'
+        '- Inspected the original Part 1/Part 2 archives and available revision history. No earlier team Git history or configured remote was found; the missing-history explanation remains.\n'
+        '- Executed eight target-free and eight known-target control runs on two predeclared S cases, with zero starts and a common 2,000-update cap. Appendix R reports the results; historical Part 2 records are unchanged.\n'
+        f"- Interpretation checks: {interpretation['coverage']['checks_passed']}/{interpretation['coverage']['checks']}; all {interpretation['coverage']['supplied_native_files_preserved']} supplied native files remain unchanged.\n")
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 

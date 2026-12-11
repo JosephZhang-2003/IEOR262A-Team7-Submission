@@ -1,7 +1,7 @@
 # IEOR 262A — Team 7 final submission
 
 The definitive report is `Team7_Final_Report.pdf` (12 pages of main text,
-Part 3 evidence appendices, then Appendix Q with complete Part 2 tables).
+Part 3 evidence appendices, Appendix Q with complete Part 2 tables, then Appendix R with the optional target-free confirmation).
 `Team7_Final_Main.pdf` contains the same 12 main pages.
 The two PDFs are generated from the revised Part 1 and Part 2 source files and
 `Part3_Team7.tex`. The AI-use statement appears once, at the end of the main
@@ -12,6 +12,18 @@ numbered course results and citations retained at their points of use. The
 component PDFs use the page numbers of their positions in the combined report.
 
 ## Report changes in this revision
+
+- Added the two exceptional root-LP comparisons and all their callback snapshots
+  in Appendix F. Both pairs start with the same objective; later snapshots differ.
+  Internal variable-bound histories were not saved, so the specific cause stays
+  unresolved. Raw results and the static model are not relabelled or rewritten.
+- Kept the enumeration overview and added `figures/scaling_nodes_only.pdf` in
+  Appendix C, with separate logarithmic actual-node panels for both budgets.
+- Inspected the original Part 1/2 ZIPs as well as the supplied Git history.
+  Earlier team history was not recovered; see `REPOSITORY_HISTORY_AUDIT.md`.
+- Executed eight target-free and eight known-target Part 2 oracle runs, with zero
+  starts and the same 2,000-update cap. Appendix R reports reference shortfalls;
+  the target-free optimizer never receives an LP target or certificate prices.
 
 - Checked Part 3(b) against the handout's node/time/root-gap requirement.
   The former root-stage global-bound proxy is retained in the evidence, while
@@ -93,7 +105,7 @@ Those checks use saved evidence and NumPy; they do not require a Gurobi
 license. The original 17-test Part 1 and 28-test Part 3 transcripts document
 earlier runs. This revision also reruns the complete current Part 3 suite,
 including optimization tests and new vector-evidence checks; its transcript is
-`results/b_root_revision_test_results.txt`; the earlier root-LP test transcript
+`results/interpretation_test_results.txt`; the earlier root-LP test transcript
   remains in `results/exact_root_lp_test_results.txt`. Full optimization tests and large
 instances require Pyomo, Gurobi and an unrestricted academic license.
 
@@ -104,6 +116,7 @@ python audit_root_measurements.py
 python -m unittest -v tests/test_root_lp_measure.py
 python analyze_exact_root_lp.py
 python analyze_b_root_lp.py
+python analyze_interpretation.py
 python -m unittest discover -s tests -v
 ```
 
@@ -172,6 +185,26 @@ per-instance root LP gaps; grouped means use all nine matched instances. The
 `root_bound` field remains the global-bound proxy. Its small changes need not
 indicate a changed LP relaxation. Supplementary diagnostic node counts and
 times never replace the original 10-/120-second strategy measurements.
+
+## Target-free confirmation and focused audits
+
+The included optional confirmation is independent of the historical Part 2 grid:
+
+```bash
+python run_target_free.py
+python analyze_interpretation.py
+```
+
+The runner refuses to overwrite its saved directory. For a fresh independent
+rerun, use a separate project checkout or change the output directory explicitly;
+do not erase the included evidence. Cases, schedules and source hashes are in
+`supplement_interpretation/target_free/plan.json`. All target-free traces are
+saved before reading exact reference objectives; the latter are used only for
+the separate known-target control and ex-post assessment. The two schedules
+differ, so this is not a one-factor causal comparison of target availability.
+`build_report.py` regenerates the exception tables and separate node plot;
+`build_final_report.py` also regenerates Appendix R. All original native files
+are checked against `supplement_interpretation/original_native_sha256.json`.
 
 ## Files
 

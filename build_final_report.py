@@ -37,6 +37,11 @@ def main():
     run([sys.executable, "make_part2_appendix.py", "--first-page", str(appendix_start)], p2)
     run(["tectonic", "--keep-logs", "--outdir", "source", "source/Part2_Appendix.tex"], p2)
     shutil.copyfile(p2 / "source/Part2_Appendix.pdf", ROOT / "earlier_parts/Part2_Appendix.pdf")
+    with fitz.open(p2/'source/Part2_Appendix.pdf') as appendix_q:
+        target_free_start=appendix_start+len(appendix_q)
+    run([sys.executable,'make_target_free_appendix.py','--first-page',str(target_free_start)],p2)
+    run(['tectonic','--keep-logs','--outdir','source','source/Part2_TargetFree_Appendix.tex'],p2)
+    shutil.copyfile(p2/'source/Part2_TargetFree_Appendix.pdf',ROOT/'earlier_parts/Part2_TargetFree_Appendix.pdf')
     run([sys.executable, "build_combined_reports.py"], ROOT)
     print("Rebuilt Team7_Final_Main.pdf and Team7_Final_Report.pdf.")
 

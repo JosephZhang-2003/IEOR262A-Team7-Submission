@@ -1,0 +1,38 @@
+{
+  "cases": [
+    [
+      "S",
+      701,
+      4
+    ],
+    [
+      "S",
+      703,
+      8
+    ]
+  ],
+  "tracks": [
+    "base",
+    "modular"
+  ],
+  "boxed": [
+    false,
+    true
+  ],
+  "updates_cap": 2000,
+  "start": "all multipliers zero; multipliers unrestricted",
+  "target_free_step": "0.8*sqrt(n)/((1+k/20)**0.8*norm(g))",
+  "control_step": "1.6*(T-w)/norm(g)**2",
+  "stopping_target_free": "budget or zero supergradient only",
+  "stopping_control": "budget, zero supergradient or target attained within 1e-6",
+  "reference_use": "No-target runs are completed before reading reference values. References are used for the separately labelled control and post-run assessment.",
+  "concurrency": 1,
+  "recorded_utc": "2026-12-11T13:47:46.895691+00:00",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "source_sha256": {
+    "run_target_free.py": "ad3e182d6782909a7a1cb65e8a8cf96df48231ac17eeb7ad702e83085df216ed",
+    "earlier_parts/Part2/lagrangian.py": "8656cedf9ba475e62601e789d413666bdd8317f86af23108784d8f3a7b1cf819",
+    "earlier_parts/Part1/cfl_data.py": "245c0dfae83cdd53e35026047479a6efe5fbb2d8edde89fc50416c8dfc346e93"
+  }
+}

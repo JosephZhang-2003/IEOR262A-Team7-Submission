@@ -41,12 +41,18 @@ def main():
                   Path('root_lp_measurements/original_native_sha256.json'),
                   Path('results/baseline_heuristic_root_lp_coverage.json'),
                   Path('results/b_revision_validation_history.json'),
+                  Path('results/interpretation_coverage.json'),
+                  Path('supplement_interpretation/original_native_sha256.json'),
+                  Path('supplement_interpretation/history_scan.json'),
+                  Path('supplement_interpretation/target_free/plan.json'),
+                  Path('supplement_interpretation/target_free/environment.json'),
+                  Path('supplement_interpretation/target_free/status.json'),
                   Path('root_lp_baseline_heuristics/original_native_sha256.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Complete Part 3b with measured baseline and heuristic root LP gaps and restore Part 3e prediction')
+            'Explain exceptional roots, separate scaling node plots and add target-free ascent confirmation')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))
