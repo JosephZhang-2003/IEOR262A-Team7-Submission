@@ -42,6 +42,7 @@ def main():
                   Path('results/baseline_heuristic_root_lp_coverage.json'),
                   Path('results/b_revision_validation_history.json'),
                   Path('results/interpretation_coverage.json'),
+                  Path('results/copyedit_validation.json'),
                   Path('supplement_interpretation/original_native_sha256.json'),
                   Path('supplement_interpretation/history_scan.json'),
                   Path('supplement_interpretation/target_free/plan.json'),
@@ -52,7 +53,7 @@ def main():
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Explain exceptional roots, separate scaling node plots and add target-free ascent confirmation')
+            'Correct Appendix R archive wording and separate cut-class paragraph')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

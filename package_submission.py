@@ -42,6 +42,8 @@ def main():
     parser.add_argument('--output-dir',type=Path,default=ROOT.parent/'submission_output')
     parser.add_argument('--previous-submission',type=Path,
                         help='Optional previous ZIP for a byte-level original-record audit.')
+    parser.add_argument('--reuse-test-transcript',action='store_true',
+                        help='Record that an editorial revision retains the earlier numerical-test transcript.')
     args=parser.parse_args()
     c=read('results/coverage.json')
     expected={'new_mip_runs':648,'lp_runs':72,'scaling_measured':20,
@@ -134,7 +136,9 @@ def main():
     objective_error=max([0.]+[float(r[k]) for r in audit for k in ['objective_error'] if r.get(k)])
     validation=c|dict(recorded_utc=datetime.now(timezone.utc).isoformat(),
         tests_passed=ntests,tests_total=ntests,
-        current_full_gurobi_suite_executed=True,
+        current_full_gurobi_suite_executed=not args.reuse_test_transcript,
+        numerical_test_transcript_reused=args.reuse_test_transcript,
+        current_revision_kind='wording_and_layout_only' if args.reuse_test_transcript else 'numerical_or_report_revision',
         fresh_exact_root_lp_count=exact['measured'],fresh_exact_root_lp_checks=exact['checks_passed'],
         baseline_heuristic_root_lp_count=b_exact['measured'],baseline_heuristic_root_lp_checks=b_exact['checks_passed'],
         complete_supplied_native_files_preserved=b_exact['native_files_preserved'],

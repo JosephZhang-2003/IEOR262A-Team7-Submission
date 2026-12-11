@@ -13,6 +13,11 @@ component PDFs use the page numbers of their positions in the combined report.
 
 ## Report changes in this revision
 
+- Editorial correction: Appendix R describes the actual trace fields and says
+  that only the best-bound multiplier vector is saved. The cut-class inventory
+  after the scaling discussion is a separate, spaced paragraph. Numerical
+  experiments and earlier test transcripts are retained unchanged.
+
 - Added the two exceptional root-LP comparisons and all their callback snapshots
   in Appendix F. Both pairs start with the same objective; later snapshots differ.
   Internal variable-bound histories were not saved, so the specific cause stays
@@ -103,7 +108,7 @@ python -m unittest -v test_readable_tables
 
 Those checks use saved evidence and NumPy; they do not require a Gurobi
 license. The original 17-test Part 1 and 28-test Part 3 transcripts document
-earlier runs. This revision also reruns the complete current Part 3 suite,
+earlier runs. The preceding numerical revision reran the complete Part 3 suite,
 including optimization tests and new vector-evidence checks; its transcript is
 `results/interpretation_test_results.txt`; the earlier root-LP test transcript
   remains in `results/exact_root_lp_test_results.txt`. Full optimization tests and large

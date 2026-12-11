@@ -1083,6 +1083,8 @@ The figure above preserves the original ten-second scaling series. The main-text
 \topic{Appendix C continued Actual explored-node counts}
 \begin{center}\includegraphics[width=\linewidth]{figures/scaling_nodes_only.pdf}\end{center}
 The vertical axes are logarithmic and show only measured explored-node counts, making formulation differences visible. Crosses mark time limits; a crossed point is work performed before interruption, not a completed search tree. All twenty cells per budget remain included. No zero count occurs in these data; the plotting rule would place zero at one and leave the raw value unchanged. The main overview retains $2^{|I|}$ to compare search work with CFL enumeration; Track C has $3^{|I|}$ mode patterns. Nodes are partial assignments, not complete enumeration vectors. Neither this plot nor the five sizes identifies a complexity growth rate.
+
+\par\medskip
 \subtopic{Original cut-class union.} The 72 original \texttt{Cuts=2} logs report: Cover, Flow cover, Gomory, Implied bound, Inf proof, Lift-and-project, MIR, Relax-and-lift, RLT, Mixing, Network, StrongCG. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
 
 \newpage

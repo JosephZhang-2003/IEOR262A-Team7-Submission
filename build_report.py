@@ -682,6 +682,7 @@ def make():
         '- Inspected the original Part 1/Part 2 archives and available revision history. No earlier team Git history or configured remote was found; the missing-history explanation remains.\n'
         '- Executed eight target-free and eight known-target control runs on two predeclared S cases, with zero starts and a common 2,000-update cap. Appendix R reports the results; historical Part 2 records are unchanged.\n'
         f"- Interpretation checks: {interpretation['coverage']['checks_passed']}/{interpretation['coverage']['checks']}; all {interpretation['coverage']['supplied_native_files_preserved']} supplied native files remain unchanged.\n")
+    notes += '\n## Appendix wording and spacing correction\n\n- Appendix R names the saved trace fields and limits the full multiplier-vector claim to the best bound.\n- The cut-class inventory is a separate paragraph with additional spacing.\n- This is an editorial revision: existing numerical results and test transcripts are retained; no experiment is rerun.\n'
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 
