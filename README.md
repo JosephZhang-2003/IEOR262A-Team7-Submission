@@ -6,9 +6,18 @@ The two PDFs are generated from the revised Part 1 and Part 2 source files and
 `Part3_Team7.tex`. The AI-use statement appears once, at the end of the main
 report. Individual Part 1 and Part 2 component PDFs are regenerated from the revised
 sources; their shared AI-use statement appears only in the combined main report.
+Sources and tools are consolidated at the end of the main report, with
+numbered course results and citations retained at their points of use. The
+component PDFs use the page numbers of their positions in the combined report.
 
 ## Report changes in this revision
 
+- Unified the three parts' body type, margins, title and heading styles, and
+  made page numbering continuous through the appendices. Wide result tables
+  use smaller type so that their columns fit.
+- Consolidated source descriptions and tool uses on the final main-text page;
+  citation labels remain in the relevant proofs and formulations. The
+  `SOURCES.md` file supplies links and additional source details.
 - Consolidated the AI-use statement at the end of the main report, using the
   team-confirmed scope. Corrected the Part 2 plan's LP gap denominator to the
   IP optimum and distinguished historical time-limited incumbents from the

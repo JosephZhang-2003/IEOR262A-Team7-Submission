@@ -14,11 +14,12 @@
 \newcommand{\topic}[1]{\vspace{3pt}{\large\bfseries #1}\par\vspace{2pt}}
 \newcommand{\subtopic}[1]{\textbf{#1}}
 \begin{document}
+\setcounter{page}{7}
 \begin{center}
 {\Large\bfseries Capacitated Facility Location}\\[3pt]
 {\large Part 3 LP Gaps, Branch and Cut, and Scaling}\\[5pt]
 IEOR 262A \quad Fall 2026 \quad Team 7 \quad Track C\\[2pt]
-Zitong Yu, Haotian Zhang, Yufei Li \quad December 10, 2026
+Zitong Yu, Haotian Zhang, Yufei Li
 \end{center}
 \vspace{-3pt}
 The Part 1 generator and compact formulations are unchanged. CFL uses binary openings $y_i$; Track C uses mutually exclusive small/large indicators $s_i,\ell_i$. The linked formulations add $x_{ij}\le d_jy_i$ or $x_{ij}\le d_j(s_i+\ell_i)$. Compact C$^+$ is distinct from Part 2's disaggregated modular hull.
@@ -55,10 +56,10 @@ Heuristics reduce nodes in @@S_HEUR_NODES@@/36 pairs and native time in @@S_HEUR
 \subtopic{L feasibility at 10 seconds.} F/O counts feasible incumbents/certified optima out of nine cases per model; missing incumbents are failures to find a solution within budget, not zero gaps.
 @@L_FEASIBILITY@@
 
-\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; page 4 identifies sources.
+\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; Part 3(e) identifies sources.
 @@BASE_ROOT_GAPS@@
 
-\subtopic{Branching and start counterexample.} On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings. Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; page 6 charges construction.
+\subtopic{Branching and start counterexample.} On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings. Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; the timing discussion charges construction.
 
 \subtopic{Independent heuristic.} Rank each allowed mode by
 \[
@@ -137,18 +138,16 @@ For this case, both linked formulations have smaller completed search trees but 
 Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. One solver thread is used; timing repeats are serial and other grids use at most two processes. Each supplemental batch has separate metadata; both extensions match the recorded hardware/software and concurrency. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
 
 \subtopic{Submission scope.} Parts 1, 2 and 3 comprise three, three and six main-text pages. The revision-history bundle contains recorded snapshot and revision history; the team's earlier repository history was not supplied.
-{\small
-\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; course result numbers follow its references. [G1--G4] Gurobi \emph{Parameters}, \emph{Callback Codes}, \emph{MIP Logging}, and \emph{14.0 Changes}; URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib figures, Python files/tests, LaTeX/Tectonic typesetting, and PyMuPDF PDF checks. Revised Parts 1/2 sources, archived reports and code are in \texttt{earlier\_parts/}.
+\subtopic{Sources and tools.} [H] IEOR 262A project handout and starter code. [N, N2] A. Atamt\"urk, \emph{A Graduate Course in Mathematical Optimization}, Oct. 28 and Nov. 21, 2026 versions. [B] E. Balas, \href{https://doi.org/10.1016/S0166-218X(98)00136-X}{``Disjunctive programming: Properties of the convex hull of feasible points,''} \emph{Discrete Applied Mathematics} 89 (1998), \mbox{3--44}. [G1--G4] Gurobi \href{https://docs.gurobi.com/projects/optimizer/en/current/reference/parameters.html}{parameters}, \href{https://docs.gurobi.com/projects/optimizer/en/current/reference/numericcodes/callbacks.html}{callbacks}, \href{https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html}{MIP logging}, and \href{https://docs.gurobi.com/projects/optimizer/en/current/reference/releasenotes/changes.html}{14.0 changes}; links also appear in \texttt{SOURCES.md}. Python/NumPy implement oracles and audits; Pyomo/Gurobi solve models; Matplotlib creates figures; LaTeX/Tectonic typeset and compile the report; PyMuPDF checks PDFs.
 
 \subtopic{Statement of contributions.}
-\textbf{Zitong Yu:} Responsible for Parts 3(a)--(b), including computing and comparing LP integrality gaps across formulations and capacity ratios, constructing a small example to explain the capacity-ratio effect, comparing baseline branch-and-bound runs with primal heuristics, analyzing node counts, runtimes and root gaps using the pruning conditions, and writing the corresponding analysis sections.
+\textbf{Zitong Yu:} Parts 3(a)--(b): computed LP gaps, illustrated ratio effects, compared baseline and primal-heuristic runs, analyzed nodes, runtimes and root gaps using pruning, and wrote these sections.
 
-\textbf{Haotian Zhang:} Responsible for Parts 3(e)--(f), including conducting cut-generation and scaling experiments, comparing root bounds and gap closure across cut settings, relating implied-bound and cover cuts to the strengthened formulations, analyzing scaling results against enumeration, verifying overall numerical consistency, and writing the corresponding experimental and interpretation sections.
+\textbf{Haotian Zhang:} Parts 3(e)--(f): conducted cut and scaling experiments, compared root bounds and gap closure, related implied-bound and cover cuts to stronger formulations, assessed scaling against enumeration, checked numerical consistency, and wrote these sections.
 
-\textbf{Yufei Li:} Responsible for Parts 3(c)--(d), including comparing branching rules, developing an independent heuristic and evaluating its MIP start, analyzing search strategies under different MIPFocus settings, recording first-incumbent times and plotting incumbent and bound trajectories, explaining branching-direction choices, and writing the corresponding algorithmic and computational analysis sections.
+\textbf{Yufei Li:} Parts 3(c)--(d): compared branching rules, developed and evaluated the heuristic MIP start, analyzed MIPFocus and branching direction, recorded first-incumbent times, plotted incumbent and bound trajectories, and wrote these sections.
 
 \subtopic{AI disclosure.} OpenAI ChatGPT (Codex, GPT-6; finer version not recorded) assisted with grammar checking across the report and code improvements, including the Part 2 runner and report-generation scripts.
-}
 
 \ifdefined\mainonly
 \else
@@ -277,7 +276,7 @@ The combined strategy table pairs settings on all nine assigned cases. The table
 
 @@RESUME_NOTE@@
 
-\subtopic{Matched baseline example, L/701/4.} The same instance is shown at both budgets for every model. At 120 seconds the original CFL has a @@EXT_CFL_GAP@@\% final gap, whereas linked CFL certifies optimality in @@EXT_CFLPLUS_SECONDS@@ seconds. This is an instance-specific proof/quality comparison. The limited run's node count is processed work, not a completed tree size; it does not establish a pruning advantage by itself. Stronger LPs can aid proof here even though the S timing example on page 6 shows an LP-cost penalty.
+\subtopic{Matched baseline example, L/701/4.} The same instance is shown at both budgets for every model. At 120 seconds the original CFL has a @@EXT_CFL_GAP@@\% final gap, whereas linked CFL certifies optimality in @@EXT_CFLPLUS_SECONDS@@ seconds. This is an instance-specific proof/quality comparison. The limited run's node count is processed work, not a completed tree size; it does not establish a pruning advantage by itself. Stronger LPs can aid proof here even though the S timing example in Part 3 shows an LP-cost penalty.
 
 @@LONG_EXTENSION_EXAMPLE@@
 

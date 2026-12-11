@@ -8,10 +8,19 @@
 - Team 7 `Part2_Team7(1).zip`: the 18 cases' benchmark blocks and solver
   logs, explicitly historical rather than new measurements. The original
   archive hashes and per-case evidence hashes are in `reference/`.
-- Gurobi Optimizer Reference Manual, Parameter Reference:
+- [N] A. Atamtürk, *A Graduate Course in Mathematical Optimization*, October
+  28, 2026 version: Part 1 convexity, convex-hull and extreme-point results.
+- [N2] A. Atamtürk, *A Graduate Course in Mathematical Optimization*, November
+  21, 2026 version: Part 2 knapsack, Lagrangian-duality and subgradient results.
+  The cited version dates are those stated in the supplied reports.
+- [B] E. Balas, “Disjunctive programming: Properties of the convex hull of
+  feasible points,” *Discrete Applied Mathematics* 89 (1998), 3–44.
+  https://doi.org/10.1016/S0166-218X(98)00136-X
+  Convex-hull disaggregation for the Part 2 modular formulation.
+- [G1] Gurobi Optimizer Reference Manual, Parameter Reference:
   https://docs.gurobi.com/projects/optimizer/en/current/reference/parameters.html
   VarBranch, MIPFocus, Cuts, ImpliedCuts, and common controls.
-- Gurobi Optimizer Reference Manual, Callback Codes:
+- [G2] Gurobi Optimizer Reference Manual, Callback Codes:
   https://docs.gurobi.com/projects/optimizer/en/current/reference/numericcodes/callbacks.html
   Native MIP, MIPSOL, MIPNODE bound/incumbent/node/time observations.
 - NumPy: arrays and diagnostics; Matplotlib: grayscale figures; standard

@@ -37,7 +37,23 @@ def verify():
     body = "\n".join(main[i].get_text() for i in range(12))
     assert body.count("AI disclosure.") == 1 and body.count("ChatGPT") == 1
     assert "AI disclosure." in main[11].get_text() and "ChatGPT" not in "\n".join(main[i].get_text() for i in range(11))
-    assert "grammar checking" in body and "code improvements" in body
+    normalized_body = " ".join(body.split())
+    assert "grammar checking" in normalized_body and "code improvements" in normalized_body
+    assert body.count("Sources and tools.") == 1 and "Sources and tools." in main[11].get_text()
+    assert all(token in main[11].get_text() for token in ["[H]", "[N, N2]", "[B]", "[G1–G4]"])
+    assert "[N]" in main[1].get_text() and "[N2]" in main[3].get_text() and "[B]" in main[3].get_text()
+    assert sum(page.get_text().count("ChatGPT") for page in full) == 1
+    assert len({link.get("uri") for link in main[11].get_links() if link.get("uri")}) >= 5
+    for i, page in enumerate(full, 1):
+        assert abs(page.rect.width - 612) < 0.1 and abs(page.rect.height - 792) < 0.1
+        footer = [w[4] for w in page.get_text("words")
+                  if w[1] > page.rect.height - 45 and 0.4 * page.rect.width < w[0] < 0.6 * page.rect.width]
+        assert footer == [str(i)], (i, footer)
+    for i in [0, 3, 6]:
+        page = main[i]
+        assert "Capacitated Facility Location" in page.get_text()
+        spans = [s for b in page.get_text("dict")["blocks"] for line in b.get("lines", []) for s in line["spans"]]
+        assert any(s["font"] == "LMRoman10-Regular" and abs(s["size"] - 10.91) < 0.1 for s in spans)
     assert "Appendix A" in full[12].get_text()
     second_source = (ROOT / "earlier_parts/Part2/source/report_template.tex").read_text()
     assert r"(z^*_{\rm IP}-z^*_{\rm LP})/z^*_{\rm IP}" in second_source
@@ -76,6 +92,7 @@ def verify():
         and float(r["strong_lp"]) <= float(r["ip_lower"]) + 1e-4 for r in gaps)
     print(json.dumps({"main_pages": len(main), "full_pages": len(full),
                       "ai_disclosure_count": 1, "native_records_sha256_verified": len(paths),
+                      "sources_sections": 1, "continuous_page_numbers": len(full),
                       "lp_gap_reference_checks": len(gaps), "text_clipping": len(clipped)}, indent=2))
 
 
