@@ -173,6 +173,8 @@ def make():
     d=analyze()
     from analyze_exact_root_lp import analyze as exact_root_analysis
     exact=exact_root_analysis();d['exact_roots']=exact
+    from analyze_b_root_lp import analyze as b_root_analysis
+    exact_b=b_root_analysis();d['baseline_heuristic_roots']=exact_b
     figures(d)
     rows=d['rows'];summ=d['summary'];pairs=d['pairs'];gaps=d['gaps'];roots=d['roots'];scaling=d['scaling'];c=d['coverage']
     tokens={};rr=[]
@@ -201,11 +203,24 @@ def make():
         for fam in ['S','L']:
             pair=[]
             for tag in ['baseline','heuristics']:
-                a=pick(roots,family=fam,track=track,strong=strong,variant=tag)
+                a=pick(exact_b['rows'],family=fam,track=track,strong=strong,variant=tag)
                 pair.append(interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),scale=100))
             cells.append(pair[0]+r' $\to$ '+pair[1])
         rr.append([NAMES[track,strong],*cells])
-    tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S proxy gap, baseline $\to$ heur. (\%) & L proxy gap, baseline $\to$ heur. (\%)',rr)
+    tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S root LP gap, baseline $\to$ heur. (\%) & L root LP gap, baseline $\to$ heur. (\%)',rr)
+    tokens['B_ROOT_N']=str(exact_b['coverage']['measured'])
+    tokens['B_ROOT_CHECKS']=str(exact_b['coverage']['checks_passed'])
+    b_index={(r['family'],r['seed'],r['ratio'],r['track'],r['strong']):r for r in exact_b['rows'] if r['variant']=='baseline'}
+    b_pairs=[(b_index[r['family'],r['seed'],r['ratio'],r['track'],r['strong']],r) for r in exact_b['rows'] if r['variant']=='heuristics']
+    tokens['B_ROOT_EQUAL']=str(sum(abs(a['root_lp_objective']-b['root_lp_objective'])<=1e-5 for a,b in b_pairs))
+    tokens['B_ROOT_PAIR_N']=str(len(b_pairs))
+    rr=[]
+    for r in exact_b['rows']:
+        raw=json.loads((ROOT/r['file']).read_text())
+        rr.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],SHORT[r['variant']],
+            fmt(r['root_lp_objective'],8),interval(r['root_gap_lower'],r['root_gap_upper'],3,100),
+            fmt(r['fresh_global_proxy'],8),fmt(raw['root_samples'][-1]['seconds'],3)])
+    tokens['B_ROOT_DETAIL_APPENDIX']=longtable('lllrrrr',r'Case & Model & Setting & Final root LP & LP gap \% & Global-bound proxy & Root sample s',rr,'8','9.8')
     rr=[]
     for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=9$')]:
         for track,strong in MODELS:
@@ -632,7 +647,10 @@ def make():
         '- Corrected the Part 2 plan gap denominator, retained historical incumbents, and cited later certified optima.\n'
         '- Restored the Part 2 report template, corrected sibling paths, and kept archived numerical evidence unchanged.\n'
         '- Preserved all original global-bound proxies and budgets, and collected 144 fresh post-cut LP objectives from optimal MIPNODE_REL vectors with explicit root-completion witnesses.\n'
-        f"- Fresh root diagnostics: {exact['coverage']['measured']}/144 measured, {exact['coverage']['checks_passed']}/{exact['coverage']['checks']} checks passed; saved vectors independently reconstruct every objective.\n")
+        f"- Retained cut-root diagnostics: {exact['coverage']['measured']}/144 measured, {exact['coverage']['checks_passed']}/{exact['coverage']['checks']} checks passed; saved vectors independently reconstruct every objective.\n"
+        f"- New Part 3(b) baseline/heuristic diagnostics: {exact_b['coverage']['measured']}/144 measured, {exact_b['coverage']['checks_passed']}/{exact_b['coverage']['checks']} checks passed. All {exact_b['coverage']['native_files_preserved']} supplied native evidence files, including earlier cut-root vectors, remain unchanged.\n"
+        '- Checked the handout: Part 3(b) requires node counts, times and root gaps; direct LP gaps now replace the proxy-only main table. Diagnostic and strategy timings remain separate.\n'
+        '- Restored the short original Part 3(e) prediction beside the results, retaining predictions.json verbatim.\n')
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 

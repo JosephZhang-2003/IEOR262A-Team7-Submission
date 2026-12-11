@@ -48,8 +48,15 @@ def verify():
     assert sum(page.get_text().count("ChatGPT") for page in full) == 1
     assert len({link.get("uri") for link in main[11].get_links() if link.get("uri")}) >= 5
     assert "Cold" in main[4].get_text() and "exact LP target" in normalized_body
-    assert "global-bound proxies" in normalized_body and "MIPNODE_REL" in normalized_body
+    normalized_full=' '.join(' '.join(page.get_text().split()) for page in full)
+    assert "global-bound proxies" in normalized_full and "MIPNODE_REL" in normalized_body
     assert "All 144 roots complete" in normalized_body
+    b_text=' '.join(main[7].get_text().split())
+    e_text=' '.join(main[9].get_text().split())
+    assert 'root LP gap' in b_text and 'proxy gap' not in b_text
+    assert '144 root LPs' in b_text and 'certified' in b_text
+    assert 'Prediction and protocol.' in e_text and 'Aggressive cuts should strengthen root bounds' in e_text
+    assert 'Appendix K' in e_text
     assert all("Appendix Q." in page.get_text() for page in appendix)
     assert all(full[len(full)-4+i].get_text() == appendix[i].get_text() for i in range(4))
     with (ROOT / "results/root_measurement_audit.csv").open(newline="") as handle:
@@ -61,6 +68,9 @@ def verify():
     exact=json.loads((ROOT/'results/exact_root_lp_coverage.json').read_text())
     assert exact['measured']==exact['completed']==144 and exact['checks']==exact['checks_passed']
     assert (ROOT/'root_lp_measurements/runs/status.json').is_file()
+    b_exact=json.loads((ROOT/'results/baseline_heuristic_root_lp_coverage.json').read_text())
+    assert b_exact['measured']==b_exact['completed']==144 and b_exact['checks']==b_exact['checks_passed']
+    assert json.loads((ROOT/'root_lp_baseline_heuristics/runs/status.json').read_text())['stage']=='complete'
     for i, page in enumerate(full, 1):
         assert abs(page.rect.width - 612) < 0.1 and abs(page.rect.height - 792) < 0.1
         footer = [w[4] for w in page.get_text("words")
@@ -115,6 +125,8 @@ def verify():
                       "root_proxy_log_audit_cases": len(root_audit),
                       "new_exact_root_lp_values":exact['measured'],
                       "new_exact_root_lp_checks":exact['checks_passed'],
+                      "baseline_heuristic_root_lp_values":b_exact['measured'],
+                      "baseline_heuristic_root_lp_checks":b_exact['checks_passed'],
                       "lp_gap_reference_checks": len(gaps), "text_clipping": len(clipped)}, indent=2))
 
 

@@ -13,6 +13,14 @@ component PDFs use the page numbers of their positions in the combined report.
 
 ## Report changes in this revision
 
+- Checked Part 3(b) against the handout's node/time/root-gap requirement.
+  The former root-stage global-bound proxy is retained in the evidence, while
+  the main table now reports separately measured baseline/Heuristics=0.05
+  root-LP gaps against certified optima. All 144 additional diagnostics use
+  the same 300-second cap, one thread and at most two solver processes.
+- Restored a short version of Part 3(e)'s original prediction immediately
+  before its numerical results. The original prediction file is unchanged.
+
 - Clarified that zero-start Part 2 runs still use exact LP targets for their
   Polyak steps and stopping. Split the tables at readable type sizes: the
   main text shows seed 701, and Appendix Q retains all 36 track/instance rows.
@@ -85,7 +93,8 @@ Those checks use saved evidence and NumPy; they do not require a Gurobi
 license. The original 17-test Part 1 and 28-test Part 3 transcripts document
 earlier runs. This revision also reruns the complete current Part 3 suite,
 including optimization tests and new vector-evidence checks; its transcript is
-`results/exact_root_lp_test_results.txt`. Full optimization tests and large
+`results/b_root_revision_test_results.txt`; the earlier root-LP test transcript
+  remains in `results/exact_root_lp_test_results.txt`. Full optimization tests and large
 instances require Pyomo, Gurobi and an unrestricted academic license.
 
 The 144-case root log audit and offline callback-arithmetic checks are:
@@ -94,6 +103,7 @@ The 144-case root log audit and offline callback-arithmetic checks are:
 python audit_root_measurements.py
 python -m unittest -v tests/test_root_lp_measure.py
 python analyze_exact_root_lp.py
+python analyze_b_root_lp.py
 python -m unittest discover -s tests -v
 ```
 
@@ -148,6 +158,21 @@ The full Part 3 grid, logs, primal solutions, 10-second and 120-second batches,
 scaling runs, and root-only diagnostics remain in their separate directories.
 Budgets and measured timings should be compared within the documented cohorts.
 
+## Additional Part 3(b) root measurements
+
+```bash
+python collect_b_root_lp.py --output-dir fresh_b_root_validation --time-limit 300 --workers 2
+```
+
+Keep new measurements separate from the included batch. The report analysis
+uses `root_lp_baseline_heuristics/runs/`; `analyze_b_root_lp.py` validates every
+relaxation vector, completion witness, input hash, solver control and certified
+reference. `results/baseline_heuristic_root_lp.csv` records full precision and
+per-instance root LP gaps; grouped means use all nine matched instances. The
+`root_bound` field remains the global-bound proxy. Its small changes need not
+indicate a changed LP relaxation. Supplementary diagnostic node counts and
+times never replace the original 10-/120-second strategy measurements.
+
 ## Files
 
 - `earlier_parts/Part1/`: Part 1 models, template, tests and saved results.
@@ -156,7 +181,8 @@ Budgets and measured timings should be compared within the documented cohorts.
 - `source/report_template.tex`, `Part3_Team7.tex`, `figures/`: Part 3 sources.
 - `results/`, `root_diagnostics/`, `supplement*/`: observed logs, solutions,
   diagnostics, plans, and separately labelled 10-/120-second experiment batches.
-- `root_lp_measurements/`: fresh root-only plan, metadata, vectors and logs;
+- `root_lp_baseline_heuristics/`: additional Part 3(b) plan, vectors, logs and native-evidence preservation hashes.
+- `root_lp_measurements/`: retained Part 3(e) root-only plan, metadata, vectors and logs;
   `results/exact_root_lp*.csv`: full-precision measurements and audit tables.
 - `reproducibility/revision_history.bundle`: actual available revision history.
 - `reference/`: preserved benchmarks, handout and provenance records.

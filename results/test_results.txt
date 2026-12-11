@@ -5,17 +5,20 @@ test_pairing_excludes_different_missing_subsets (test_analysis.AnalysisTests.tes
 test_reference_sources_are_traceable (test_analysis.AnalysisTests.test_reference_sources_are_traceable) ... ok
 test_repeat_median_and_cost_include_construction (test_analysis.AnalysisTests.test_repeat_median_and_cost_include_construction) ... ok
 test_zero_gap_and_uncertain_root_closure (test_analysis.AnalysisTests.test_zero_gap_and_uncertain_root_closure) ... ok
+test_complete_paired_single_factor_grid (test_b_root_lp_results.BaselineHeuristicRootTests.test_complete_paired_single_factor_grid) ... ok
+test_existing_native_results_and_predictions_remain_unchanged (test_b_root_lp_results.BaselineHeuristicRootTests.test_existing_native_results_and_predictions_remain_unchanged) ... ok
+test_vectors_and_reference_gaps (test_b_root_lp_results.BaselineHeuristicRootTests.test_vectors_and_reference_gaps) ... ok
 test_all_144_measured_cells_and_valid_source_files (test_exact_root_lp_results.ExactRootLPTests.test_all_144_measured_cells_and_valid_source_files) ... ok
 test_archived_proxies_and_fresh_metric_remain_distinct (test_exact_root_lp_results.ExactRootLPTests.test_archived_proxies_and_fresh_metric_remain_distinct) ... ok
 test_per_instance_ratios_are_averaged_with_valid_counts (test_exact_root_lp_results.ExactRootLPTests.test_per_instance_ratios_are_averaged_with_valid_counts) ... ok
 test_saved_relaxations_reconstruct_full_precision_objectives (test_exact_root_lp_results.ExactRootLPTests.test_saved_relaxations_reconstruct_full_precision_objectives) ... ok
-test_actual_final_results_and_all_nine_paired_cases (test_final_L120.FinalL120Tests.test_actual_final_results_and_all_nine_paired_cases) ... /workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/tests/test_final_L120.py:63: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/results/long120_budget_pairs.csv' mode='r' encoding='UTF-8'>
+test_actual_final_results_and_all_nine_paired_cases (test_final_L120.FinalL120Tests.test_actual_final_results_and_all_nine_paired_cases) ... /workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/tests/test_final_L120.py:63: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/results/long120_budget_pairs.csv' mode='r' encoding='UTF-8'>
   pairs=list(csv.DictReader((ROOT/'results/long120_budget_pairs.csv').open()))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/tests/test_final_L120.py:68: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/results/grouped_results.csv' mode='r' encoding='UTF-8'>
+/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/tests/test_final_L120.py:68: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/results/grouped_results.csv' mode='r' encoding='UTF-8'>
   groups=list(csv.DictReader((ROOT/'results/grouped_results.csv').open()))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/tests/test_final_L120.py:70: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/results/long120_budget_summaries.csv' mode='r' encoding='UTF-8'>
+/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/tests/test_final_L120.py:70: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/results/long120_budget_summaries.csv' mode='r' encoding='UTF-8'>
   summaries=list(csv.DictReader((ROOT/'results/long120_budget_summaries.csv').open()))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -30,10 +33,10 @@ test_representative_callbacks_have_identified_log_support (test_log_evidence.Log
 test_scaling_confirmation_uses_full_matched_twenty_cell_grid (test_log_evidence.LogEvidenceTests.test_scaling_confirmation_uses_full_matched_twenty_cell_grid) ... ok
 test_completed_extension_resume_does_not_start_or_rewrite (test_long120_extension.LongExtensionTests.test_completed_extension_resume_does_not_start_or_rewrite) ... ok
 test_deferred_case_cannot_start_optimization (test_long120_extension.LongExtensionTests.test_deferred_case_cannot_start_optimization) ... ok
-test_new_grid_has_actual_results_and_exact_preserved_evidence (test_long120_extension.LongExtensionTests.test_new_grid_has_actual_results_and_exact_preserved_evidence) ... /workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/tests/test_long120_extension.py:54: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/results/long120_batch_summaries.csv' mode='r' encoding='UTF-8'>
+test_new_grid_has_actual_results_and_exact_preserved_evidence (test_long120_extension.LongExtensionTests.test_new_grid_has_actual_results_and_exact_preserved_evidence) ... /workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/tests/test_long120_extension.py:54: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/results/long120_batch_summaries.csv' mode='r' encoding='UTF-8'>
   batches=list(csv.DictReader((ROOT/'results/long120_batch_summaries.csv').open()))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/tests/test_long120_extension.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/results/long120_budget_pairs.csv' mode='r' encoding='UTF-8'>
+/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/tests/test_long120_extension.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/revision_3b3e/Part3_Team7/results/long120_budget_pairs.csv' mode='r' encoding='UTF-8'>
   budget=list(csv.DictReader((ROOT/'results/long120_budget_pairs.csv').open()))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
@@ -52,6 +55,6 @@ test_linear_objective_includes_constant_and_all_variables (test_root_lp_measure.
 test_only_a_completed_root_produces_a_final_value (test_root_lp_measure.RootLPTests.test_only_a_completed_root_produces_a_final_value) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 30.773s
+Ran 40 tests in 22.370s
 
 OK

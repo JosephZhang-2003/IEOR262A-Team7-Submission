@@ -14,15 +14,17 @@ from collect_results import write_csv
 DEST=ROOT/'root_lp_measurements/runs'
 
 
-def analyze(require_complete=True):
+def analyze(require_complete=True, *, variants=('all_cuts','implied_cuts'),
+            destination=DEST, prefix='exact_root_lp',
+            preservation_manifest=ROOT/'root_lp_measurements/original_native_sha256.json'):
     references={(r['family'],int(r['seed']),int(r['ratio']),r['track']):r
                 for r in csv.DictReader((ROOT/'results/gaps.csv').open())}
     historical={(r['family'],int(r['seed']),int(r['ratio']),r['track'],r['strong']=='True',r['variant']):r
                 for r in csv.DictReader((ROOT/'results/completed_roots.csv').open())}
     rows=[];checks=[];instances={}
-    expected=list(itertools.product(['S','L'],[701,702,703],[2,4,8],['base','modular'],[False,True],['all_cuts','implied_cuts']))
+    expected=list(itertools.product(['S','L'],[701,702,703],[2,4,8],['base','modular'],[False,True],variants))
     for fam,seed,ratio,track,strong,tag in expected:
-        path=DEST/f'{fam}_s{seed}_r{ratio}'/f"{track}_{'strong' if strong else 'original'}"/f'{tag}.json'
+        path=destination/f'{fam}_s{seed}_r{ratio}'/f"{track}_{'strong' if strong else 'original'}"/f'{tag}.json'
         if not path.exists():continue
         raw=json.loads(path.read_text());ref=references[fam,seed,ratio,track]
         if (fam,seed,ratio) not in instances:instances[fam,seed,ratio]=family(fam,ratio,seed)
@@ -69,7 +71,7 @@ def analyze(require_complete=True):
             check('Link constraints when included',not strong or np.max(shipping-np.asarray(inst['d'])[None,:]*(small+large)[:,None])<=1e-5)
         check('Post-cut LP lies between initial LP and certified IP reference',lp-1e-4<=z<=upper+1e-4)
     groups=[]
-    for fam,track,strong,tag in itertools.product(['S','L'],['base','modular'],[False,True],['all_cuts','implied_cuts']):
+    for fam,track,strong,tag in itertools.product(['S','L'],['base','modular'],[False,True],variants):
         r=[x for x in rows if (x['family'],x['track'],x['strong'],x['variant'])==(fam,track,strong,tag)]
         groups.append(dict(family=fam,track=track,strong=strong,variant=tag,n=len(r),
             n_measured=sum(x['root_lp_objective'] is not None for x in r),
@@ -78,20 +80,20 @@ def analyze(require_complete=True):
             mean_closure_lower=average(r,'closure_lower'),mean_closure_upper=average(r,'closure_upper'),
             closure_valid=sum(x['closure_lower'] is not None and x['closure_upper'] is not None for x in r),
             mean_diagnostic_seconds=average(r,'diagnostic_seconds')))
-    frozen=json.loads((ROOT/'root_lp_measurements/original_native_sha256.json').read_text())
+    frozen=json.loads(preservation_manifest.read_text())
     for rel,h in frozen.items():checks.append(dict(check='Uploaded native evidence unchanged byte for byte',file=rel,
         passed=(ROOT/rel).is_file() and hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h))
-    write_csv(ROOT/'results/exact_root_lp.csv',rows);write_csv(ROOT/'results/exact_root_lp_grouped.csv',groups)
-    write_csv(ROOT/'results/exact_root_lp_checks.csv',checks)
+    write_csv(ROOT/f'results/{prefix}.csv',rows);write_csv(ROOT/f'results/{prefix}_grouped.csv',groups)
+    write_csv(ROOT/f'results/{prefix}_checks.csv',checks)
     summary=dict(planned=len(expected),completed=len(rows),measured=sum(r['root_lp_objective'] is not None for r in rows),
         checks=len(checks),checks_passed=sum(c['passed'] for c in checks),native_files_preserved=len(frozen),
         differs_from_same_callback_global_proxy=sum(abs(r['root_lp_minus_fresh_proxy'])>1e-5 for r in rows if r['root_lp_minus_fresh_proxy'] is not None),
         differs_from_historical_proxy=sum(abs(r['root_lp_objective']-r['historical_proxy'])>1e-5 for r in rows
             if r['root_lp_objective'] is not None and r['historical_proxy'] is not None),
         maximum_independent_objective_error=max([0.]+[json.loads((ROOT/r['file']).read_text()).get('root_lp_audit',{}).get('objective_reconstruction_error',0.) for r in rows]))
-    (ROOT/'results/exact_root_lp_coverage.json').write_text(json.dumps(summary,indent=2)+'\n')
+    (ROOT/f'results/{prefix}_coverage.json').write_text(json.dumps(summary,indent=2)+'\n')
     if require_complete:
-        assert summary['completed']==summary['measured']==144,summary
+        assert summary['completed']==summary['measured']==len(expected),summary
         assert summary['checks']==summary['checks_passed'],[c for c in checks if not c['passed']][:5]
     return dict(rows=rows,groups=groups,checks=checks,coverage=summary)
 

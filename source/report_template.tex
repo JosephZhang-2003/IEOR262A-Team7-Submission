@@ -47,19 +47,19 @@ With $q^{(2)}=2rd$ and $f^{(2)}=1.6f$, the modular original LP costs $0.8f/r$; i
 \topic{Parts 3b--3c Heuristics, branching and independent starts}
 \subtopic{Predictions.} Early incumbents should improve bound pruning. Most-fractional branching may enlarge the tree; strong branching may save nodes but adds LP work. An independent start should help feasibility, with no guaranteed runtime improvement.
 
-\subtopic{Paired S comparisons.} Every cell is \emph{fewer-node wins / 9; faster-native-time wins / 9} versus baseline on the same instances. Both members of every S pair prove optimality. Models are kept separate; the single-run time wins are descriptive.
+\subtopic{Paired S comparisons.} Entries are \emph{fewer-node wins / 9; faster-native-time wins / 9} versus baseline. All S runs prove optimality. Single-run timing wins are descriptive; Appendix E gives absolute nodes/times.
 @@S_PAIRED@@
-Heuristics reduce nodes in @@S_HEUR_NODES@@/36 pairs and native time in @@S_HEUR_TIME@@/36. Fewer nodes and faster proof are distinct outcomes.
+Across 36 S pairs, heuristics reduce nodes in @@S_HEUR_NODES@@ and native time in @@S_HEUR_TIME@@.
 
 \subtopic{Counterexample, S/701/4 CFL.} Heuristics/baseline first times are @@HEUR_FIRST_MS@@/@@BASE_FIRST_MS@@ ms; first costs are @@HEUR_FIRST_COST@@/@@BASE_FIRST_COST@@. Nodes are @@HEUR_EX_NODES@@/@@BASE_EX_NODES@@ and proof times @@HEUR_TIME_MS@@/@@BASE_TIME_MS@@ ms. A loose early $U$ permits little bound pruning ($LB\ge U$). Earlier feasibility need not accelerate proof.
 
-\subtopic{L feasibility at 10 seconds.} F/O counts feasible incumbents/certified optima out of nine cases per model; missing incumbents are failures to find a solution within budget, not zero gaps.
+\subtopic{L feasibility at 10 seconds.} F/O means feasible incumbents/certified optima out of nine cases. Missing incumbents remain counted.
 @@L_FEASIBILITY@@
 
-\subtopic{Pruning and proxy gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; Part 3(e) identifies sources.
+\subtopic{Pruning and root LP gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics improve $U$; root propagation remains possible with cuts off. LPs agree within $10^{-5}$ in @@B_ROOT_EQUAL@@/@@B_ROOT_PAIR_N@@ pairs. Separate diagnostics measure all @@B_ROOT_N@@ root LPs (300-second cap). Means use nine cases and $100(1-z_{\rm root}^{\rm LP}/z^*)$, with certified $z^*$. Original nodes/times remain unchanged; Appendix F supplies the protocol and proxies.
 @@BASE_ROOT_GAPS@@
 
-\subtopic{Branching and start counterexample.} On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings. Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; the timing discussion charges construction.
+\subtopic{Branching and start counterexample.} \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings (Remark 5.3.5). Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; the timing discussion charges construction.
 
 \subtopic{Independent heuristic.} Rank each allowed mode by
 \[
@@ -92,13 +92,13 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Root protocol.} All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. Fresh Gurobi diagnostics measure all 144 objectives $z_{\rm root}=c^Tx_{\rm root}+c_0$ from the last optimal root \texttt{MIPNODE\_REL} vector [G2]. All 144 roots complete (300-second cap; one thread; at most two processes), confirmed by root passage or optimal termination. Saved vectors reconstruct every objective. Archived global-bound proxies and 10/120-second search results remain separate (Appendices F/M).
+\subtopic{Prediction and protocol.} Aggressive cuts should strengthen root bounds by excluding fractional points and often reduce nodes; separation and LP work may increase runtime (original prediction: Appendix K). All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. Fresh diagnostics measure 144 objectives $z_{\rm root}=c^Tx_{\rm root}+c_0$ from the last optimal root \texttt{MIPNODE\_REL} vector [G2]. All 144 roots complete (300-second cap; one thread; at most two processes). Vectors/completion witnesses are in Appendices F/M; archived search results remain unchanged.
 \[
 \rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
 \rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
                   \frac{z_{\rm root}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
 \]
-Average per-instance ratios; zero initial gaps give N/A. Different denominators preclude ranking solely by $\rho$; remaining root gaps are reported. Each L mean uses nine cases. Appendix F gives eight decimals; CSVs retain full precision and sources.
+Average per-instance ratios; zero initial LP gaps give N/A. Compare remaining root gaps as $\rho$ denominators differ. L means use nine cases; Appendix F/CSVs give eight decimals/full precision and sources.
 @@ROOT_BOUNDS@@
 
 \subtopic{Direct comparison, S/701/4.} Fresh original-plus-implied LPs versus explicitly linked initial LPs:
@@ -195,8 +195,12 @@ All 144 cut-setting combinations were rerun with a uniform 300-second diagnostic
 Differences above are $z_{\rm root}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the linked bound does not imply identical generated rows. C's link depends on a mutually exclusive two-mode sum, which single-variable implications need not recover.
 @@EXACT_ROOT_DETAIL_APPENDIX@@
 \newpage
+\topic{Appendix F continued Baseline and heuristic root LPs}
+Part 3(b) separately measures all @@B_ROOT_N@@ baseline/\texttt{Heuristics=0.05} root LPs, with the same 300-second cap, one thread and at most two solver processes. The only changed solver control is \texttt{Heuristics}; presolve and all cuts remain off. Each value is reconstructed from the last optimal zero-explored relaxation vector, with root completion checked separately. The LP gap is $100(z^*-z_{\rm root}^{\rm LP})/|z^*|$, relative to the identified certified optimum, rather than a possibly weak current incumbent. Means on the main page average nine matched instances per family/model/setting. Neither the diagnostic time nor its truncated node count replaces a full strategy observation. The original proxy rows remain in the next table. Full precision, evidence paths and independent checks are in \path{results/baseline_heuristic_root_lp.csv} and its companion audit tables; vectors and native logs are in \path{root_lp_baseline_heuristics/runs/}. All @@B_ROOT_CHECKS@@ checks pass, including preservation of the supplied native evidence and all earlier cut-root vectors.
+@@B_ROOT_DETAIL_APPENDIX@@
+\newpage
 \topic{Appendix F continued Archived root-stage global-bound proxies}
-These historical observations are preserved for comparison. P10 identifies a completed root in the original 10-second trial; A120 identifies its separate supplement. Their sources, budgets/times, partial-root states and partial bounds remain in \texttt{completed\_roots.csv}. These proxy gaps and proxy closures are not the new LP-based quantities above. The baseline/heuristic root-gap summaries in Parts 3(b)--3(c) still describe this archived proxy metric.
+These historical observations are preserved for comparison. P10 identifies a completed root in the original 10-second trial; A120 identifies its separate supplement. Their sources, budgets/times, partial-root states and partial bounds remain in \texttt{completed\_roots.csv}. These proxy gaps and proxy closures are not the new LP-based quantities above. Part 3(b)'s baseline/heuristic summary now uses separately measured direct root LP objectives.
 @@ROOT_DETAIL_APPENDIX@@
 
 \newpage

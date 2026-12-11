@@ -1,0 +1,30 @@
+[
+  {
+    "attempt": 1,
+    "check": "legacy report-text location assertion",
+    "passed": false,
+    "observed": "The main text no longer contains the exact phrase global-bound proxies; Appendix F and Appendix M retain it.",
+    "resolution": "Check that phrase across the full report while still requiring MIPNODE_REL and direct root-LP gaps in the main text. No numerical test or evidence was changed."
+  },
+  {
+    "attempt": 2,
+    "check": "current full report and numerical evidence validation",
+    "passed": true,
+    "result": {
+      "main_pages": 12,
+      "full_pages": 75,
+      "ai_disclosure_count": 1,
+      "native_records_sha256_verified": 6901,
+      "sources_sections": 1,
+      "continuous_page_numbers": 75,
+      "part2_detailed_appendix_pages": 4,
+      "root_proxy_log_audit_cases": 144,
+      "new_exact_root_lp_values": 144,
+      "new_exact_root_lp_checks": 8484,
+      "baseline_heuristic_root_lp_values": 144,
+      "baseline_heuristic_root_lp_checks": 9070,
+      "lp_gap_reference_checks": 36,
+      "text_clipping": 0
+    }
+  }
+]
