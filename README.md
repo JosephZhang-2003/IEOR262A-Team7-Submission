@@ -21,8 +21,8 @@ The only new optimization series is the twenty-cell scaling grid at
 3. Root-only measurements: 23 separate trials complete roots censored by
    the original budget. They stop at the first callback certifying that
    the root has ended. Their times never replace primary search times.
-4. Predeclared long-budget cohort: L/701/2, L/702/4, L/703/8; 108 new
-   MIPs with 120 seconds each, both tracks/formulations, all nine settings.
+4. Predeclared long-budget cohort: L/701/2, L/702/4, L/703/8; 108 retained
+   MIPs from the supplied version, with 120 seconds each, both tracks/formulations, all nine settings.
 5. Serial timing repetitions: the corresponding three S instances,
    five repetitions of all four formulations and nine settings: 540 MIPs.
    Each has ten seconds; the five fresh repetitions run serially.
