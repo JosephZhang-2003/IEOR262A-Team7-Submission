@@ -28,13 +28,14 @@ def main():
         subprocess.run([sys.executable,'complete_roots.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'run_supplement.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'run_scaling120.py'],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'run_long120_extension.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'analysis_part3.py'],cwd=ROOT,check=True)
     with (ROOT/'results/test_results.txt').open('w') as log:
         tests=subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-v'],
                              cwd=ROOT,stdout=log,stderr=subprocess.STDOUT)
     target=ROOT/'Part3_Results_Return.zip'
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
-        for folder in ['results','root_diagnostics','supplement','supplement_scaling120']:
+        for folder in ['results','root_diagnostics','supplement','supplement_scaling120','supplement_L120_extension']:
             for path in sorted((ROOT/folder).rglob('*')):
                 if path.is_file():archive.write(path,path.relative_to(ROOT))
         for name in ['environment.json','predictions.json']:

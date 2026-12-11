@@ -131,6 +131,7 @@ def figures(data):
     search_figure(ROOT/'results','S_s701_r4','search_S_full',False)
     search_figure(ROOT/'results','L_s701_r4','search_L10_full',False)
     search_figure(ROOT/'supplement/long120/results','L_s702_r4','search_L120_full',False)
+    search_figure(ROOT/'supplement_L120_extension/long120/results','L_s701_r4','search_L120_extension_full',False)
     discovery_figure(data['rows'],'primary10','discovery10')
     discovery_figure(data['rows'],'long120','discovery120')
     fig,axes=plt.subplots(1,2,figsize=(7.05,2.45),layout='constrained')
@@ -201,7 +202,7 @@ def make():
         rr.append([NAMES[track,strong],*cells])
     tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S root gap, baseline $\to$ heur. (\%) & L root gap, baseline $\to$ heur. (\%)',rr)
     rr=[]
-    for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=3$')]:
+    for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=6$')]:
         for track,strong in MODELS:
             cells=[fo(pick(rows,protocol=protocol,family='L',track=track,strong=strong,variant=tag)) for tag in ['baseline','focus_feasible','focus_bound']]
             rr.append([label,NAMES[track,strong],*cells])
@@ -290,7 +291,10 @@ def make():
                           ('LINK_S_TIME_L','linked_seconds_on_common_optimal',3)]:
         tokens[token]=fmt(link[key],dec)
     rr=[]
-    chosen={(701,2),(702,4),(703,8)}
+    chosen={(701,2),(702,4),(703,8),(701,4),(702,8),(703,2)}
+    short_matched=[r for r in pick(rows,protocol='primary10',family='L') if (r['seed'],r['ratio']) in chosen]
+    tokens['LONG_MATCHED10_FEASIBLE']=str(sum(r['objective'] is not None for r in short_matched))
+    tokens['LONG_MATCHED10_OPTIMAL']=str(sum(r['optimal'] for r in short_matched))
     for tag in VARIANTS:
         cells=[]
         for track,strong in MODELS:
@@ -369,7 +373,7 @@ def make():
                  milliseconds(r['mean_first_seconds'])+f" ({r['n_first']})",
                  fmt(r['mean_objective'],1)+f" ({r['n_objective']})",fmt(r['mean_bound'],1)+f" ({r['n_bound']})",
                  fmt(100*r['mean_solver_gap'],2)+f" ({r['n_gap']})" if r['mean_solver_gap'] is not None else '--'])
-        blocks.append(r'\subtopic{'+protocol+', '+fam+', '+NAMES[track,strong]+r'.} '+f"Planned $n={9 if protocol=='primary10' else 3}$; F/O are counts, parentheses are valid-observation counts.")
+        blocks.append(r'\subtopic{'+protocol+', '+fam+', '+NAMES[track,strong]+r'.} '+f"Planned $n={9 if protocol=='primary10' else 6}$; F/O are counts, parentheses are valid-observation counts.")
         blocks.append(table('lrrrrrrr',r'Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)',tt,r'\small'))
     tokens['GROUP_APPENDIX']='\n'.join(blocks)
     rr=[]
@@ -496,6 +500,14 @@ def make():
                    sum(r['h_marker_count']>0 for r in a),sum(r['found_heuristic_messages']>0 for r in a),
                    ','.join(map(str,sorted({r['heuristics'] for r in a})))])
     tokens['FOCUS_MARKER_TABLE']=table('lllrrrr',r'Budget & Family & Model & n & Logs with H & Initial heuristic message & Heuristics',rr,r'\small')
+    rr=[]
+    for r in sorted(d['long_batches'],key=lambda r:(r['execution_batch'],r['track'],r['strong'],list(VARIANTS).index(r['variant']))):
+        rr.append(['Initial' if r['execution_batch']=='L120_initial' else 'Extension',
+            NAMES[r['track'],r['strong']],SHORT[r['variant']],r['n'],
+            f"{r['n_feasible']}/{r['n_optimal']}",nt(r),
+            milliseconds(r['mean_first_seconds'])+f" ({r['n_first']})",
+            fmt(100*r['mean_solver_gap'],2)+f" ({r['n_gap']})" if r['mean_solver_gap'] is not None else '--'])
+    tokens['LONG_BATCH_TABLE']=longtable('lllrrrrr',r'Batch & Model & Setting & N & F/O & Nodes / s & First ms (n) & Gap \% (n)',rr)
     # Text quantities are all computed, never manually transcribed.
     primaryL=pick(rows,protocol='primary10',family='L')
     common=pairs
@@ -507,7 +519,7 @@ def make():
     tokens['CUT_COMMON_GAP']=fmt(100*avg([b for a,b in commoncuts],'solver_gap'))
     tokens['CUT_FOUND']=str(len([r for r in cuts if r['objective'] is not None]))
     tokens['BASE_FOUND']=str(sum(r['objective'] is not None for r in pick(primaryL,variant='baseline')))
-    for k in ['new_mip_runs','proven_mip_runs','limited_mip_runs','mip_runs_without_incumbent','long120_runs','long120_optimal','long120_feasible','repeated_runs','repeated_optimal','audited_vectors']:
+    for k in ['new_mip_runs','proven_mip_runs','limited_mip_runs','mip_runs_without_incumbent','long120_runs','long120_optimal','long120_feasible','long120_limited','long120_extension_runs','long120_extension_optimal','long120_extension_feasible','long120_extension_limited','repeated_runs','repeated_optimal','audited_vectors']:
         tokens[k.upper()]=str(c[k])
     for tag,prefix in [('heuristics','HEUR'),('strong_branching','STRONG'),('mip_start','START'),('focus_feasible','FOCUS1'),('all_cuts','CUT')]:
         a=pick(pairs,protocol='primary10',family='S',variant=tag)
@@ -541,15 +553,18 @@ def make():
         '- Five-repeat medians/quartiles, original and linked search plots, and full-denominator discovery curves.\n'
         '- Per-reference certificates/interval endpoints, preserved original predictions/evidence, and the supplied team allocation.\n\n'
         '## Actual supplemental computations in this snapshot\n\n'
-        f"- 120-second L trials: {c['long120_runs']}/108 executed, {c['long120_optimal']} certified, {c['long120_feasible']} with incumbents.\n"
+        f"- Retained initial 120-second L cohort: 108/108 trials, 47 certified and 99 with incumbents.\n"
+        f"- Newly executed L extension: {c['long120_extension_runs']}/108 trials, {c['long120_extension_optimal']} certified, {c['long120_extension_feasible']} with incumbents and {c['long120_extension_limited']} time limits.\n"
+        f"- Combined long-budget cohort: {c['long120_runs']}/216 trials across six selected L cases; {c['long120_optimal']} certified and {c['long120_feasible']} with incumbents.\n"
         f"- Serial S repeats: {c['repeated_runs']}/540 retained, {c['repeated_optimal']} certified.\n"
-        f"- New scaling confirmation: {c['scaling120_measured']}/20 executed at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
-        '- This revision does not add the remaining six L cases; the long-strategy cohort remains exactly three cases.\n'
+        f"- Retained scaling confirmation: {c['scaling120_measured']}/20 trials at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
+        '- The user narrowed the initial six-case extension to three additional cases. The initial plan, dated scope amendment and controller status/outcomes remain included.\n'
+        '- L/701/8, L/702/2 and L/703/4 remain outside the 120-second strategy cohort.\n'
         '- Original 648 ten-second comparisons, 72 LPs, 20 scaling trials and 23 root-only observations remain preserved.\n'
         '- No 300-second strategy series was substituted into either budget.\n\n'
         '## Limits and manual review\n\n'
         '- Historical original-S construction times lost by the former cache are missing; they are not reconstructed from another solve.\n'
-        '- A time-limited incumbent is feasible, not a proof of optimality; three selected L cases do not establish a population-wide ranking.\n'
+        '- A time-limited incumbent is feasible, not a proof of optimality; six selected L cases do not establish a population-wide ranking.\n'
         '- Review the supplied team allocation and the course responsibility/submission requirements before submission.\n')
     (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')

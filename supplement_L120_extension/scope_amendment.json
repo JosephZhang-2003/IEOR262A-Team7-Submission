@@ -1,0 +1,58 @@
+{
+  "recorded_utc": "2026-12-11T02:13:54.250387+00:00",
+  "user_scope": "Run only three of the remaining six L cases, adding 108 MIPs.",
+  "cases": [
+    {
+      "seed": 701,
+      "ratio": 4
+    },
+    {
+      "seed": 702,
+      "ratio": 8
+    },
+    {
+      "seed": 703,
+      "ratio": 2
+    }
+  ],
+  "deferred_cases": [
+    {
+      "seed": 701,
+      "ratio": 8
+    },
+    {
+      "seed": 702,
+      "ratio": 2
+    },
+    {
+      "seed": 703,
+      "ratio": 4
+    }
+  ],
+  "expected_new_mips": 108,
+  "expected_complete_mips": 216,
+  "original_six_case_plan": "initial_six_case_plan.json",
+  "completed_extension_records_at_amendment": [
+    {
+      "file": "long120/results/L_s701_r4/base_original/heuristics.json",
+      "case": "L_s701_r4",
+      "variant": "heuristics"
+    },
+    {
+      "file": "long120/results/L_s701_r4/base_original/baseline.json",
+      "case": "L_s701_r4",
+      "variant": "baseline"
+    },
+    {
+      "file": "long120/results/L_s701_r4/modular_original/heuristics.json",
+      "case": "L_s701_r4",
+      "variant": "heuristics"
+    },
+    {
+      "file": "long120/results/L_s701_r4/modular_original/baseline.json",
+      "case": "L_s701_r4",
+      "variant": "baseline"
+    }
+  ],
+  "reason": "User narrowed scope after the first extension case had begun. Keep its completed records, finish all settings for the three selected cases, and do not start optimization on deferred cases. The original controller may report its obsolete 216-record target as incomplete; retain that history and finalize against the amended target."
+}

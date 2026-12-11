@@ -37,7 +37,7 @@ def collect():
         archive_source=f'reference/part2/{root.name}/{track}_ip.log'
         def add_candidate(path):
             r=read(path)
-            if 'supplement' in path.parts and r.get('experiment')!='long120':return
+            if any(x in path.parts for x in ['supplement','supplement_L120_extension']) and r.get('experiment')!='long120':return
             source=str(path.relative_to(ROOT))
             if r.get('optimal'):
                 known.append(r['objective']);known_sources.append(source)
@@ -55,6 +55,8 @@ def collect():
                     add_candidate(aux)
                 long_path=ROOT/'supplement/long120/results'/root.name/f"{track}_{'strong' if strong else 'original'}"/f'{tag}.json'
                 if long_path.exists():add_candidate(long_path)
+                extra_path=ROOT/'supplement_L120_extension/long120/results'/root.name/f"{track}_{'strong' if strong else 'original'}"/f'{tag}.json'
+                if extra_path.exists():add_candidate(extra_path)
         lower_source=upper_source=archive_source
         certificate_source=archive_source if ip['optimal'] else None
         if known:

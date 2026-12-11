@@ -28,12 +28,16 @@ def main():
             r in [Path('combined_report_sources.json'),Path('results/coverage.json'),Path('reference/vendor_sha256.json'),
                   Path('reference/input_manifest.json'),Path('earlier_parts/provenance.json'),
                   Path('supplement_scaling120/plan.json'),Path('supplement_scaling120/environment.json'),
-                  Path('supplement_scaling120/status.json'),Path('supplement_scaling120/outcomes.json')]):
+                  Path('supplement_scaling120/status.json'),Path('supplement_scaling120/outcomes.json'),
+                  Path('supplement_L120_extension/plan.json'),Path('supplement_L120_extension/environment.json'),
+                  Path('supplement_L120_extension/status.json'),Path('supplement_L120_extension/outcomes.json'),
+                  Path('supplement_L120_extension/initial_six_case_plan.json'),
+                  Path('supplement_L120_extension/scope_amendment.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Revise Part 3 mechanisms and log audit; add twenty actual scaling confirmations and verified report exports')
+            'Add three L cases at 120 seconds under amended scope; update six-case comparisons and verified reports')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

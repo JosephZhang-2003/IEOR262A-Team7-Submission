@@ -15,7 +15,7 @@ import fitz
 
 ROOT=Path(__file__).resolve().parent
 FOLDERS={'figures','reference','results','root_diagnostics','source','supplement','tests','vendor',
-         'supplement_scaling120','earlier_parts','reproducibility'}
+         'supplement_scaling120','supplement_L120_extension','earlier_parts','reproducibility'}
 ROOT_SUFFIXES={'.py','.md','.tex','.pdf','.bat','.json'}
 
 
@@ -44,14 +44,16 @@ def main():
     args=parser.parse_args()
     c=read('results/coverage.json')
     expected={'new_mip_runs':648,'lp_runs':72,'scaling_measured':20,
-              'supplemental_root_runs':23,'long120_runs':108,'repeated_runs':540,'scaling120_measured':20}
+              'supplemental_root_runs':23,'long120_runs':216,'long120_retained_runs':108,
+              'long120_extension_runs':108,'repeated_runs':540,'scaling120_measured':20}
     assert all(c[k]==v for k,v in expected.items()),'Incomplete experimental grid'
     assert read('supplement/status.json')['stage']=='complete'
     assert read('supplement_scaling120/status.json')['stage']=='complete'
+    assert read('supplement_L120_extension/status.json')['stage']=='complete'
     assert c['checks']==c['checks_passed'] and all(r['passed']=='True' for r in rows('results/consistency_checks.csv'))
     tests=(ROOT/'results/test_results.txt').read_text()
     match=re.search(r'Ran (\d+) tests',tests)
-    assert match and int(match.group(1))>=20 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
+    assert match and int(match.group(1))>=24 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
     ntests=int(match.group(1))
     mainpdf=fitz.open(ROOT/'Part3_Team7_Main.pdf');full=fitz.open(ROOT/'Part3_Team7.pdf')
     assert len(mainpdf)<=6 and len(full)>len(mainpdf)
@@ -71,6 +73,8 @@ def main():
     assert all(digest((ROOT/rel).read_bytes())==h for rel,h in plan['original_evidence_sha256'].items())
     scaleplan=read('supplement_scaling120/plan.json')
     assert all(digest((ROOT/rel).read_bytes())==h for rel,h in scaleplan['existing_evidence_sha256'].items())
+    extensionplan=read('supplement_L120_extension/plan.json')
+    assert all(digest((ROOT/rel).read_bytes())==h for rel,h in extensionplan['existing_evidence_sha256'].items())
     assert (ROOT/'predictions.json').read_bytes()==(ROOT/'reference/original10s_tables/predictions.json').read_bytes()
     vendor=read('reference/vendor_sha256.json')
     assert all(digest((ROOT/'vendor'/name).read_bytes())==h for name,h in vendor['files'].items())
@@ -80,7 +84,7 @@ def main():
         with zipfile.ZipFile(args.previous_submission) as archive:
             for name in archive.namelist():
                 p=Path(name);parts=p.parts
-                if len(parts)<3 or parts[1] not in {'results','root_diagnostics','supplement'}:continue
+                if len(parts)<3 or parts[1] not in {'results','root_diagnostics','supplement','supplement_scaling120'}:continue
                 if p.suffix not in {'.json','.log','.lp'}:continue
                 if p.name in {'coverage.json','final_validation.json','distribution_manifest.json'}:continue
                 rel=Path(*parts[1:]);target=ROOT/rel
@@ -121,6 +125,7 @@ def main():
         vendor_unchanged=True,named_contribution_rows=3,blank_contribution_rows=0,
         original_evidence_sha256_count=len(plan['original_evidence_sha256']),
         revision3_preserved_native_files=len(scaleplan['existing_evidence_sha256']),
+        revision4_preserved_native_files=len(extensionplan['existing_evidence_sha256']),
         original_team_git_history_supplied=False,revision_git_bundle_supplied=True,
         course_responsibility_rule4_satisfied=False,
         previous_archive_raw_files_unchanged=previous_count,numerical_evidence_unchanged=True)

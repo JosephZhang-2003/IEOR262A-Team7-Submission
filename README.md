@@ -8,8 +8,10 @@ This revision addresses the review's mechanism and evidence questions:
 first-feasible cost versus proof time; solver-heuristic activity under
 MIPFocus=1; direct implied-cut/linked-LP comparisons; event-specific
 root/log verification; and millisecond first-incumbent displays.
-The only new optimization series is the twenty-cell scaling grid at
-120 seconds. The L strategy cohort remains three cases (108 trials).
+The new optimization series adds three L cases, 108 trials at 120 seconds.
+The initial three-case/108-trial L cohort, all twenty 120-second scaling
+confirmations and all other supplied evidence remain unchanged. The
+combined long-budget cohort has six cases (216 trials), not all nine.
 
 ## Separate experimental series
 
@@ -32,7 +34,18 @@ The only new optimization series is the twenty-cell scaling grid at
    are unchanged. Raw records are in supplement_scaling120/results;
    its plan and hardware metadata predate the first confirmation run.
 
-supplement/plan.json predates the supplementary solves, fixes the cases,
+7. L strategy extension: L/701/4, L/702/8, L/703/2, all four models
+   and nine settings, 108 additional MIPs at 120 seconds. Results are
+   in supplement_L120_extension/long120/results. Its plan preserves
+   the original six-case request and dated amendment to three cases.
+   The first selected case had begun before the amendment; do not
+   describe this amended extension as a blind preregistration.
+   L/701/8, L/702/2 and L/703/4 remain ten-second-only strategy cases.
+   Combined long-budget comparisons use the same six cases for both
+   budgets and all settings. Batch-specific summaries/pairs retain the
+   original and extension cohorts separately.
+
+supplement/plan.json predates the initial supplementary solves, fixes the cases,
 budgets, repetitions and setting order, and contains SHA-256 hashes of
 the original evidence. The original predictions.json is unchanged.
 Original published tables are preserved in reference/original10s_tables.
@@ -61,8 +74,11 @@ MIPGap=0 and MIPGapAbs=0, except the stated one-factor variant:
 Original and long grids run at most two single-thread solver processes.
 The timing-repeat phase runs one solver process, with deterministic
 varied setting order across repetitions. Hardware, memory, versions and
-concurrency are in supplement/environment.json; primary provenance is
-retained separately. Do not pool runtime observations across protocols.
+concurrency are in supplement/environment.json; the extension records
+its own matching CPU/software/concurrency snapshot in
+supplement_L120_extension/environment.json. Primary provenance is retained
+separately. Do not pool runtime observations across budgets; complete
+long-budget cells retain an execution_batch field for cohort checks.
 
 Native Gurobi runtime excludes Python model construction. Construction-
 inclusive solver cost is T_H + native runtime, where T_H is the full
@@ -113,6 +129,10 @@ configured academic license:
 
     python run_scaling120.py
 
+To resume the three-case L extension without changing any original grid:
+
+    python run_long120_extension.py
+
 Matching optimal and time-limit records are preserved on resume. There
 is no extra run that disables NoRel or changes another control. The new
 records also retain read-only snapshots of effective solver parameters,
@@ -126,10 +146,11 @@ primary grid, root-only measurements and supplement:
     python run_part3.py --families S L --scaling --time-limit 10 --resume --resume-completed
     python complete_roots.py
     python run_supplement.py
+    python run_long120_extension.py
 
 The supplementary runner resumes matching executed trials, including
 time limits, in its separate directories. Original files are never used
-as destinations for supplemental solves. All 108 long trials have the
+as destinations for supplemental solves. All 216 combined long trials have the
 same budget, and every selected case receives all nine settings. The
 original table remains separate. There is no 300-second strategy
 series in this delivery unless a separately labeled series is added.
@@ -144,7 +165,8 @@ previous_runs if a destination is deliberately reused.
 
 For an independent supplement replication, copy code, vendor inputs and
 reference evidence into an isolated directory without the delivered
-supplement folder; run_supplement.py records a fresh plan there. Retain
+supplement and supplement_L120_extension folders; run_supplement.py
+and run_long120_extension.py record fresh plans there. Retain
 the delivered evidence separately. Scaling runs baseline only, not nine
 settings. The current PDF can be reproduced directly from its saved
 canonical data without repeating optimization.
@@ -280,3 +302,24 @@ from the validated source/report changes, not from fabricated past
 team commits. create_revision_history.py is for recording a new local
 revision when a repository is present; ordinary report rebuilds reuse
 the delivered history bundle.
+
+## Amended three-case L extension
+
+The extension initially targeted the six remaining L cases. The user then
+requested only three additional cases (108 MIPs). The initial plan and the
+dated scope amendment are preserved. The already-running L/701/4 workers
+finish their selected case; subsequent workers for deferred cases exit
+without optimization. The initial controller retains its obsolete
+six-case completion check and can therefore report an incomplete target.
+The current runner preserves that status/outcome history and finalizes the
+actual amended 108-cell grid without rerunning matching completed trials.
+This is a controller/scope event, not a fabricated solver failure or proof.
+
+long120_batch_summaries.csv retains full counts, primal/dual bounds and
+conditional-time/gap denominators by the initial and extension batches;
+long120_batch_comparisons.csv contains same-case pairs within each batch.
+long120_budget_pairs.csv records every same-case/setting cross-budget pair,
+including both source paths, incumbents, bounds, gaps, native times and statuses.
+All six-case aggregates use identical matched cases. No result from a
+different budget or from a deferred case fills a missing long-budget cell.
+The saved original predictions are unchanged.

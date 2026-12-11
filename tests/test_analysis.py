@@ -79,9 +79,9 @@ class AnalysisTests(unittest.TestCase):
         if status['stage']!='complete':self.skipTest('Supplemental solves still executing; rerun before final delivery.')
         a=list(csv.DictReader(io.StringIO((ROOT/'results/all_trials.csv').read_text())))
         a=[r for r in a if r['protocol']=='long120']
-        self.assertEqual(len(a),108)
-        self.assertEqual({(int(r['seed']),int(r['ratio'])) for r in a},{(701,2),(702,4),(703,8)})
-        cases=[(701,2),(702,4),(703,8)]
+        self.assertEqual(len(a),216)
+        cases=[(701,2),(702,4),(703,8),(701,4),(702,8),(703,2)]
+        self.assertEqual({(int(r['seed']),int(r['ratio'])) for r in a},set(cases))
         from run_part3 import VARIANTS
         expected={(s,q,t,h,v) for (s,q),t,h,v in itertools.product(cases,['base','modular'],['False','True'],VARIANTS)}
         self.assertEqual({(int(r['seed']),int(r['ratio']),r['track'],r['strong'],r['variant']) for r in a},expected)
@@ -90,8 +90,9 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(len(b),540)
         self.assertTrue(all(r['optimal']=='True' and float(r['time_limit'])==10 for r in b))
         self.assertEqual({int(r['repetition']) for r in b},{1,2,3,4,5})
+        repeat_expected={(s,q,t,h,v) for (s,q),t,h,v in itertools.product([(701,2),(702,4),(703,8)],['base','modular'],['False','True'],VARIANTS)}
         self.assertEqual({(int(r['seed']),int(r['ratio']),r['track'],r['strong'],r['variant'],int(r['repetition'])) for r in b},
-                         {(*k,rep) for k,rep in itertools.product(expected,range(1,6))})
+                         {(*k,rep) for k,rep in itertools.product(repeat_expected,range(1,6))})
         for r in b:
             raw=json.loads((ROOT/r['file']).read_text())
             self.assertAlmostEqual(float(r['wall_plus_construction']),raw['full_call_wall_plus_start_seconds'])

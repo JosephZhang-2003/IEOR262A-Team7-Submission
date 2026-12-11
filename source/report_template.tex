@@ -23,7 +23,7 @@ Zitong Yu, Haotian Zhang, Yufei Li \quad December 10, 2026
 \vspace{-3pt}
 The Part 1 generator and compact formulations are unchanged. CFL uses binary openings $y_i$; Track C uses mutually exclusive small/large indicators $s_i,\ell_i$. The linked formulations add $x_{ij}\le d_jy_i$ or $x_{ij}\le d_j(s_i+\ell_i)$. Compact C$^+$ is distinct from Part 2's disaggregated modular hull.
 
-\subtopic{Experiments and controls.} The preserved 10-second grid has 648 MIP trials: S=$(20,80)$ and L=$(100,500)$, seeds 701--703, ratios 2,4,8, two tracks, two formulations and nine settings. There are 72 certified LP solves and 20 baseline scaling trials. Before supplementation we fixed L/701/2, L/702/4, L/703/8 for a separate 120-second grid (@@LONG120_RUNS@@/108 trials), and the corresponding three S cases for five serial repeats (@@REPEATED_RUNS@@/540 trials). Controls are \texttt{Presolve=0}, \texttt{Cuts=0}, \texttt{Heuristics=0}, \texttt{Threads=1}, \texttt{Seed=0}, and zero relative/absolute MIP gap, except the stated one-factor change. Fresh models isolate settings; the MIP-start variant supplies a feasible start. Predictions and original evidence are preserved; budgets are never pooled.
+\subtopic{Experiments and controls.} The preserved 10-second grid has 648 MIP trials: S=$(20,80)$ and L=$(100,500)$, seeds 701--703, ratios 2,4,8, two tracks, two formulations and nine settings. There are 72 certified LP solves and 20 baseline scaling trials. The 120-second strategy grid retains 108 trials on L/701/2, L/702/4, L/703/8 and adds 108 on L/701/4, L/702/8, L/703/2 after review (Appendix O). The original three S cases retain five serial repeats (@@REPEATED_RUNS@@/540 trials). Controls are \texttt{Presolve=0}, \texttt{Cuts=0}, \texttt{Heuristics=0}, \texttt{Threads=1}, \texttt{Seed=0}, and zero relative/absolute MIP gap, except the stated one-factor change. Fresh models isolate settings; the MIP-start variant supplies a feasible start. Predictions and original evidence are preserved; budgets are never pooled.
 
 \topic{Part 3a LP gaps and capacity ratio}
 \subtopic{Prediction.} Links raise LP bounds and preserve integer feasible sets. Original gaps should tend to grow with the capacity ratio because weak capacity activation permits fractional openings.
@@ -80,7 +80,7 @@ Focus 1 finds a solution earlier, but its first solution is much more expensive 
 
 \subtopic{Heuristic activity.} Despite \texttt{Heuristics=0}, focus-1 logs have \texttt{H} markers in @@FOCUS_H_S@@/36 S and @@FOCUS_H_L@@/36 L trials [G3]. Gurobi 14's unmodified \texttt{NoRelTreeHeur=-1} activates NoRel in the tree under focus 1 [G4]. Discovery therefore combines heuristics and search order; H does not name the heuristic (Appendix N).
 
-Across S, focus 1 is earlier in @@S_FOCUS1_FIRST@@/36 first solutions but faster in @@S_FOCUS1_TIME@@/36 proofs. Discovery curves use $F(t)=N^{-1}\sum_k\mathbf{1}\{T_k\le t\}$, with $N=9$ at ten seconds and $N=3$ at 120 seconds per L formulation. Undiscovered solutions remain in the denominator (Appendix J).
+Across S, focus 1 is earlier in @@S_FOCUS1_FIRST@@/36 first solutions but faster in @@S_FOCUS1_TIME@@/36 proofs. Discovery curves use $F(t)=N^{-1}\sum_k\mathbf{1}\{T_k\le t\}$, with $N=9$ at ten seconds and $N=6$ at 120 seconds per L formulation. Undiscovered solutions remain in the denominator (Appendix J).
 
 \subtopic{Which child first?} A feasibility dive can try $y_i=0$ when $\bar y_i$ is small and alternative capacity is adequate; try $y_i=1$ when it is near one or closing $i$ destroys capacity feasibility/cheap service. Estimated pseudocost deterioration gives
 \[
@@ -116,13 +116,13 @@ On @@CUT_COMMON_N@@ L cases with incumbents in both runs, paired mean gaps are @
 \begin{center}
 \includegraphics[width=\linewidth]{figures/scaling120.pdf}
 \end{center}
-The figure and table use the new 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in @@SCALE120_OPT@@/@@SCALE120_N@@ new trials versus @@SCALE_OPT@@/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
+The figure and table use the separate 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in @@SCALE120_OPT@@/@@SCALE120_N@@ trials versus @@SCALE_OPT@@/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
 @@SCALE120@@
 
-\subtopic{Predeclared 120-second confirmation, Parts 3b--3e.} Cases L/701/2, L/702/4, L/703/8 retain all nine settings and four formulations. Cells give \emph{10-second F/O $\to$ 120-second F/O}, each on exactly these three cases. @@LONG120_FEASIBLE@@/@@LONG120_RUNS@@ long trials have incumbents; @@LONG120_OPTIMAL@@ certify optimality. Detailed bounds and paired comparisons are in Appendices E/H.
+\subtopic{120-second confirmation and extension, Parts 3b--3e.} The six cases listed on page 1 each receive all nine settings and four formulations. Cells give \emph{10-second F/O $\to$ 120-second F/O} on exactly the same six cases. Across the 216 matched cells, F/O changes from @@LONG_MATCHED10_FEASIBLE@@/@@LONG_MATCHED10_OPTIMAL@@ to @@LONG120_FEASIBLE@@/@@LONG120_OPTIMAL@@. Appendices E/H give bounds and paired comparisons; O separates the original and extension batches.
 @@LONG_COUNTS@@
 
-\subtopic{Conclusions and scope.} In S, CFL links reduce mean completed-tree nodes from @@LINK_S_NODES_O@@ to @@LINK_S_NODES_L@@ but increase mean native time from @@LINK_S_TIME_O@@ to @@LINK_S_TIME_L@@ seconds: stronger relaxations can cost more LP work. Original L has 311/324 limits; the longer strategy evidence covers only three selected cases and still has 61/108 limits. It supports within-cohort comparisons, not universal strategy rankings. Scaling also varies one seed/ratio only; censored work and five sizes cannot identify a complexity rate. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C patterns. Nodes are partial assignments; pruning can discard many patterns, while an interrupted search may leave patterns unresolved (Theorem 5.3.1; \S5.1.8).
+\subtopic{Conclusions and scope.} In S, CFL links reduce mean completed-tree nodes from @@LINK_S_NODES_O@@ to @@LINK_S_NODES_L@@ but increase mean native time from @@LINK_S_TIME_O@@ to @@LINK_S_TIME_L@@ seconds: stronger relaxations can cost more LP work. Original L has 311/324 limits; the longer strategy evidence covers six selected cases and has @@LONG120_LIMITED@@/@@LONG120_RUNS@@ limits. It supports within-cohort comparisons, not universal strategy rankings. Scaling also varies one seed/ratio only; censored work and five sizes cannot identify a complexity rate. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C patterns. Nodes are partial assignments; pruning can discard many patterns, while an interrupted search may leave patterns unresolved (Theorem 5.3.1; \S5.1.8).
 
 \newpage
 \topic{Timing, consistency, reproduction and contributions}
@@ -134,7 +134,7 @@ For this case, both linked formulations have smaller completed search trees but 
 
 \subtopic{Validation and environment.} The primary grid has @@PROVEN_MIP_RUNS@@ certified optima and @@LIMITED_MIP_RUNS@@ time limits (@@MIP_RUNS_WITHOUT_INCUMBENT@@ without incumbent); all 324 S solves are optimal. All @@REPEATED_RUNS@@ repeat trials are certified. Independent NumPy audits cover @@AUDITED_VECTORS@@ saved vectors; @@CHECKS@@ consistency checks and @@TESTS@@ tests pass. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. @@REFERENCES_NOTE@@
 
-Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. One solver thread is used; timing repeats are serial and other grids use at most two processes. The new scaling metadata are separate. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
+Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. One solver thread is used; timing repeats are serial and other grids use at most two processes. Each supplemental batch has separate metadata; the extension matches the recorded hardware/software and concurrency. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
 
 \subtopic{Submission scope.} Supplied Parts 1/2 contribute three pages each; their unchanged reports plus this six-page text form a twelve-page combined main report. Part 3's requirement under Responsibility rule (4) remains unaddressed at the team's request; the checklist identifies this item. The Git bundle records this revision's actual history; prior team history was not supplied.
 {\small
@@ -208,7 +208,7 @@ Every row matches identical instance IDs within one budget and formulation. Both
 @@PAIRED_APPENDIX@@
 \newpage
 \topic{Appendix H continued Per-run 120-second results}
-Only the three cases fixed in \texttt{supplement/plan.json} are included. All settings have the same 120-second budget; no unsuccessful ten-second run is selectively replaced. Partial roots and missing incumbents follow Appendix B's conventions.
+The initial three cases in \texttt{supplement/plan.json} and three additional cases in \path{supplement_L120_extension/plan.json} are included. All settings have the same 120-second budget; no unsuccessful ten-second run is selectively replaced. Appendix O retains the scope amendment and batch identifiers. Partial roots and missing incumbents follow Appendix B's conventions.
 @@LONG_APPENDIX@@
 
 \newpage
@@ -229,8 +229,12 @@ The same baseline/focus strategies and all four formulations, with their own lon
 First-incumbent discovery in the full nine-case L cohort at ten seconds. Denominators include censored failures; times are solver-native.
 \begin{center}\includegraphics[width=\linewidth]{figures/discovery10.pdf}\end{center}
 \newpage
+\topic{Appendix J continued Extension L/701/4 at 120 seconds}
+The same instance as the ten-second panel, now at the uniform longer budget; all original and linked models are retained. Missing incumbents have no UB segment.
+\begin{center}\includegraphics[width=\linewidth]{figures/search_L120_extension_full.pdf}\end{center}
+\newpage
 \topic{Appendix J continued Discovery in the longer-budget cohort}
-The denominator is three predeclared cases per formulation. Native MIP-start discovery excludes its separately reported construction cost.
+The denominator is all six selected cases per formulation, including undiscovered runs. Native MIP-start discovery excludes its separately reported construction cost.
 \begin{center}\includegraphics[width=\linewidth]{figures/discovery120.pdf}\end{center}
 \newpage
 \topic{Appendix K Audit of the original predictions}
@@ -261,5 +265,15 @@ Each cell below counts actual focus-1 logs. H means a solution was found by a so
 The budget cohorts remain separate:
 @@FOCUS_COUNTS@@
 The first feasible objective need not be close to the optimum. \texttt{all\_trials.csv} retains native first time/cost, final bounds and proof status; historical first costs are reconstructed from matching first solution callbacks. $T_{1\%}$ is an additional descriptive metric using the certified optimum only after the solve; it is never supplied to the algorithm. If no saved observation reaches the threshold, the field remains missing rather than zero. Timing tables use milliseconds with small-value protection; construction and native costs remain separate.
+\newpage
+\topic{Appendix O Long-budget extension and retained batches}
+The initial cohort is L/701/2, L/702/4, L/703/8 (108 retained trials). The extension is L/701/4, L/702/8, L/703/2 (108 additional trials). Thus each seed and ratio appears twice in the combined six-case cohort. The other three assigned L cases remain ten-second observations only. All four models and nine settings are executed for every included case, with the same 120-second limit, one-factor controls, one thread and at most two solver processes. Recorded CPU, memory and software versions match the initial long-budget cohort.
+
+The user's initial request covered all six remaining cases and was then narrowed to three. The first selected case had already begun; this is therefore an explicitly amended extension, not a blind three-case preregistration. \texttt{initial\_six\_case\_plan.json} and \texttt{scope\_amendment.json} retain that sequence and the completed records at amendment. Deferred cases start no optimization; any controller status against the obsolete six-case target is preserved separately from the amended completion status.
+
+The combined strategy table pairs settings on the same six cases. The table below also keeps both three-case batches separate; conditional first/gap means retain valid counts. Full bounds and counts are in \path{long120_batch_summaries.csv}; within-batch pairs are in \path{long120_batch_comparisons.csv}. The per-instance cross-budget records, including both source files and valid bounds, are in \path{long120_budget_pairs.csv}. These selected cohorts are not a random sample or a universal strategy ranking. Original ten-second measurements, the earlier long cohort, scaling, repeats and original predictions are unchanged.
+
+@@LONG_BATCH_TABLE@@
+
 \fi
 \end{document}

@@ -97,7 +97,7 @@ def summarize(rows):
     for r in rows:groups[r['protocol'],r['family'],r['track'],r['strong'],r['variant']].append(r)
     for (protocol,fam,track,strong,tag),a in groups.items():
         result.append(dict(protocol=protocol,family=fam,track=track,strong=strong,variant=tag,
-             n=len(a),n_planned=9 if protocol=='primary10' else 3,
+             n=len(a),n_planned=9 if protocol=='primary10' else 6,
              n_feasible=sum(r['objective'] is not None for r in a),
              n_optimal=sum(r['optimal'] for r in a),
              n_first=sum(r['first_incumbent_seconds'] is not None for r in a),
@@ -158,7 +158,9 @@ def enrich(raw,path,protocol,family,seed,ratio,refs):
     lower=ref['ip_lower'];upper=ref['ip_upper'];obj=raw['objective'];bound=raw['bound']
     row={k:raw.get(k) for k in ['variant','optimal','status','objective','bound','nodes','iterations','seconds','first_incumbent_seconds',
                                'mip_start_cost','root_bound','wall_seconds','setup_seconds','first_incumbent_wall_seconds']}
-    row.update(protocol=protocol,family=family,seed=seed,ratio=ratio,track=track,strong=strong,
+    batch=('L120_extension' if 'supplement_L120_extension' in path.parts else
+           'L120_initial' if protocol=='long120' else protocol)
+    row.update(protocol=protocol,execution_batch=batch,family=family,seed=seed,ratio=ratio,track=track,strong=strong,
          file=str(path.relative_to(ROOT)),time_limit=raw['settings']['TimeLimit'],
          ip_lower=lower,ip_upper=upper,ip_proven=ref['ip_proven'],
          lp=ref['strong_lp' if strong else 'original_lp'],root_complete=root_complete(raw),
@@ -185,7 +187,8 @@ def enrich(raw,path,protocol,family,seed,ratio,refs):
 def load_rows(refs):
     result=[];repeats=[]
     specs=[('primary10',ROOT/'results','[SL]_*/*/*.json'),
-           ('long120',ROOT/'supplement/long120/results','L_*/*/*.json')]
+           ('long120',ROOT/'supplement/long120/results','L_*/*/*.json'),
+           ('long120',ROOT/'supplement_L120_extension/long120/results','L_*/*/*.json')]
     for protocol,folder,pattern in specs:
         for path in sorted(folder.glob(pattern)):
             if path.name.endswith('_solution.json') or path.stem not in VARIANTS:continue
@@ -269,6 +272,29 @@ def analyze():
     refs={(r['family'],r['seed'],r['ratio'],r['track']):r for r in gaps}
     rows,repeats=load_rows(refs)
     summary=summarize(rows);pairs=[]
+    long_batches=[];long_batch_pairs=[]
+    for batch in ['L120_initial','L120_extension']:
+        batch_rows=[x for x in rows if x['execution_batch']==batch]
+        for r in summarize(batch_rows):
+            long_batches.append(r | dict(execution_batch=batch,n_planned=3))
+        for track,strong in MODELS:
+            a=[r for r in batch_rows if (r['track'],r['strong'])==(track,strong)]
+            baseline=[r for r in a if r['variant']=='baseline']
+            for tag in VARIANTS:
+                if tag!='baseline':
+                    long_batch_pairs.append(dict(execution_batch=batch,protocol='long120',family='L',track=track,strong=strong,variant=tag)|
+                        paired_metrics([r for r in a if r['variant']==tag],baseline))
+    short_index={(r['seed'],r['ratio'],r['track'],r['strong'],r['variant']):r
+                 for r in rows if r['protocol']=='primary10' and r['family']=='L'}
+    budget_pairs=[]
+    for r in rows:
+        if r['protocol']!='long120':continue
+        b=short_index[r['seed'],r['ratio'],r['track'],r['strong'],r['variant']]
+        q={k:r[k] for k in ['seed','ratio','track','strong','variant','execution_batch']}
+        for label,a in [('ten',b),('long',r)]:
+            q.update({f'{label}_{k}':a.get(k) for k in ['file','time_limit','status','optimal','objective','bound',
+                'nodes','seconds','first_incumbent_seconds','first_incumbent_objective','solver_gap']})
+        budget_pairs.append(q)
     for protocol,fam,track,strong in itertools.product(['primary10','long120'],['S','L'],['base','modular'],[False,True]):
         a=[r for r in rows if (r['protocol'],r['family'],r['track'],r['strong'])==(protocol,fam,track,strong)]
         if not a:continue
@@ -286,7 +312,8 @@ def analyze():
     dest=ROOT/'results'
     for name,data in [('all_trials',rows),('grouped_results',summary),('paired_comparisons',pairs),('completed_roots',roots),
                       ('heuristic_accounting',start_rows),('repeated_trials',repeats),('repeat_statistics',repeat_stats),
-                      ('formulation_comparisons',model_pairs)]:
+                      ('formulation_comparisons',model_pairs),('long120_batch_summaries',long_batches),
+                      ('long120_batch_comparisons',long_batch_pairs),('long120_budget_pairs',budget_pairs)]:
         write_csv(dest/f'{name}.csv',data)
     write_csv(dest/'scaling120.csv',scaling120)
     write_csv(dest/'log_marker_audit.csv',markers)
@@ -298,6 +325,12 @@ def analyze():
         extra_checks.append(dict(check='Supplement settings and prescribed budget',case=case,
              passed=all(raw['settings'][k]==v for k,v in (BASE|VARIANTS[r['variant']]).items())
                     and raw['settings']['TimeLimit']==(120 if r['protocol']=='long120' else 10)))
+        if r['protocol']=='long120':
+            previous=short_index[r['seed'],r['ratio'],r['track'],r['strong'],r['variant']]
+            oldraw=read(ROOT/previous['file'])
+            extra_checks.append(dict(check='Long-budget strategy run matches original input and one-factor controls',case=case,
+                passed=raw['data_sha256']==oldraw['data_sha256']
+                       and all(raw['settings'][k]==oldraw['settings'][k] for k in BASE|VARIANTS[r['variant']])))
         extra_checks.append(dict(check='Supplement feasible incumbent or honest censoring',case=case,
              passed=raw.get('checks',{}).get('passed',False) if r['objective'] is not None else not r['optimal']))
         extra_checks.append(dict(check='Supplement bounds consistent with IP reference',case=case,
@@ -338,6 +371,22 @@ def analyze():
         for rel,h in read(scaleplan).get('existing_evidence_sha256',{}).items():
             extra_checks.append(dict(check='Version-3 numerical evidence preserved byte for byte',case=rel,
                 passed=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h))
+    extensionplan=ROOT/'supplement_L120_extension/plan.json'
+    if extensionplan.exists():
+        import hashlib
+        for rel,h in read(extensionplan).get('existing_evidence_sha256',{}).items():
+            extra_checks.append(dict(check='Version-4 numerical evidence preserved byte for byte',case=rel,
+                passed=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h))
+        oldenv=read(ROOT/'supplement/environment.json')
+        newenv=read(ROOT/'supplement_L120_extension/environment.json')
+        hardware_keys=['cpu_model','logical_cpus','affinity_cpus','memory_gib','platform',
+                       'python','numpy','pyomo','gurobi','solver_threads','long_concurrency']
+        extra_checks.append(dict(check='L120 extension uses matching recorded hardware/software and concurrency',
+            case='supplement_L120_extension/environment.json',passed=all(oldenv[k]==newenv[k] for k in hardware_keys)))
+        longrows=[r for r in rows if r['protocol']=='long120']
+        longkeys=[(r['seed'],r['ratio'],r['track'],r['strong'],r['variant']) for r in longrows]
+        extra_checks.append(dict(check='L120 retained and extension grids contain no duplicate cells',
+            case='long120',passed=len(longkeys)==len(set(longkeys))))
     for r in root_log_checks:
         raw=read(ROOT/r['source_file']);samples=raw.get('root_samples',[])
         extra_checks.append(dict(check='Representative root measurement matches retained callback or root proof',case=r['source_file'],
@@ -351,6 +400,12 @@ def analyze():
     coverage.update(long120_runs=sum(r['protocol']=='long120' for r in rows),
         long120_optimal=sum(r['protocol']=='long120' and r['optimal'] for r in rows),
         long120_feasible=sum(r['protocol']=='long120' and r['objective'] is not None for r in rows),
+        long120_limited=sum(r['protocol']=='long120' and r['status']=='time_limit' for r in rows),
+        long120_retained_runs=sum(r['execution_batch']=='L120_initial' for r in rows),
+        long120_extension_runs=sum(r['execution_batch']=='L120_extension' for r in rows),
+        long120_extension_optimal=sum(r['execution_batch']=='L120_extension' and r['optimal'] for r in rows),
+        long120_extension_feasible=sum(r['execution_batch']=='L120_extension' and r['objective'] is not None for r in rows),
+        long120_extension_limited=sum(r['execution_batch']=='L120_extension' and r['status']=='time_limit' for r in rows),
         repeated_runs=len(repeats),repeated_optimal=sum(r['optimal'] for r in repeats),
         scaling120_measured=len(scaling120),scaling120_optimal=sum(r['optimal'] for r in scaling120),
         scaling120_feasible=sum(r['objective'] is not None for r in scaling120),
@@ -362,7 +417,8 @@ def analyze():
     print(json.dumps(coverage,indent=2))
     return dict(gaps=gaps,rows=rows,repeats=repeats,summary=summary,pairs=pairs,roots=roots,model_pairs=model_pairs,
                 repeat_stats=repeat_stats,scaling=scaling,scaling120=scaling120,markers=markers,
-                root_log_checks=root_log_checks,checks=allchecks,coverage=coverage)
+                root_log_checks=root_log_checks,long_batches=long_batches,long_batch_pairs=long_batch_pairs,budget_pairs=budget_pairs,
+                checks=allchecks,coverage=coverage)
 
 
 if __name__=='__main__':analyze()
