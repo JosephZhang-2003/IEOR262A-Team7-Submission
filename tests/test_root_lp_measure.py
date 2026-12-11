@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from root_lp_measure import linear_objective, completed_root_value, node_relaxation_objective
+from collect_root_lp_grid import jobs
 
 
 class RootLPTests(unittest.TestCase):
@@ -43,6 +44,13 @@ class RootLPTests(unittest.TestCase):
         self.assertEqual(sum(r["matches_displayed_precision"] == "False" for r in rows), 18)
         self.assertTrue(all(r["final_root_lp_captured"] == "False" for r in rows))
         self.assertTrue(all((ROOT / r["log"]).is_file() for r in rows))
+
+    def test_diagnostic_grid_is_complete_without_accessing_gurobi(self):
+        full = jobs(["S", "L"])
+        self.assertEqual(len(full), 144)
+        self.assertEqual(len(set(full)), 144)
+        self.assertEqual(len(jobs(["S"])), 72)
+        self.assertEqual({x[-1] for x in full}, {"all_cuts", "implied_cuts"})
 
 
 if __name__ == "__main__":

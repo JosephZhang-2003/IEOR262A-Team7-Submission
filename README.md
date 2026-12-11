@@ -102,6 +102,21 @@ incomplete root or missing callback remains unavailable. The earlier
 separate and must not replace an original trial or its timing. A size-unlimited
 academic Gurobi license is required for family L.
 
+For the fixed 144-case S/L cut grid, preview the plan first, then run it in a
+fresh directory:
+
+```bash
+python collect_root_lp_grid.py --output-dir root_lp_validation --dry-run
+python collect_root_lp_grid.py --output-dir root_lp_validation
+```
+
+The grid runs serially; if all 144 cases reach their 120-second limits, nominal
+solver time is about 4.8 hours, plus setup. Use `--families S` to measure 72 small cases only.
+Pass `--resume` after interruption; existing records, including time limits,
+are retained. A new directory is required to rerun a time-limited diagnostic.
+These new JSON records and `grid_summary.json` are independent evidence; they
+do not silently replace the proxy values or regenerate the report's root table.
+
 For an independent Part 2 sample run, use a *new* output directory:
 
 ```bash
