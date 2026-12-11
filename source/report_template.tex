@@ -108,7 +108,7 @@ CFL's callback matches the linked LP; its departure bound is slightly stronger. 
 @@CUT_PERFORMANCE@@
 On @@CUT_COMMON_N@@ L cases with incumbents in both runs, paired mean gaps are @@CUT_COMMON_BASE_GAP@@\% $\to$ @@CUT_COMMON_GAP@@\% (baseline $\to$ all cuts); discovery is @@BASE_FOUND@@/36 $\to$ @@CUT_FOUND@@/36. This is not an unconditional ranking; Appendix H separates models. S node/time wins are @@S_CUT_NODES@@/36 and @@S_CUT_TIME@@/36.
 
-\subtopic{Links and covers.} CFL's $y_i=0\Rightarrow x_{ij}=0$ and $x_{ij}\le d_j$ imply its links; C uses $s_i+\ell_i$ (Appendix F). Setting $v_i=1-y_i$ gives $\sum_iq_iv_i\le\sum_iq_i-D$: any $K$ with $\sum_{i\in K}q_i>\sum_iq_i-D$ yields the cover $\sum_{i\in K}v_i\le|K|-1$ (\S5.5.4). Cover/Flow cover appear in @@COVER_RUNS@@/@@FLOW_RUNS@@ of 72 logs. Separation and larger LPs may offset node savings (\S5.5.6, Definition 5.5.9).
+\subtopic{Links and covers.} For binary $y_i$, $y_i=0\Rightarrow x_{ij}=0$ and $x_{ij}\le d_j$ imply CFL links; C uses $s_i+\ell_i$ (Appendix F). Setting $v_i=1-y_i$ gives $\sum_iq_iv_i\le\sum_iq_i-D$: any $K$ with $\sum_{i\in K}q_i>\sum_iq_i-D$ yields the cover $\sum_{i\in K}v_i\le|K|-1$ (\S5.5.4). Cover and Flow cover appear in @@COVER_RUNS@@ and @@FLOW_RUNS@@ of 72 logs, respectively. Separation and larger LPs may offset node savings (\S5.5.6, Definition 5.5.9).
 
 \newpage
 \topic{Part 3f Scaling and the separate long-budget confirmation}
