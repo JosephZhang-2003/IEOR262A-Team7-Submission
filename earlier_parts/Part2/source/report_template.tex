@@ -32,7 +32,7 @@ The relaxed feasible set is a product of site sets. Treat one customer's $d_j$ u
 \subtopic{(b) Concavity and supergradient.} For any two multipliers and $t\in[0,1]$, every feasible site plan gives $L(x,y,t\lambda+(1-t)\mu)\ge t w(\lambda)+(1-t)w(\mu)$. Minimizing gives concavity (Prop. 4.8.2 [N2]). At a minimizing plan $(\bar x,\bar y)$ for $\lambda$,
 $w(\mu)\le L(\bar x,\bar y,\mu)=w(\lambda)+g(\bar x)^\top(\mu-\lambda)$; hence $g(\bar x)$ is a supergradient, including at ties (Prop. 4.9.1 [N2]).
 
-\subtopic{(c)--(d) Ascent and exact reference values.} Use Sec. 4.9.2 [N2] with $\lambda^{t+1}=\lambda^t+\alpha_tg^t$ and free multipliers. With exact LP target $T$, use $\alpha_t=1.6(T-w(\lambda^t))/\|g^t\|^2$. For the cover and runs without an LP target, use $\alpha_t=0.8\sqrt{|J|}/[(1+t/20)^{0.8}\|g^t\|]$. Stop at $g^t=0$, within $10^{-6}$ of an available target, or after 2,000 updates (300 for cover). Save the maximum evaluated value. Part (d) also evaluates each oracle from the strengthened LP's demand prices.
+\subtopic{(c)--(d) Ascent and exact reference values.} Use Sec. 4.9.2 [N2] with $\lambda^{t+1}=\lambda^t+\alpha_tg^t$ and free multipliers. For boxed/unboxed cold and warm runs, $T$ is the exact hull/original LP value and $\alpha_t=1.6(T-w(\lambda^t))/\|g^t\|^2$. For the cover and runs without an LP target, use $\alpha_t=0.8\sqrt{|J|}/[(1+t/20)^{0.8}\|g^t\|]$. Stop at $g^t=0$, within $10^{-6}$ of an available target, or after 2,000 updates (300 for cover). Save the maximum evaluated value. Part (d) also evaluates each oracle from the strengthened LP's demand prices.
 
 An affine minimum is unchanged by convexifying the remaining set. Reimposing demand on the product of site hulls and using LP duality (Prop. 4.8.3 and Thm. 3.6.2 [N2]) gives $\max_\lambda w(\lambda)$, attained at the corresponding LP's demand prices. With shipment bounds, Part 1(c) gives the CFL$^+$ LP hull. Without them, $x_i/y_i$ for $y_i>0$ proves that capacity and $0\le y_i\le1$ describe the base site hull. For Track C, the unboxed hull has capacity $q_i y_i^s+q_i^{(2)}y_i^\ell$: split shipments proportionally to scaled capacities. The disaggregated boxed hull [B] uses $x_i=x_i^s+x_i^\ell$ with separate capacities $\sum_jx_{ij}^k\le Q_{ik}y_i^k$, links $0\le x_{ij}^k\le d_jy_i^k$, $k\in\{s,\ell\}$, and $y_i^s+y_i^\ell\le1$. Normalize each positive-weight shipment by its mode weight and assign the remaining weight to the closed plan. We solve this extended LP for the boxed reference.
 
@@ -42,15 +42,17 @@ An affine minimum is unchanged by convexifying the remaining set. Reimposing dem
 
 \newpage
 \topic{Family S results}
-\subtopic{Reading the tables.} LP and LP$^+$ are the Part 1 formulations; Hull is the boxed-dual reference; LP is the unboxed-dual reference. Cold B/U are best zero-start boxed/unboxed values. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate from $U_0$. Cover is the best boxed value with the capacity row. Costs are rounded to one decimal.
-\newcommand{\resulttable}[1]{{\fontsize{7.4}{8.8}\selectfont\setlength{\tabcolsep}{2.3pt}\begin{center}\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
-Seed/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U & $B_0$ & $U_0$ & Warm U & Cover\\\midrule
+\subtopic{Reading the tables.} The tables show seed 701; all seeds and values appear in Appendix Q. The text summarizes all nine cases per family and both tracks. LP and LP$^+$ are the Part 1 formulations; Hull is the boxed-dual reference. Cold B/U are best zero-start boxed/unboxed values. ``Cold'' refers only to the starting multipliers: these runs also use the exact LP target $T$ for steps and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate from $U_0$. Cover is the best boxed value with the capacity row. Costs are rounded to one decimal.
+\newcommand{\reftable}[1]{{\normalsize\setlength{\tabcolsep}{4pt}\begin{center}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Track/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U\\\midrule
 #1
 \bottomrule\end{tabular}\end{center}}}
-\par\smallskip\subtopic{Base CFL}\par
-\resulttable{@@S_BASE@@}
-\par\smallskip\subtopic{Track C}\par
-\resulttable{@@S_MODULAR@@}
+\newcommand{\starttable}[1]{{\normalsize\setlength{\tabcolsep}{5pt}\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule
+Track/r & $B_0$ & $U_0$ & Warm U & Cover\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\reftable{@@S_REP_REFS@@}
+\starttable{@@S_REP_STARTS@@}
 
 \subtopic{Predictions and observations.} We expected boxed and unboxed duals to match their respective LP-hull and original-LP references, and CFL$^+$ prices to attain the boxed base bound immediately. Compact modular prices need not attain the full modular hull. We expected unboxed warm starts to need further ascent and the cover to improve at least one ratio-2 instance. @@S_TEXT@@
 
@@ -58,14 +60,13 @@ Seed/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U & $B_0$ & $U_0$ & Warm U & Co
 
 \newpage
 \topic{Family L results and Part 3 plan}
-\par\smallskip\subtopic{Base CFL}\par
-\resulttable{@@L_BASE@@}
-\par\smallskip\subtopic{Track C}\par
-\resulttable{@@L_MODULAR@@}
+The tables show seed 701; Appendix Q contains all cases. Column definitions are on the preceding page.
+\reftable{@@L_REP_REFS@@}
+\starttable{@@L_REP_STARTS@@}
 
 @@L_TEXT@@
 
-\subtopic{Updated integer references.} The $\dagger$ values and intervals above describe the original Part 2 time-limited runs. Subsequent Part 3 runs proved the L/703/8 optima: $186{,}606.79$ for CFL and $185{,}908.94$ for C (Appendix A, R35--R36). The historical runs have not been reclassified.
+\subtopic{Updated integer references.} The $\dagger$ values in Appendix Q and the intervals above describe the original Part 2 time-limited runs. Subsequent Part 3 runs proved the L/703/8 optima: $186{,}606.79$ for CFL and $185{,}908.94$ for C (Appendix A, R35--R36). The historical runs have not been reclassified.
 
 \subtopic{Part 3 plan.} For each family, seed, ratio and formulation, compare LP gaps $(z^*_{\rm IP}-z^*_{\rm LP})/z^*_{\rm IP}$ and explain the effect of capacity ratio with a small example. Compare baseline, primal heuristics, branching, a feasible MIP start, \texttt{MIPFocus=1/3}, and \texttt{Cuts=2}/\texttt{ImpliedCuts=2}; retain bounds, nodes, time, first-incumbent time and search plots. Finally compare scaling with $2^{|I|}$ enumeration and retain limit statuses.
 

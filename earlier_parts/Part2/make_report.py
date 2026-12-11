@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 READOUTS = ("lp", "strong", "hull", "ip")
 ORACLES = ("boxed_cold", "boxed_warm", "unboxed_cold", "unboxed_warm", "cover")
-GRID = product(("S", "L"), (701, 702, 703), (2, 4, 8))
+GRID = tuple(product(("S", "L"), (701, 702, 703), (2, 4, 8)))
 
 
 def fmt(value):
@@ -51,6 +51,20 @@ def table_line(row):
                        fmt(row["unboxed_cold"]), fmt(row["boxed_warm_initial"]),
                        fmt(row["unboxed_warm_initial"]), fmt(row["unboxed_warm"]),
                        fmt(row["cover"])]) + r" \\"
+
+
+def representative_line(row, starts=False):
+    """Split a seed-701 row into narrower, readable main-text tables."""
+    label = ("CFL" if row["track"] == "base" else "C") + f'/{row["ratio"]}'
+    if starts:
+        values = [row["boxed_warm_initial"], row["unboxed_warm_initial"],
+                  row["unboxed_warm"], row["cover"]]
+        cells = [fmt(value) for value in values]
+    else:
+        cells = [fmt(row[k]) for k in ("lp", "strong", "hull", "ip", "boxed_cold", "unboxed_cold")]
+        if row["ip"] is not None and not row["ip_optimal"]:
+            cells[3] += r"$^\dagger$"
+    return " & ".join([label] + cells) + r" \\"
 
 
 def results_text(rows, fam):
@@ -150,10 +164,12 @@ def main():
         writer.writerows(rows)
     template = (ROOT / "source/report_template.tex").read_text()
     for fam in ("S", "L"):
-        for track in ("base", "modular"):
-            block = "\n".join(table_line(r) for r in rows
-                              if r["family"] == fam and r["track"] == track)
-            template = template.replace(f"@@{fam}_{track.upper()}@@", block)
+        chosen = [r for r in rows if r["family"] == fam and r["seed"] == 701]
+        chosen.sort(key=lambda r: (r["track"] != "base", r["ratio"]))
+        assert len(chosen) == 6
+        for starts, label in ((False, "REFS"), (True, "STARTS")):
+            block = "\n".join(representative_line(r, starts) for r in chosen)
+            template = template.replace(f"@@{fam}_REP_{label}@@", block)
         template = template.replace(f"@@{fam}_TEXT@@", results_text(rows, fam))
     limits = sorted({r["time_limit"] for r in rows})
     if len(limits) == 1:

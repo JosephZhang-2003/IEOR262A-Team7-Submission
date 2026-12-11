@@ -32,7 +32,10 @@ def native_record(name):
 def verify():
     main = fitz.open(ROOT / "Team7_Final_Main.pdf")
     full = fitz.open(ROOT / "Team7_Final_Report.pdf")
-    assert len(main) == 12 and len(full) == 62, (len(main), len(full))
+    part3 = fitz.open(ROOT / "Part3_Team7.pdf")
+    appendix = fitz.open(ROOT / "earlier_parts/Part2_Appendix.pdf")
+    assert len(main) == 12 and len(appendix) == 4
+    assert len(full) == 6 + len(part3) + len(appendix), (len(main), len(full))
     assert all(main[i].get_text() == full[i].get_text() for i in range(12)), "Combined main/full differ"
     body = "\n".join(main[i].get_text() for i in range(12))
     assert body.count("AI disclosure.") == 1 and body.count("ChatGPT") == 1
@@ -44,6 +47,16 @@ def verify():
     assert "[N]" in main[1].get_text() and "[N2]" in main[3].get_text() and "[B]" in main[3].get_text()
     assert sum(page.get_text().count("ChatGPT") for page in full) == 1
     assert len({link.get("uri") for link in main[11].get_links() if link.get("uri")}) >= 5
+    assert "Cold" in main[4].get_text() and "exact LP target" in normalized_body
+    assert "global-bound proxy" in normalized_body and "was not recorded" in normalized_body
+    assert all("Appendix Q." in page.get_text() for page in appendix)
+    assert all(full[len(full)-4+i].get_text() == appendix[i].get_text() for i in range(4))
+    with (ROOT / "results/root_measurement_audit.csv").open(newline="") as handle:
+        root_audit = list(csv.DictReader(handle))
+    assert len(root_audit) == 144
+    assert sum(r["matches_displayed_precision"] == "True" for r in root_audit) == 126
+    assert sum(r["matches_displayed_precision"] == "False" for r in root_audit) == 18
+    assert all(r["final_root_lp_captured"] == "False" for r in root_audit)
     for i, page in enumerate(full, 1):
         assert abs(page.rect.width - 612) < 0.1 and abs(page.rect.height - 792) < 0.1
         footer = [w[4] for w in page.get_text("words")
@@ -82,7 +95,8 @@ def verify():
     assert not clipped, f"Text falls outside a page: {clipped[:5]}"
     for name in ["Part3_Team7.log", "Part3_Team7_Main.log",
                  "earlier_parts/Part1/source/Part1_Team7.log",
-                 "earlier_parts/Part2/source/Part2_Team7.log"]:
+                 "earlier_parts/Part2/source/Part2_Team7.log",
+                 "earlier_parts/Part2/source/Part2_Appendix.log"]:
         lines = (ROOT / name).read_text(errors="replace")
         assert not re.search(r"Overfull \\[hv]box", lines), f"Overfull TeX box in {name}"
     with (ROOT / "results/gaps.csv").open(newline="") as handle:
@@ -93,6 +107,8 @@ def verify():
     print(json.dumps({"main_pages": len(main), "full_pages": len(full),
                       "ai_disclosure_count": 1, "native_records_sha256_verified": len(paths),
                       "sources_sections": 1, "continuous_page_numbers": len(full),
+                      "part2_detailed_appendix_pages": len(appendix),
+                      "root_proxy_log_audit_cases": len(root_audit),
                       "lp_gap_reference_checks": len(gaps), "text_clipping": len(clipped)}, indent=2))
 
 

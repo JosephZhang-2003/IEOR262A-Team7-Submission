@@ -1,6 +1,8 @@
 # IEOR 262A Deliverable 2 · Team 7
 
 The three-page English report covers Part 2(a)–(e), Track C, and the Part 3 plan.
+The main tables show seed 701, while Appendix Q in the combined report gives
+all 36 saved track/instance rows in larger, split tables.
 The design uses all combinations of families S/L, seeds 701/702/703, and ratios 2/4/8.
 The 18 instances each have a base CFL and a modular Track C record.
 
@@ -29,6 +31,7 @@ reference.
   and reevaluates the saved bounds.
 - `make_report.py` generates the CSV and LaTeX tables from the evidence.
   `source/report_template.tex` holds the fixed report prose and table layout.
+  `make_part2_appendix.py` rebuilds the complete Appendix Q tables.
   The current combined-report component is `../Part2_Team7.pdf`. Rebuild all components with `python build_final_report.py` from the package root.
 
 ## Reproduce

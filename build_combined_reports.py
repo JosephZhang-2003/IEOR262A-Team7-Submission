@@ -12,7 +12,7 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def build():
     sources=['earlier_parts/Part1_Team7.pdf','earlier_parts/Part2_Team7.pdf',
-             'Part3_Team7_Main.pdf','Part3_Team7.pdf']
+             'Part3_Team7_Main.pdf','Part3_Team7.pdf','earlier_parts/Part2_Appendix.pdf']
     hashes={name:sha(ROOT/name) for name in sources}
     statepath=ROOT/'combined_report_sources.json'
     prior=json.loads(statepath.read_text()) if statepath.exists() else {}
@@ -28,7 +28,11 @@ def build():
         for d in [inputs[0],inputs[1],last]:out.insert_pdf(d)
         toc=[[1,'Part 1: revised report',1],[1,'Part 2: revised report',4],
              [1,'Part 3: revised report',7]]
-        if len(out)>12:toc.append([1,'Part 3 evidence appendices',13])
+        if len(out)>12:
+            toc.append([1,'Part 3 evidence appendices',13])
+            appendix_first_page = len(out) + 1
+            out.insert_pdf(inputs[4])
+            toc.append([1,'Appendix Q: Part 2 detailed tables',appendix_first_page])
         out.set_toc(toc)
         out.set_metadata({'title':'IEOR 262A Team 7: combined final report',
                           'subject':'Revised Parts 1/2 and Part 3 with supporting appendices'})

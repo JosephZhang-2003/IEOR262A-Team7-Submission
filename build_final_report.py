@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import fitz
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,6 +32,11 @@ def main():
     shutil.copyfile(p2 / "source/Part2_Team7.pdf", ROOT / "earlier_parts/Part2_Team7.pdf")
     for name in ("Part3_Team7.tex", "Part3_Team7_Main.tex"):
         run(["tectonic", "--keep-logs", "--outdir", ".", name], ROOT)
+    with fitz.open(ROOT / "Part3_Team7.pdf") as part3:
+        appendix_start = 7 + len(part3)
+    run([sys.executable, "make_part2_appendix.py", "--first-page", str(appendix_start)], p2)
+    run(["tectonic", "--keep-logs", "--outdir", "source", "source/Part2_Appendix.tex"], p2)
+    shutil.copyfile(p2 / "source/Part2_Appendix.pdf", ROOT / "earlier_parts/Part2_Appendix.pdf")
     run([sys.executable, "build_combined_reports.py"], ROOT)
     print("Rebuilt Team7_Final_Main.pdf and Team7_Final_Report.pdf.")
 

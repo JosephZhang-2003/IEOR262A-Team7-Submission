@@ -202,7 +202,7 @@ def make():
                 pair.append(interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),scale=100))
             cells.append(pair[0]+r' $\to$ '+pair[1])
         rr.append([NAMES[track,strong],*cells])
-    tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S root gap, baseline $\to$ heur. (\%) & L root gap, baseline $\to$ heur. (\%)',rr)
+    tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S proxy gap, baseline $\to$ heur. (\%) & L proxy gap, baseline $\to$ heur. (\%)',rr)
     rr=[]
     for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=9$')]:
         for track,strong in MODELS:
@@ -239,7 +239,7 @@ def make():
              interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),1,100),
              interval(avg(a,'closure_lower'),avg(a,'closure_upper'),1,100),
              f"{sum(x['root_source']=='P' for x in a)}/{sum(x['root_source']=='A' for x in a)}"])
-    tokens['ROOT_BOUNDS']=table('lllrrrr',r'Family & Model & Cuts & Root bound & Remain. gap (\%) & Closed (\%) & P/A',rr,r'\small')
+    tokens['ROOT_BOUNDS']=table('lllrrrr',r'Family & Model & Cuts & Proxy bound & Proxy gap (\%) & Proxy closed (\%) & P/A',rr,r'\small')
     rr=[]
     for track in ['base','modular']:
         r=pick(roots,family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
@@ -365,7 +365,7 @@ def make():
         fam,ss,qq=p.parent.parent.name.split('_')
         rr.append([fam+'/'+ss[1:]+'/'+qq[1:],NAMES[r['track'],r['strong']],SHORT[r['variant']],
                    fmt(r['root_bound'],2),fmt(r['seconds'],3),fmt(r['settings']['TimeLimit'],0),r['status'].replace('_',r'\_')])
-    tokens['ROOT_ONLY_APPENDIX']=table('lllrrrl',r'Case & Model & Setting & Root bound & Seconds & Limit & Status',rr,r'\small')
+    tokens['ROOT_ONLY_APPENDIX']=table('lllrrrl',r'Case & Model & Setting & Proxy bound & Seconds & Limit & Status',rr,r'\small')
     blocks=[]
     for i,(protocol,fam,track,strong) in enumerate([('primary10',f,t,s) for f in ['S','L'] for t,s in MODELS]+[('long120','L',t,s) for t,s in MODELS]):
         if i and i%3==0:blocks.append(r'\newpage')
@@ -386,7 +386,7 @@ def make():
         rr.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],SHORT[r['variant']],
             fmt(r['lp'],1),fmt(r['root_bound'],1),interval(r['root_gap_lower'],r['root_gap_upper'],1,100),
             interval(r['closure_lower'],r['closure_upper'],1,100),(r['root_source'] or '--')+fmt(r['measurement_budget'],0)])
-    tokens['ROOT_DETAIL_APPENDIX']=longtable('lllrrrrl',r'Case & Model & Setting & LP & Complete root & Gap \% & Closed \% & Source',rr)
+    tokens['ROOT_DETAIL_APPENDIX']=longtable('lllrrrrl',r'Case & Model & Setting & LP & Root proxy & Gap \% & Proxy closed \% & Source',rr)
     rr=[]
     starts=[r for r in rows+d['repeats'] if r['variant']=='mip_start']
     for protocol,fam,track,strong in itertools.product(['primary10','long120','serial_repeats'],['S','L'],['base','modular'],[False,True]):
@@ -465,7 +465,7 @@ def make():
            '. Focus 3 has F/O='+fo(focus10)+' out of 36 at ten seconds and '+fo(focus120)+
            ' out of '+str(len(focus120))+' at 120 seconds. At the longer fixed budget its final LB exceeds matched baseline in '+
            ', '.join(boundwins)+'. Its H markers and automatic NoRel tree activity mean the effect includes heuristics; it is not a node-selection-only experiment. No literal best-first switch or dominance is claimed.'),
-      'e':('Completed-root bounds, remaining gaps and per-instance closure are separated from timed search. '
+      'e':('Root-stage proxy bounds, remaining gaps and per-instance proxy closure are separated from timed search. '
            'All-cut fewer-node wins in S are '+wins('all_cuts','node_wins_on_common_optimal')+
            '; faster-solve wins are '+wins('all_cuts','time_wins_on_common_optimal')+
            '. Implied cuts are compared directly with the linked LP in Appendix F; reaching its bound does not establish row equivalence. '

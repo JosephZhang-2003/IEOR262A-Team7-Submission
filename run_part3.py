@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "vendor"))
 from cfl_data import family, generate
 from cfl_part1 import build_cfl, solution_checks
+from root_lp_measure import node_relaxation_objective, completed_root_value
 
 BASE = dict(Presolve=0, Cuts=0, Heuristics=0, Threads=1, Seed=0,
             MIPGap=0, MIPGapAbs=0)
@@ -100,7 +101,8 @@ def redact_log(path):
 
 
 def solve(inst, track, strong, out, variant="baseline", relax=False,
-          start=None, limit=120, save_solution=True, stop_after_root=False):
+          start=None, limit=120, save_solution=True, stop_after_root=False,
+          capture_root_lp=False):
     out.mkdir(parents=True, exist_ok=True)
     label = "lp" if relax else variant
     logfile = out / f"{label}.log"
@@ -141,6 +143,15 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
     parameter_names=list(BASE)+['TimeLimit','MIPFocus','VarBranch','NoRelTreeHeur',
                                 'NoRelHeurTime','NoRelHeurWork','Method','NodeMethod']
     effective_parameters={name:gm.getParamInfo(name)[2] for name in parameter_names}
+    # Root relaxation vectors are deliberately optional: collecting one at each
+    # cut pass has overhead and must not silently change the original protocol.
+    if capture_root_lp:
+        if relax:
+            raise ValueError("Root-LP collection requires a MIP model")
+        gm.update()
+        root_variables = gm.getVars()
+        root_coefficients = gm.getAttr("Obj", root_variables)
+        root_constant = float(gm.ObjCon)
 
     def callback(g, where):
         if where not in (gp.GRB.Callback.MIP, gp.GRB.Callback.MIPSOL,
@@ -157,8 +168,16 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
             if (g.cbGet(gp.GRB.Callback.MIPNODE_NODCNT) == 0
                     and g.cbGet(gp.GRB.Callback.MIPNODE_STATUS) == gp.GRB.OPTIMAL):
                 bound = finite(g.cbGet(gp.GRB.Callback.MIPNODE_OBJBND))
-                if bound is not None: roots.append({"seconds": seconds, "bound": bound,
-                    "node_status":int(gp.GRB.OPTIMAL),"explored_nodes":0.})
+                if bound is not None:
+                    sample = {"seconds": seconds, "bound": bound,
+                              "node_status":int(gp.GRB.OPTIMAL),"explored_nodes":0.}
+                    if capture_root_lp:
+                        try:
+                            sample["root_lp_objective"] = node_relaxation_objective(
+                                g, root_variables, root_coefficients, root_constant)
+                        except (gp.GurobiError, ValueError, OverflowError):
+                            sample["root_lp_objective"] = None
+                    roots.append(sample)
             return
         if where == gp.GRB.Callback.MIPSOL:
             nodes = float(g.cbGet(gp.GRB.Callback.MIPSOL_NODCNT))
@@ -214,6 +233,11 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
                     or gm.NodeCount>1 or any(e['nodes']>=1 for e in trace if e['event']=='mip')),
                execution_environment=dict(python=platform.python_version(),
                     pyomo=pyomo.version.version,gurobi=gp.gurobi.version(),platform=platform.platform()))
+    if capture_root_lp:
+        row["root_lp_objective"] = completed_root_value(roots, row["root_complete"])
+        row["root_lp_measurement"] = (
+            "last optimal root MIPNODE relaxation objective" if row["root_lp_objective"] is not None
+            else "unavailable: root incomplete or relaxation callback missing")
     if not relax and row["root_bound"] is None and gm.NodeCount <= 1 and row["optimal"]:
         row["root_bound"] = row["bound"]
         row["root_bound_source"] = "optimality established at root"

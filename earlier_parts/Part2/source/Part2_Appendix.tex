@@ -1,0 +1,113 @@
+\RequirePackage{fix-cm}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.70in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\topic}[1]{\vspace{3pt}{\large\bfseries #1}\par\vspace{2pt}}
+\newcommand{\reftable}[1]{{\normalsize\setlength{\tabcolsep}{4pt}\begin{center}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Seed/r & LP & LP$^+$ & Hull & IP & Cold B & Cold U\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\newcommand{\starttable}[1]{{\normalsize\setlength{\tabcolsep}{5pt}\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule
+Seed/r & $B_0$ & $U_0$ & Warm U & Cover\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}}
+\begin{document}
+\setcounter{page}{63}
+\topic{Appendix Q. Part 2 detailed results: Family S, base CFL}
+All nine seed/ratio cases are retained. The two tables are joined by Seed/r; costs are rounded to one decimal.
+\reftable{701/2 & 56,695.1 & 58,304.2 & 58,304.2 & 59,791.2 & 58,304.2 & 56,639.3 \\
+701/4 & 43,405.3 & 49,564.6 & 49,564.6 & 51,056.9 & 49,551.0 & 43,390.3 \\
+701/8 & 34,398.7 & 49,974.1 & 49,974.1 & 50,429.5 & 49,968.6 & 34,352.9 \\
+702/2 & 57,023.5 & 58,053.5 & 58,053.5 & 59,614.4 & 58,053.2 & 56,987.8 \\
+702/4 & 43,893.5 & 50,719.9 & 50,719.9 & 51,777.0 & 50,719.9 & 43,809.8 \\
+702/8 & 34,655.2 & 49,237.5 & 49,237.5 & 49,676.9 & 49,237.4 & 34,576.0 \\
+703/2 & 63,204.5 & 64,400.2 & 64,400.2 & 65,198.9 & 64,400.2 & 63,113.6 \\
+703/4 & 47,777.5 & 52,444.8 & 52,444.8 & 54,145.1 & 52,440.6 & 47,711.6 \\
+703/8 & 37,812.8 & 48,964.4 & 48,964.4 & 49,124.0 & 48,956.2 & 37,695.3 \\}
+\starttable{701/2 & 58,304.2 & 44,749.1 & 56,541.8 & 58,656.2 \\
+701/4 & 49,564.6 & -8,460.6 & 43,383.2 & 50,448.4 \\
+701/8 & 49,974.1 & -114,069.6 & 34,367.2 & 50,310.7 \\
+702/2 & 58,053.5 & 43,778.0 & 57,008.3 & 58,715.9 \\
+702/4 & 50,719.9 & -2,690.2 & 43,859.7 & 51,380.6 \\
+702/8 & 49,237.5 & -130,060.7 & 34,527.2 & 49,646.3 \\
+703/2 & 64,400.2 & 49,461.8 & 63,196.0 & 64,942.2 \\
+703/4 & 52,444.8 & -4,266.9 & 47,648.6 & 53,433.1 \\
+703/8 & 48,964.4 & -139,933.6 & 37,793.1 & 49,123.9 \\}
+LP and LP$^+$ are the compact formulations; Hull is the boxed-dual reference. Cold B/U start with zero multipliers and use the exact LP target for step size and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate. Cover is the best boxed value with the aggregate capacity row.
+$^\dagger$ marks a feasible historical time-limit incumbent, not a proof. Later certificates and the original solver intervals are recorded on page 6 and Appendix A.
+
+\newpage
+\topic{Appendix Q. Part 2 detailed results: Family S, Track C}
+All nine seed/ratio cases are retained. The two tables are joined by Seed/r; costs are rounded to one decimal.
+\reftable{701/2 & 47,469.8 & 52,363.2 & 53,158.4 & 53,660.4 & 53,151.1 & 47,453.0 \\
+701/4 & 37,275.0 & 49,431.5 & 49,564.6 & 50,744.7 & 49,552.1 & 37,217.0 \\
+701/8 & 29,974.6 & 48,462.5 & 49,708.5 & 50,272.2 & 49,704.3 & 29,912.0 \\
+702/2 & 48,049.6 & 54,302.3 & 54,756.3 & 55,577.2 & 54,754.3 & 47,975.7 \\
+702/4 & 37,623.5 & 50,013.7 & 50,368.2 & 51,777.0 & 50,367.4 & 37,541.3 \\
+702/8 & 30,173.5 & 48,689.0 & 49,237.5 & 49,676.9 & 49,237.4 & 30,096.7 \\
+703/2 & 52,065.0 & 56,344.0 & 56,397.8 & 57,246.0 & 56,397.8 & 51,963.4 \\
+703/4 & 41,054.9 & 51,224.1 & 51,574.5 & 51,846.4 & 51,568.6 & 40,911.2 \\
+703/8 & 32,791.7 & 48,964.1 & 48,964.4 & 49,124.0 & 48,955.5 & 32,657.1 \\}
+\starttable{701/2 & 52,363.2 & -6,283.4 & 47,466.3 & 53,458.8 \\
+701/4 & 49,431.5 & -125,035.8 & 37,187.6 & 50,290.7 \\
+701/8 & 48,462.5 & -348,884.1 & 29,951.9 & 50,103.3 \\
+702/2 & 54,302.3 & 3,607.5 & 48,029.5 & 54,912.4 \\
+702/4 & 50,013.7 & -96,404.7 & 37,525.2 & 51,344.4 \\
+702/8 & 48,689.0 & -409,442.9 & 30,136.1 & 49,645.4 \\
+703/2 & 56,344.0 & 438.6 & 52,062.8 & 56,775.3 \\
+703/4 & 51,224.1 & -108,701.1 & 40,968.4 & 51,846.4 \\
+703/8 & 48,964.1 & -421,241.4 & 32,648.9 & 49,123.8 \\}
+LP and LP$^+$ are the compact formulations; Hull is the boxed-dual reference. Cold B/U start with zero multipliers and use the exact LP target for step size and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate. Cover is the best boxed value with the aggregate capacity row.
+$^\dagger$ marks a feasible historical time-limit incumbent, not a proof. Later certificates and the original solver intervals are recorded on page 6 and Appendix A.
+
+\newpage
+\topic{Appendix Q. Part 2 detailed results: Family L, base CFL}
+All nine seed/ratio cases are retained. The two tables are joined by Seed/r; costs are rounded to one decimal.
+\reftable{701/2 & 286,928.7 & 288,476.0 & 288,476.0 & 288,956.9 & 288,475.6 & 286,417.6 \\
+701/4 & 209,842.3 & 218,826.7 & 218,826.7 & 219,295.0 & 218,824.1 & 209,389.9 \\
+701/8 & 159,492.9 & 189,091.2 & 189,091.2 & 190,095.0 & 189,080.4 & 158,960.3 \\
+702/2 & 299,144.5 & 300,448.4 & 300,448.4 & 301,109.5 & 300,448.1 & 298,769.8 \\
+702/4 & 221,022.1 & 229,872.6 & 229,872.6 & 230,665.5 & 229,867.8 & 220,617.1 \\
+702/8 & 168,349.6 & 195,904.0 & 195,904.0 & 197,300.8 & 195,892.7 & 168,025.6 \\
+703/2 & 272,798.1 & 274,779.8 & 274,779.8 & 275,288.1 & 274,778.6 & 272,257.6 \\
+703/4 & 201,034.3 & 208,634.0 & 208,634.0 & 209,474.6 & 208,630.5 & 200,420.4 \\
+703/8 & 153,183.1 & 184,304.0 & 184,304.0 & 187,942.3$^\dagger$ & 184,272.2 & 152,467.3 \\}
+\starttable{701/2 & 288,476.0 & 255,267.1 & 286,816.5 & 288,476.0 \\
+701/4 & 218,826.7 & 79,088.3 & 209,773.1 & 218,826.7 \\
+701/8 & 189,091.2 & -242,284.7 & 159,175.9 & 189,091.2 \\
+702/2 & 300,448.4 & 273,553.6 & 299,025.0 & 300,448.4 \\
+702/4 & 229,872.6 & 112,473.1 & 220,792.2 & 229,872.6 \\
+702/8 & 195,904.0 & -208,212.6 & 167,701.0 & 195,904.0 \\
+703/2 & 274,779.8 & 244,526.3 & 272,693.0 & 274,779.8 \\
+703/4 & 208,634.0 & 99,993.7 & 200,893.4 & 208,683.3 \\
+703/8 & 184,304.0 & -219,304.0 & 153,041.7 & 184,320.3 \\}
+LP and LP$^+$ are the compact formulations; Hull is the boxed-dual reference. Cold B/U start with zero multipliers and use the exact LP target for step size and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate. Cover is the best boxed value with the aggregate capacity row.
+$^\dagger$ marks a feasible historical time-limit incumbent, not a proof. Later certificates and the original solver intervals are recorded on page 6 and Appendix A.
+
+\newpage
+\topic{Appendix Q. Part 2 detailed results: Family L, Track C}
+All nine seed/ratio cases are retained. The two tables are joined by Seed/r; costs are rounded to one decimal.
+\reftable{701/2 & 232,396.2 & 240,664.4 & 240,706.3 & 241,515.5 & 240,703.2 & 231,938.8 \\
+701/4 & 175,685.1 & 204,093.2 & 204,614.0 & 205,690.8 & 204,596.5 & 174,971.1 \\
+701/8 & 134,884.9 & 185,864.7 & 188,104.4 & 188,550.5 & 188,076.9 & 133,830.9 \\
+702/2 & 244,364.2 & 252,645.0 & 252,650.7 & 253,329.3 & 252,647.3 & 243,880.4 \\
+702/4 & 185,346.8 & 211,553.8 & 211,993.3 & 212,729.7 & 211,979.4 & 184,655.0 \\
+702/8 & 142,205.0 & 192,423.8 & 194,787.1 & 195,892.3 & 194,773.3 & 140,754.1 \\
+703/2 & 222,353.8 & 229,088.6 & 229,105.0 & 229,924.1 & 229,100.4 & 221,675.8 \\
+703/4 & 168,548.0 & 197,402.2 & 198,223.6 & 199,583.4 & 198,190.9 & 167,696.8 \\
+703/8 & 129,701.6 & 182,593.9 & 184,262.8 & 188,940.5$^\dagger$ & 184,235.6 & 128,315.8 \\}
+\starttable{701/2 & 240,664.4 & 108,715.1 & 232,145.3 & 240,794.9 \\
+701/4 & 204,093.2 & -200,653.4 & 175,154.4 & 204,614.0 \\
+701/8 & 185,864.7 & -1,085,704.2 & 133,851.2 & 188,104.4 \\
+702/2 & 252,645.0 & 133,977.1 & 244,062.9 & 252,650.7 \\
+702/4 & 211,553.8 & -168,498.2 & 184,763.3 & 211,993.3 \\
+702/8 & 192,431.6 & -928,308.1 & 141,351.1 & 194,837.0 \\
+703/2 & 229,088.6 & 125,565.8 & 222,203.9 & 229,105.0 \\
+703/4 & 197,402.2 & -209,818.6 & 168,039.2 & 198,223.6 \\
+703/8 & 182,593.9 & -1,078,547.4 & 128,810.7 & 184,262.8 \\}
+LP and LP$^+$ are the compact formulations; Hull is the boxed-dual reference. Cold B/U start with zero multipliers and use the exact LP target for step size and stopping. $B_0,U_0$ use LP$^+$ demand prices; Warm U is the best unboxed iterate. Cover is the best boxed value with the aggregate capacity row.
+$^\dagger$ marks a feasible historical time-limit incumbent, not a proof. Later certificates and the original solver intervals are recorded on page 6 and Appendix A.
+
+\end{document}

@@ -1,7 +1,8 @@
 # IEOR 262A — Team 7 final submission
 
-The definitive report is `Team7_Final_Report.pdf` (12 pages of main text plus
-Part 3 appendices). `Team7_Final_Main.pdf` contains the same 12 main pages.
+The definitive report is `Team7_Final_Report.pdf` (12 pages of main text,
+Part 3 evidence appendices, then Appendix Q with complete Part 2 tables).
+`Team7_Final_Main.pdf` contains the same 12 main pages.
 The two PDFs are generated from the revised Part 1 and Part 2 source files and
 `Part3_Team7.tex`. The AI-use statement appears once, at the end of the main
 report. Individual Part 1 and Part 2 component PDFs are regenerated from the revised
@@ -12,6 +13,16 @@ component PDFs use the page numbers of their positions in the combined report.
 
 ## Report changes in this revision
 
+- Clarified that zero-start Part 2 runs still use exact LP targets for their
+  Polyak steps and stopping. Split the tables at readable type sizes: the
+  main text shows seed 701, and Appendix Q retains all 36 track/instance rows.
+- Audited all 144 cut-run root proxies against the last printed zero-node,
+  zero-open-node log objective. The values match to display precision in 126
+  cases and differ in 18. The last printed line is a snapshot; neither value
+  alone certifies the final post-cut root LP objective.
+- Added `collect_root_lp.py` to capture the relaxation-vector objective in a
+  fresh Gurobi run. The saved historical runs did not record that objective,
+  and no new Gurobi measurement is claimed in this report revision.
 - Unified the three parts' body type, margins, title and heading styles, and
   made page numbering continuous through the appendices. Wide result tables
   use smaller type so that their columns fit.
@@ -44,8 +55,8 @@ python build_final_report.py
 python verify_revision.py
 ```
 
-The builder reconstructs Part 1 and Part 2 TeX from the saved evidence,
-compiles the included Part 3 TeX, and merges the 3 + 3 + 6 main pages. It
+The builder reconstructs Part 1, Part 2 and the detailed Part 2 appendix from
+saved evidence, compiles the included Part 3 TeX, and merges the 3 + 3 + 6 main pages. It
 writes the two final PDFs and `combined_report_sources.json`; it does not
 rerun the optimizer. Tectonic may need access to a TeX bundle on the first run.
 `Part3_Team7.tex` is the included generated source. To regenerate its tables
@@ -60,6 +71,7 @@ cd earlier_parts/Part1
 python -m unittest -v test_report
 cd ../Part2
 python -m unittest -v test_oracle_offline
+python -m unittest -v test_readable_tables
 ```
 
 Those checks use saved evidence and NumPy; they do not require a Gurobi
@@ -67,6 +79,28 @@ license. The original 17-test Part 1 and 28-test Part 3 transcripts document
 runs in the earlier recorded environment; a transcript is not a claim that the
 full suite was rerun during this report revision. The full optimization tests
 and large instances require Pyomo, Gurobi and an unrestricted academic license.
+
+The 144-case root log audit and offline callback-arithmetic checks are:
+
+```bash
+python audit_root_measurements.py
+python -m unittest -v tests/test_root_lp_measure.py
+```
+
+To collect a **new** final root relaxation objective for one case, use an
+available Gurobi installation/license and a fresh output directory:
+
+```bash
+python collect_root_lp.py --family S --seed 701 --ratio 4 --track base --variant implied_cuts --output-dir root_lp_validation
+```
+
+Use `--variant all_cuts`, `--strong`, `--track modular`, or the L family as
+needed. The final field is `root_lp_objective`; it is obtained from the last
+optimal `MIPNODE_REL` vector only when root completion is observed. An
+incomplete root or missing callback remains unavailable. The earlier
+`root_bound` field remains the historical global-bound proxy; the new run is
+separate and must not replace an original trial or its timing. A size-unlimited
+academic Gurobi license is required for family L.
 
 For an independent Part 2 sample run, use a *new* output directory:
 
@@ -84,6 +118,7 @@ Budgets and measured timings should be compared within the documented cohorts.
 
 - `earlier_parts/Part1/`: Part 1 models, template, tests and saved results.
 - `earlier_parts/Part2/`: Part 2 oracle, runner, restored template and evidence.
+- `earlier_parts/Part2_Appendix.pdf`: complete, split Part 2 tables (Appendix Q).
 - `source/report_template.tex`, `Part3_Team7.tex`, `figures/`: Part 3 sources.
 - `results/`, `root_diagnostics/`, `supplement*/`: observed logs, solutions,
   diagnostics, plans, and separately labelled 10-/120-second experiment batches.

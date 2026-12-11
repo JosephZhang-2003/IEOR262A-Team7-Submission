@@ -91,11 +91,11 @@ C$^+$ & 3/1 & 9/1 & 9/0 & 9/0 & 0/0\\
 \bottomrule\end{tabular}\end{center}
 }
 
-\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; Part 3(e) identifies sources.
+\subtopic{Pruning and proxy gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; Part 3(e) identifies sources.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrr@{}}\toprule
-Model & S root gap, baseline $\to$ heur. (\%) & L root gap, baseline $\to$ heur. (\%)\\\midrule
+Model & S proxy gap, baseline $\to$ heur. (\%) & L proxy gap, baseline $\to$ heur. (\%)\\\midrule
 CFL & 13.72 $\to$ 13.67 & 6.84 $\to$ 6.83\\
 CFL$^+$ & 1.83 $\to$ 1.83 & 0.44 $\to$ 0.44\\
 C & 23.03 $\to$ 22.73 & 15.21 $\to$ 15.21\\
@@ -144,17 +144,17 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Prediction and root protocol.} Cuts improve bounds but add work. All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. The last optimal-node \texttt{MIPNODE\_OBJBND} at zero explored nodes is a root-stage global-bound proxy, not necessarily the final root LP objective [G2]. We retain it only if root completion is observed. P/A identifies the 10-second primary or separate root-only source; partial roots and auxiliary times are excluded.
+\subtopic{Prediction and root protocol.} Cuts improve bounds but add work. All uses \texttt{Cuts=2}; Implied uses \texttt{Cuts=0, ImpliedCuts=2}. The last optimal-node \texttt{MIPNODE\_OBJBND} is a root-stage global-bound proxy $b_{\rm proxy}$, not the final root LP objective [G2], which was not recorded. P/A identifies a completed primary root or a separate root-only source; partial roots and auxiliary times are excluded. An audit of 144 completed cut runs found 126 matches and 18 differences at display precision versus the last printed root LP snapshot (Appendix M).
 \[
-\rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
-\rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
-                  \frac{z_{\rm root}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
+\widetilde\rho=\frac{b_{\rm proxy}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
+\widetilde\rho\in\left[\frac{b_{\rm proxy}-z_{\rm LP}}{U-z_{\rm LP}},
+                  \frac{b_{\rm proxy}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
 \]
-Ratios are averaged per instance; zero initial gaps give N/A. Different denominators prevent ranking solely by $\rho$; remaining gaps are also shown. These L means each use nine instances; Appendix F includes S and all individual sources.
+Proxy ratios are averaged per instance and are not exact final root-LP closure; zero initial gaps give N/A. Different denominators preclude ranking solely by $\widetilde\rho$. These L means each use nine instances; Appendix F includes S and all individual sources.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lllrrrr@{}}\toprule
-Family & Model & Cuts & Root bound & Remain. gap (\%) & Closed (\%) & P/A\\\midrule
+Family & Model & Cuts & Proxy bound & Proxy gap (\%) & Proxy closed (\%) & P/A\\\midrule
 L & CFL & All & 232,264.9 & 0.5 & 89.4 & 9/0\\
 L & CFL & Implied & 231,954.6 & 0.6 & 86.1 & 9/0\\
 L & CFL$^+$ & All & 232,512.3 & 0.3 & 33.5 & 0/9\\
@@ -1083,11 +1083,11 @@ The 72 original \texttt{Cuts=2} logs report: Cover, Flow cover, Gomory, Implied 
 
 \newpage
 \topic{Appendix D Root-only supplemental measurements}
-These separate runs stop at the first callback certifying passage beyond the root; runtime may include that callback/first-child work and is not an exact root stopwatch. They supply completed-root bounds only. Status \texttt{root\_completed} is an intentional interruption, not full IP optimality. Their times never replace primary times.
+These separate runs stop at the first callback certifying passage beyond the root; runtime may include that callback/first-child work and is not an exact root stopwatch. They supply root-stage global-bound proxies only. Status \texttt{root\_completed} is an intentional interruption, not full IP optimality. Their times never replace primary times.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lllrrrl@{}}\toprule
-Case & Model & Setting & Root bound & Seconds & Limit & Status\\\midrule
+Case & Model & Setting & Proxy bound & Seconds & Limit & Status\\\midrule
 L/701/2 & CFL$^+$ & All cuts & 288,744.68 & 63.229 & 120 & root\_completed\\
 L/701/2 & C$^+$ & All cuts & 240,861.99 & 21.085 & 120 & root\_completed\\
 L/701/4 & CFL$^+$ & All cuts & 219,009.22 & 33.245 & 120 & root\_completed\\
@@ -1315,7 +1315,7 @@ Implied & 9 & 9/4 & 406.9 / 76.190 & 22,225.66 (9) & 213,360.0 (9) & 211,895.1 (
 
 \newpage
 \topic{Appendix F Completed-root provenance and link comparison}
-P10 identifies a completed root in the primary 10-second trial; A120 identifies its separate completed-root supplement. Source file, measurement budget/time, primary partial-root state and partial bound are retained in \texttt{completed\_roots.csv}. Only completed roots enter this table's root/gap/closure values. N/A closure means the initial LP gap is zero.
+P10 identifies a completed root in the primary 10-second trial; A120 identifies its separate completed-root supplement. Source file, measurement budget/time, primary partial-root state and partial bound are retained in \texttt{completed\_roots.csv}. Only completed roots enter this table's proxy/gap/closure values. N/A closure means the initial LP gap is zero.
 {\footnotesize
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}llrrrr@{}}\toprule
@@ -1326,12 +1326,12 @@ L & CFL & 9 & 6 & -1,272.42 & 0.09\\
 L & C & 9 & 0 & -52,394.49 & -6,285.30\\
 \bottomrule\end{tabular}\end{center}
 }
-Differences above are $z_{\rm root}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the linked bound does not imply identical generated rows. C's link depends on a mutually exclusive two-mode sum, which single-variable implications need not recover.
+Differences above are $b_{\rm proxy}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the linked bound does not imply identical generated rows. C's link depends on a mutually exclusive two-mode sum, which single-variable implications need not recover.
 \begingroup
 \fontsize{7.7}{9.1}\selectfont
 \setlength{\tabcolsep}{3pt}\begin{longtable}{@{}lllrrrrl@{}}\toprule
-Case & Model & Setting & LP & Complete root & Gap \% & Closed \% & Source\\\midrule\endfirsthead
-\toprule Case & Model & Setting & LP & Complete root & Gap \% & Closed \% & Source\\\midrule\endhead\bottomrule\endfoot
+Case & Model & Setting & LP & Root proxy & Gap \% & Proxy closed \% & Source\\\midrule\endfirsthead
+\toprule Case & Model & Setting & LP & Root proxy & Gap \% & Proxy closed \% & Source\\\midrule\endhead\bottomrule\endfoot
 L/701/2 & CFL & All cuts & 286,928.7 & 288,654.3 & 0.1 & 85.1 & P10\\
 L/701/2 & CFL & Baseline & 286,928.7 & 286,989.9 & 0.7 & 3.0 & P10\\
 L/701/2 & CFL & Heur .05 & 286,928.7 & 287,029.8 & 0.7 & 5.0 & P10\\
@@ -2344,7 +2344,7 @@ The quotations below are the unchanged predictions recorded before the original 
 
 \subtopic{Part 3e. Preserved prediction.} Aggressive cuts should improve root bounds and often reduce nodes, but separation and larger LPs may increase time. Implied bounds may recover opening links, without guaranteeing equality to the strengthened LP. Cover/flow-cover cuts may be relevant to capacity rows.
 
-\emph{Evaluation.} Completed-root bounds, remaining gaps and per-instance closure are separated from timed search. All-cut fewer-node wins in S are CFL 7/9, CFL$^+$ 5/9, C 9/9, C$^+$ 7/9; faster-solve wins are CFL 0/9, CFL$^+$ 0/9, C 0/9, C$^+$ 0/9. Implied cuts are compared directly with the linked LP in Appendix F; reaching its bound does not establish row equivalence. The observed cover/flow-cover labels support relevance, not a claim that every textbook cover was separated.
+\emph{Evaluation.} Root-stage proxy bounds, remaining gaps and per-instance proxy closure are separated from timed search. All-cut fewer-node wins in S are CFL 7/9, CFL$^+$ 5/9, C 9/9, C$^+$ 7/9; faster-solve wins are CFL 0/9, CFL$^+$ 0/9, C 0/9, C$^+$ 0/9. Implied cuts are compared directly with the linked LP in Appendix F; reaching its bound does not establish row equivalence. The observed cover/flow-cover labels support relevance, not a claim that every textbook cover was separated.
 
 \subtopic{Part 3f. Preserved prediction.} Work should usually grow with size but need not be monotone on these random instances. B\&B should examine far fewer nodes than enumeration's 2\textasciicircum{}m patterns. Limits censor observations.
 
@@ -2388,7 +2388,7 @@ Reported simplex iterations and total solver times measure overall LP/search wor
 \topic{Appendix M Callback and root-log audit}
 \texttt{MIPNODE\_OBJBND} is the current best global objective bound. It is not the objective of the current-node relaxation; retrieving that solution would require \texttt{MIPNODE\_REL} [G2]. Our root measurement is the last optimal-node callback with explored count zero, retained only when the run subsequently certifies passage beyond the root or solves optimally. Its value is never replaced by a final multi-node bound.
 
-Logs print snapshots. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All 24 selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
+Logs print snapshots. A new audit covers all 144 completed S/L all-cut and implied-cut roots: the last printed zero-explored/zero-open node objective matches the final callback proxy to display precision in 126 cases and differs in 18. Neither snapshot certifies the unrecorded final root LP objective. \texttt{root\_measurement\_audit.csv} retains every source and line. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All 24 selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
 {\footnotesize
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lllrrrl@{}}\toprule
