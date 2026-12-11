@@ -75,6 +75,8 @@ def main():
     assert all(digest((ROOT/rel).read_bytes())==h for rel,h in scaleplan['existing_evidence_sha256'].items())
     extensionplan=read('supplement_L120_extension/plan.json')
     assert all(digest((ROOT/rel).read_bytes())==h for rel,h in extensionplan['existing_evidence_sha256'].items())
+    resumeplan=read('supplement_L120_extension/resume_plan.json')
+    assert all(digest((ROOT/rel).read_bytes())==h for rel,h in resumeplan['completed_native_sha256'].items())
     assert (ROOT/'predictions.json').read_bytes()==(ROOT/'reference/original10s_tables/predictions.json').read_bytes()
     vendor=read('reference/vendor_sha256.json')
     assert all(digest((ROOT/'vendor'/name).read_bytes())==h for name,h in vendor['files'].items())
@@ -126,6 +128,9 @@ def main():
         original_evidence_sha256_count=len(plan['original_evidence_sha256']),
         revision3_preserved_native_files=len(scaleplan['existing_evidence_sha256']),
         revision4_preserved_native_files=len(extensionplan['existing_evidence_sha256']),
+        pre_restart_completed_cells=resumeplan['completed_cells_before_resume'],
+        resumed_missing_cells=len(resumeplan['missing_cells']),
+        interrupted_native_attempts=len(list((ROOT/'supplement_L120_extension').glob('long120/results/*/*/interrupted_runs/*/interruption_record.json'))),
         original_team_git_history_supplied=False,revision_git_bundle_supplied=True,
         course_responsibility_rule4_satisfied=False,
         previous_archive_raw_files_unchanged=previous_count,numerical_evidence_unchanged=True)

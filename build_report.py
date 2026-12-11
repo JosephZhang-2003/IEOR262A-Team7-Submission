@@ -303,6 +303,9 @@ def make():
             cells.append(fo(a)+r' $\to$ '+fo(b))
         rr.append([SHORT[tag],*cells])
     tokens['LONG_COUNTS']=table('lrrrr',r'Setting & CFL & CFL$^+$ & C & C$^+$',rr)
+    for track,strong,name in [('base',False,'CFL'),('base',True,'CFLPLUS'),('modular',False,'C'),('modular',True,'CPLUS')]:
+        for tag,label in [('baseline','BASE'),('all_cuts','CUT'),('mip_start','START')]:
+            tokens['LONG_PROOF_'+name+'_'+label]=str(sum(r['optimal'] for r in pick(rows,protocol='long120',family='L',track=track,strong=strong,variant=tag)))
     rr=[]
     for track,strong in MODELS:
         a=pick(d['repeat_stats'],seed=702,ratio=4,track=track,strong=strong,variant='baseline')
@@ -331,7 +334,7 @@ def make():
             out.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],
                  SHORT[r['variant']]+(r'$^\dagger$' if not r['optimal'] else ''),
                  fmt(r['objective'],1),fmt(r['bound'],1),root,fmt(r['nodes'],0),fmt(r['seconds'],3),
-                 fmt(1000*r['first_incumbent_seconds'],1) if r['first_incumbent_seconds'] is not None else '--'])
+                 milliseconds(r['first_incumbent_seconds'],1)])
         return longtable('lllrrrrrr',r'Case & Model & Setting & UB & LB & Root & Nodes & Seconds & First ms',out)
     tokens['PRIMARY_APPENDIX']=trial_table(pick(rows,protocol='primary10'))
     tokens['LONG_APPENDIX']=trial_table(pick(rows,protocol='long120'))
@@ -501,13 +504,38 @@ def make():
                    ','.join(map(str,sorted({r['heuristics'] for r in a})))])
     tokens['FOCUS_MARKER_TABLE']=table('lllrrrr',r'Budget & Family & Model & n & Logs with H & Initial heuristic message & Heuristics',rr,r'\small')
     rr=[]
-    for r in sorted(d['long_batches'],key=lambda r:(r['execution_batch'],r['track'],r['strong'],list(VARIANTS).index(r['variant']))):
+    for r in sorted(d['long_batches'],key=lambda r:(0 if r['execution_batch']=='L120_initial' else 1,r['track'],r['strong'],list(VARIANTS).index(r['variant']))):
         rr.append(['Initial' if r['execution_batch']=='L120_initial' else 'Extension',
             NAMES[r['track'],r['strong']],SHORT[r['variant']],r['n'],
             f"{r['n_feasible']}/{r['n_optimal']}",nt(r),
             milliseconds(r['mean_first_seconds'])+f" ({r['n_first']})",
             fmt(100*r['mean_solver_gap'],2)+f" ({r['n_gap']})" if r['mean_solver_gap'] is not None else '--'])
     tokens['LONG_BATCH_TABLE']=longtable('lllrrrrr',r'Batch & Model & Setting & N & F/O & Nodes / s & First ms (n) & Gap \% (n)',rr)
+    rr=[]
+    for track,strong in MODELS:
+        for protocol,label in [('primary10','10 s'),('long120','120 s')]:
+            a=pick(rows,protocol=protocol,family='L',seed=701,ratio=4,track=track,strong=strong,variant='baseline')
+            if not a:continue
+            r=a[0]
+            rr.append([label,NAMES[track,strong],fmt(r['objective'],2),fmt(r['bound'],2),
+                fmt(100*r['solver_gap'],2) if r['solver_gap'] is not None else '--',
+                fmt(r['nodes'],0),fmt(r['seconds'],3),r['status'].replace('_',r'\_')])
+    tokens['LONG_EXTENSION_EXAMPLE']=table('llrrrrrl',r'Budget & Model & UB & LB & Gap \% & Nodes & Seconds & Status',rr,r'\footnotesize')
+    a=pick(rows,protocol='long120',family='L',seed=701,ratio=4,track='base',strong=False,variant='baseline')
+    b=pick(rows,protocol='long120',family='L',seed=701,ratio=4,track='base',strong=True,variant='baseline')
+    tokens['EXT_CFL_GAP']=fmt(100*a[0]['solver_gap'],2) if a and a[0]['solver_gap'] is not None else '--'
+    tokens['EXT_CFLPLUS_SECONDS']=fmt(b[0]['seconds'],2) if b else '--'
+    resume_path=ROOT/'supplement_L120_extension/resume_plan.json'
+    tokens['RESUME_NOTE']=''
+    if resume_path.exists():
+        resume=json.loads(resume_path.read_text())
+        tokens['RESUME_NOTE']=(r'\subtopic{Interrupted execution and resume.} An environment restart left '+
+            str(resume['completed_cells_before_resume'])+' of 108 extension cells finalized. The remaining '+
+            str(len(resume['missing_cells']))+r' cells were resumed at the same 120-second limit; completed records were retained byte for byte. '
+            r'The unfinalized native attempt and the earlier controller status/stdout remain in '
+            r'\path{interrupted_runs/} and \path{controller_history/}; no final solver status is invented for that attempt. '
+            r'\path{resume_plan.json} lists the missing cells and retained hashes. '
+            r'The restart reuses the saved case/track heuristic; standalone comparisons still charge its original full measured construction cost, with no idle interval added.')
     # Text quantities are all computed, never manually transcribed.
     primaryL=pick(rows,protocol='primary10',family='L')
     common=pairs
@@ -559,6 +587,7 @@ def make():
         f"- Serial S repeats: {c['repeated_runs']}/540 retained, {c['repeated_optimal']} certified.\n"
         f"- Retained scaling confirmation: {c['scaling120_measured']}/20 trials at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
         '- The user narrowed the initial six-case extension to three additional cases. The initial plan, dated scope amendment and controller status/outcomes remain included.\n'
+        '- A restart interrupted an unfinalized attempt after 95 completed cells. Its native log and controller history remain archived; the missing thirteen cells were resumed with the same 120-second limit. The ninety-five completed cells were not rerun.\n'
         '- L/701/8, L/702/2 and L/703/4 remain outside the 120-second strategy cohort.\n'
         '- Original 648 ten-second comparisons, 72 LPs, 20 scaling trials and 23 root-only observations remain preserved.\n'
         '- No 300-second strategy series was substituted into either budget.\n\n'

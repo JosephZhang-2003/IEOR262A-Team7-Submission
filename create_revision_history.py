@@ -32,7 +32,9 @@ def main():
                   Path('supplement_L120_extension/plan.json'),Path('supplement_L120_extension/environment.json'),
                   Path('supplement_L120_extension/status.json'),Path('supplement_L120_extension/outcomes.json'),
                   Path('supplement_L120_extension/initial_six_case_plan.json'),
-                  Path('supplement_L120_extension/scope_amendment.json')]):
+                  Path('supplement_L120_extension/scope_amendment.json'),
+                  Path('supplement_L120_extension/resume_plan.json'),
+                  Path('supplement_L120_extension/resume_environment.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:

@@ -11,6 +11,16 @@ test_open_child_row_is_not_the_same_cut_snapshot (test_log_evidence.LogEvidenceT
 test_printed_precision_and_marker_semantics (test_log_evidence.LogEvidenceTests.test_printed_precision_and_marker_semantics) ... ok
 test_representative_callbacks_have_identified_log_support (test_log_evidence.LogEvidenceTests.test_representative_callbacks_have_identified_log_support) ... ok
 test_scaling_confirmation_uses_full_matched_twenty_cell_grid (test_log_evidence.LogEvidenceTests.test_scaling_confirmation_uses_full_matched_twenty_cell_grid) ... ok
+test_completed_extension_resume_does_not_start_or_rewrite (test_long120_extension.LongExtensionTests.test_completed_extension_resume_does_not_start_or_rewrite) ... ok
+test_deferred_case_cannot_start_optimization (test_long120_extension.LongExtensionTests.test_deferred_case_cannot_start_optimization) ... ok
+test_new_grid_has_actual_results_and_exact_preserved_evidence (test_long120_extension.LongExtensionTests.test_new_grid_has_actual_results_and_exact_preserved_evidence) ... /workspace/scratch/b1c8d4ac5942/rev5_work/Part3_Team7/tests/test_long120_extension.py:54: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rev5_work/Part3_Team7/results/long120_batch_summaries.csv' mode='r' encoding='UTF-8'>
+  batches=list(csv.DictReader((ROOT/'results/long120_batch_summaries.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/scratch/b1c8d4ac5942/rev5_work/Part3_Team7/tests/test_long120_extension.py:57: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/scratch/b1c8d4ac5942/rev5_work/Part3_Team7/results/long120_budget_pairs.csv' mode='r' encoding='UTF-8'>
+  budget=list(csv.DictReader((ROOT/'results/long120_budget_pairs.csv').open()))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_three_added_cases_preserve_balanced_selected_cohort (test_long120_extension.LongExtensionTests.test_three_added_cases_preserve_balanced_selected_cohort) ... ok
 test_gap_intervals_contain_every_feasible_optimum (test_part3.Part3Tests.test_gap_intervals_contain_every_feasible_optimum) ... ok
 test_missing_and_censored_results_are_not_numeric_zeroes (test_part3.Part3Tests.test_missing_and_censored_results_are_not_numeric_zeroes) ... ok
 test_nine_prescribed_variants (test_part3.Part3Tests.test_nine_prescribed_variants) ... ok
@@ -20,6 +30,6 @@ test_recorded_checks_and_complete_prescribed_grid (test_part3.Part3Tests.test_re
 test_small_IPs_against_exhaustive_opening_patterns (test_part3.Part3Tests.test_small_IPs_against_exhaustive_opening_patterns) ... ok
 
 ----------------------------------------------------------------------
-Ran 20 tests in 8.621s
+Ran 24 tests in 18.960s
 
 OK

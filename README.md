@@ -28,7 +28,7 @@ combined long-budget cohort has six cases (216 trials), not all nine.
 5. Serial timing repetitions: the corresponding three S instances,
    five repetitions of all four formulations and nine settings: 540 MIPs.
    Each has ten seconds; the five fresh repetitions run serially.
-6. New scaling confirmation: all twenty original size/model cells,
+6. Retained scaling confirmation: all twenty original size/model cells,
    with a uniform 120-second native budget. All 20 find incumbents;
    14 prove optimality and 6 reach the time limit. Baseline controls
    are unchanged. Raw records are in supplement_scaling120/results;
@@ -91,8 +91,8 @@ times end at the first solution callback.
 Baseline LP exports add setup/output overhead, so wall fields are
 explicitly separate from native timing comparisons.
 
-The new runner constructs one heuristic per case/track/repetition,
-reuses it across two formulations, and records both a standalone charge
+The supplementary runners construct one heuristic per case/track/repetition,
+reuse it across two formulations, and record both a standalone charge
 T_H and an explicitly amortized charge T_H/2. Standalone comparisons
 charge the full construction once per MIP-start trial.
 
@@ -323,3 +323,21 @@ including both source paths, incumbents, bounds, gaps, native times and statuses
 All six-case aggregates use identical matched cases. No result from a
 different budget or from a deferred case fills a missing long-budget cell.
 The saved original predictions are unchanged.
+
+L/701/4 shares its input with the m=100, n=500, seed=701, ratio=4
+scaling cell. The earlier scaling-baseline runs remain a separate series;
+the extension reruns its own baseline and all eight variants. These
+replicate baseline measurements are not extra independent strategy cases.
+
+## Preserved interruption and restart
+
+After 95 of the 108 extension cells were finalized, the execution
+environment restarted during an unfinalized attempt. Its native log is
+retained under interrupted_runs, and the initial controller status/stdout
+are in controller_history. resume_plan.json fixes the thirteen missing
+cells and the hashes of the completed native records before the resume.
+The resumed runner skips those ninety-five cells and retains matching
+optimal/time-limit records. An unfinished attempt is not assigned a
+fabricated solver termination status. The saved per-case/track start is
+reused across the restart; standalone MIP-start costs still include its
+original measured construction cost. No idle time is counted as solve time.

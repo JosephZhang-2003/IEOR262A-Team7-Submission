@@ -59,6 +59,14 @@ class LongExtensionTests(unittest.TestCase):
         self.assertEqual(len({(r['seed'],r['ratio'],r['track'],r['strong'],r['variant']) for r in budget}),216)
         self.assertTrue(all(float(r['ten_time_limit'])==10 and float(r['long_time_limit'])==120 for r in budget))
         self.assertTrue(all((ROOT/r[k]).is_file() for r in budget for k in ['ten_file','long_file']))
+        resume=json.loads((extension.DEST/'resume_plan.json').read_text())
+        self.assertEqual(resume['completed_cells_before_resume'],95)
+        self.assertEqual(len(resume['missing_cells']),13)
+        for rel,h in resume['completed_native_sha256'].items():
+            self.assertEqual(hashlib.sha256((ROOT/rel).read_bytes()).hexdigest(),h,rel)
+        interrupted=list(extension.DEST.glob('long120/results/*/*/interrupted_runs/*/interruption_record.json'))
+        self.assertEqual(len(interrupted),1)
+        self.assertTrue(all((ROOT/f).is_file() for f in resume['archived_uncommitted_files']))
 
     def test_completed_extension_resume_does_not_start_or_rewrite(self):
         watched=[extension.DEST/n for n in ['plan.json','environment.json','status.json','outcomes.json']]

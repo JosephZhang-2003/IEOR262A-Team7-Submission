@@ -131,7 +131,7 @@ def accounting(r,raw):
             and raw.get('start_construction_seconds') is None):
         construction=None;origin='not retained for original S formulation'
     elif raw.get('start_construction_seconds') is not None:
-        construction=raw['start_construction_seconds'];origin='recorded in this run'
+        construction=raw['start_construction_seconds'];origin='construction measurement retained with this run; shared where indicated'
     else:
         construction=start['construction_seconds'];origin='retained start cache; final S construction or shared L construction'
     first=r.get('first_incumbent_seconds')
@@ -331,6 +331,9 @@ def analyze():
             extra_checks.append(dict(check='Long-budget strategy run matches original input and one-factor controls',case=case,
                 passed=raw['data_sha256']==oldraw['data_sha256']
                        and all(raw['settings'][k]==oldraw['settings'][k] for k in BASE|VARIANTS[r['variant']])))
+            if r['root_complete'] and r.get('root_bound') is not None:
+                extra_checks.append(dict(check='Completed long-budget root bound lies between its LP and certified IP upper bound',case=case,
+                    passed=r['lp']-1e-4<=r['root_bound']<=r['ip_upper']+1e-4))
         extra_checks.append(dict(check='Supplement feasible incumbent or honest censoring',case=case,
              passed=raw.get('checks',{}).get('passed',False) if r['objective'] is not None else not r['optimal']))
         extra_checks.append(dict(check='Supplement bounds consistent with IP reference',case=case,
@@ -387,6 +390,20 @@ def analyze():
         longkeys=[(r['seed'],r['ratio'],r['track'],r['strong'],r['variant']) for r in longrows]
         extra_checks.append(dict(check='L120 retained and extension grids contain no duplicate cells',
             case='long120',passed=len(longkeys)==len(set(longkeys))))
+    resume_path=ROOT/'supplement_L120_extension/resume_plan.json'
+    if resume_path.exists():
+        import hashlib
+        resume=read(resume_path)
+        for rel,h in resume['completed_native_sha256'].items():
+            extra_checks.append(dict(check='Completed pre-restart L120 record preserved byte for byte',case=rel,
+                passed=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h))
+        original_environment=read(ROOT/'supplement_L120_extension/environment.json')
+        resumed_environment=read(ROOT/'supplement_L120_extension/resume_environment.json')
+        fields=['cpu_model','logical_cpus','affinity_cpus','memory_gib','platform',
+                'python','numpy','pyomo','gurobi','solver_threads','long_concurrency']
+        extra_checks.append(dict(check='Resumed L120 run matches recorded hardware/software/concurrency',
+            case='supplement_L120_extension/resume_environment.json',
+            passed=all(original_environment[k]==resumed_environment[k] for k in fields)))
     for r in root_log_checks:
         raw=read(ROOT/r['source_file']);samples=raw.get('root_samples',[])
         extra_checks.append(dict(check='Representative root measurement matches retained callback or root proof',case=r['source_file'],
