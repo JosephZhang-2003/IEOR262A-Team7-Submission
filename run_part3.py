@@ -107,7 +107,7 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
     if (out/f'{label}.json').exists():
         previous=out/'previous_runs'/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')
         previous.mkdir(parents=True,exist_ok=True)
-        for name in [f'{label}.json',f'{label}.log',f'{label}_solution.json']:
+        for name in [f'{label}.json',f'{label}.log',f'{label}.lp',f'{label}_solution.json']:
             old=out/name
             if old.exists():shutil.move(str(old),str(previous/name))
     logfile.unlink(missing_ok=True)
@@ -134,9 +134,13 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
     if start is not None:
         for variable, gv in solver._pyomo_var_to_solver_var_map.items():
             if variable.value is not None: gv.Start = float(variable.value)
-    trace, roots, first, first_wall = [], [], [], []
+    trace, roots, first, first_wall, first_objective, first_phase = [], [], [], [], [], []
     previous = [None]
     root_finished = []
+    root_witness = []
+    parameter_names=list(BASE)+['TimeLimit','MIPFocus','VarBranch','NoRelTreeHeur',
+                                'NoRelHeurTime','NoRelHeurWork','Method','NodeMethod']
+    effective_parameters={name:gm.getParamInfo(name)[2] for name in parameter_names}
 
     def callback(g, where):
         if where not in (gp.GRB.Callback.MIP, gp.GRB.Callback.MIPSOL,
@@ -144,13 +148,17 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
         seconds = float(g.cbGet(gp.GRB.Callback.RUNTIME))
         if where == gp.GRB.Callback.MIPNODE:
             if g.cbGet(gp.GRB.Callback.MIPNODE_NODCNT) >= 1:
+                if not root_witness:
+                    root_witness.append(dict(event='MIPNODE',seconds=seconds,
+                        nodes=float(g.cbGet(gp.GRB.Callback.MIPNODE_NODCNT))))
                 if stop_after_root and roots:
                     root_finished.append(True);g.terminate()
                 return
             if (g.cbGet(gp.GRB.Callback.MIPNODE_NODCNT) == 0
                     and g.cbGet(gp.GRB.Callback.MIPNODE_STATUS) == gp.GRB.OPTIMAL):
                 bound = finite(g.cbGet(gp.GRB.Callback.MIPNODE_OBJBND))
-                if bound is not None: roots.append({"seconds": seconds, "bound": bound})
+                if bound is not None: roots.append({"seconds": seconds, "bound": bound,
+                    "node_status":int(gp.GRB.OPTIMAL),"explored_nodes":0.})
             return
         if where == gp.GRB.Callback.MIPSOL:
             nodes = float(g.cbGet(gp.GRB.Callback.MIPSOL_NODCNT))
@@ -159,12 +167,16 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
             if not first:
                 first.append(seconds)
                 first_wall.append(time.perf_counter()-t0)
+                first_objective.append(incumbent)
+                first_phase.append(int(g.cbGet(gp.GRB.Callback.MIPSOL_PHASE)))
             event = "solution"
         else:
             nodes = float(g.cbGet(gp.GRB.Callback.MIP_NODCNT))
             incumbent = finite(g.cbGet(gp.GRB.Callback.MIP_OBJBST))
             bound = finite(g.cbGet(gp.GRB.Callback.MIP_OBJBND))
             event = "mip"
+            if nodes>=1 and not root_witness:
+                root_witness.append(dict(event='MIP',seconds=seconds,nodes=nodes))
         key = (nodes, incumbent, bound)
         if key != previous[0]:
             trace.append(dict(seconds=seconds, nodes=nodes, incumbent=incumbent,
@@ -185,10 +197,14 @@ def solve(inst, track, strong, out, variant="baseline", relax=False,
                nodes=float(gm.NodeCount), iterations=float(gm.IterCount),
                first_incumbent_seconds=first[0] if first else None,
                first_incumbent_wall_seconds=first_wall[0] if first_wall else None,
+               first_incumbent_objective=first_objective[0] if first_objective else None,
+               first_incumbent_phase=first_phase[0] if first_phase else None,
                setup_seconds=setup_seconds,
                root_bound=roots[-1]["bound"] if roots else None,
                root_bound_source="last optimal root MIPNODE callback" if roots else None,
                root_samples=roots, trace=trace, settings=settings,
+               effective_parameters=effective_parameters,
+               root_end_witness=root_witness[0] if root_witness else None,
                num_vars=gm.NumVars, num_constraints=gm.NumConstrs,
                variant=label, track=track, strong=strong, data_sha256=data_hash(inst),
                mip_start_cost=start["cost"] if start else None,

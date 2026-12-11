@@ -28,6 +28,13 @@ def fmt(x,d=2):
     return f'{x:,.{d}f}'
 
 
+def milliseconds(seconds,d=2):
+    if seconds is None:return '--'
+    value=1000*seconds
+    if 0<value<.5*10**(-d):return '$<'+fmt(10**(-d),d)+'$'
+    return fmt(value,d)
+
+
 def tex_text(s):
     escapes={'\\':r'\textbackslash{}','&':r'\&','%':r'\%','$':r'\$','#':r'\#',
              '_':r'\_','{':r'\{','}':r'\}','~':r'\textasciitilde{}','^':r'\textasciicircum{}'}
@@ -141,6 +148,22 @@ def figures(data):
     for ax,label in zip(axes,['Nodes / enumeration patterns','Solver seconds']):
         ax.set_yscale('log');ax.set(xlabel='Sites |I|',ylabel=label,xticks=sizes,xlim=(15,105));ax.grid(alpha=.18);ax.legend(fontsize=7,ncol=2)
     fig.savefig(ROOT/'figures/scaling.pdf');fig.savefig(ROOT/'figures/scaling.png',dpi=170);plt.close(fig)
+    fig,axes=plt.subplots(1,2,figsize=(7.05,2.45),layout='constrained')
+    axes[0].plot(sizes,2.**sizes,'--',color='.55',label=r'$2^{|I|}$ enumeration')
+    for (track,strong),marker in zip(MODELS,['o','s','^','D']):
+        rr=sorted(pick(data['scaling120'],track=track,strong=strong),key=lambda r:r['sites'])
+        for ax,k in zip(axes,['nodes','seconds']):
+            a=[r for r in rr if r.get(k) is not None]
+            ax.plot([r['sites'] for r in a],[max(r[k],1 if k=='nodes' else 1e-4) for r in a],
+                color='.2' if track=='base' else '.6',lw=.7,marker=marker,ms=4,
+                markerfacecolor='white',markeredgecolor='black',label=NAMES[track,strong])
+            limited=[r for r in a if not r['optimal']]
+            ax.scatter([r['sites'] for r in limited],[max(r[k],1 if k=='nodes' else 1e-4) for r in limited],
+                       marker='x',color='black',s=28,zorder=5)
+    for ax,label in zip(axes,['Nodes / enumeration patterns','Solver seconds']):
+        ax.set_yscale('log');ax.set(xlabel='Sites |I|',ylabel=label,xticks=sizes,xlim=(15,105))
+        ax.grid(alpha=.18);ax.legend(fontsize=7,ncol=2)
+    fig.savefig(ROOT/'figures/scaling120.pdf');fig.savefig(ROOT/'figures/scaling120.png',dpi=170);plt.close(fig)
 
 
 def make():
@@ -154,7 +177,7 @@ def make():
              interval(avg(a,'strong_gap_lower'),avg(a,'strong_gap_upper'),scale=100)])
     tokens['GAPS']=table('llrrr',r'Family & Track & Ratio & Original gap (\%) & Linked gap (\%)',rr)
     rr=[]
-    for tag in list(VARIANTS)[1:]:
+    for tag in ['heuristics','most_fractional','strong_branching','mip_start']:
         cells=[]
         for track,strong in MODELS:
             a=pick(pairs,protocol='primary10',family='S',track=track,strong=strong,variant=tag)
@@ -167,13 +190,16 @@ def make():
         rr.append([NAMES[track,strong],*[fo(pick(rows,protocol='primary10',family='L',track=track,strong=strong,variant=tag)) for tag in ['baseline','heuristics','mip_start','focus_feasible','focus_bound']]])
     tokens['L_FEASIBILITY']=table('lrrrrr',r'Model & Baseline & Heur .05 & Own start & Focus 1 & Focus 3',rr)
     rr=[]
-    for fam,(track,strong) in itertools.product(['S','L'],MODELS):
+    for track,strong in MODELS:
         cells=[]
-        for tag in ['baseline','heuristics']:
-            a=pick(roots,family=fam,track=track,strong=strong,variant=tag)
-            cells.append(interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),scale=100))
-        rr.append([fam,NAMES[track,strong],*cells])
-    tokens['BASE_ROOT_GAPS']=table('llrr',r'Family & Model & Baseline root gap (\%) & Heuristic root gap (\%)',rr)
+        for fam in ['S','L']:
+            pair=[]
+            for tag in ['baseline','heuristics']:
+                a=pick(roots,family=fam,track=track,strong=strong,variant=tag)
+                pair.append(interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),scale=100))
+            cells.append(pair[0]+r' $\to$ '+pair[1])
+        rr.append([NAMES[track,strong],*cells])
+    tokens['BASE_ROOT_GAPS']=table('lrr',r'Model & S root gap, baseline $\to$ heur. (\%) & L root gap, baseline $\to$ heur. (\%)',rr)
     rr=[]
     for protocol,label in [('primary10','10 s, $n=9$'),('long120','120 s, $n=3$')]:
         for track,strong in MODELS:
@@ -181,13 +207,45 @@ def make():
             rr.append([label,NAMES[track,strong],*cells])
     tokens['FOCUS_COUNTS']=table('llrrr',r'Budget / planned cases & Model & Baseline F/O & Focus 1 F/O & Focus 3 F/O',rr)
     rr=[]
-    for fam,(track,strong),tag in itertools.product(['S','L'],MODELS,['all_cuts','implied_cuts']):
+    example={r['variant']:r for r in pick(rows,protocol='primary10',family='S',seed=701,ratio=4,track='base',strong=False)}
+    for tag in ['baseline','focus_feasible','focus_bound']:
+        r=example[tag]
+        rr.append([SHORT[tag],milliseconds(r['first_incumbent_seconds']),fmt(r['first_incumbent_objective'],2),
+                   milliseconds(r['first_one_percent_seconds']),milliseconds(r['seconds']),fmt(r['nodes'],0)])
+    tokens['FOCUS_EXAMPLE']=table('lrrrrr',r'Setting & First ms & First feasible cost & $T_{1\%}$ ms & Proof ms & Nodes',rr)
+    tokens['FOCUS_EX_OPTIMUM']=fmt(example['baseline']['ip_upper'],2)
+    for token,tag,key,kind in [
+        ('HEUR_FIRST_MS','heuristics','first_incumbent_seconds','ms'),
+        ('BASE_FIRST_MS','baseline','first_incumbent_seconds','ms'),
+        ('HEUR_FIRST_COST','heuristics','first_incumbent_objective','cost'),
+        ('BASE_FIRST_COST','baseline','first_incumbent_objective','cost'),
+        ('HEUR_EX_NODES','heuristics','nodes','count'),('BASE_EX_NODES','baseline','nodes','count'),
+        ('HEUR_TIME_MS','heuristics','seconds','ms'),('BASE_TIME_MS','baseline','seconds','ms'),
+        ('STRONG_EX_NODES','strong_branching','nodes','count'),('STRONG_TIME_MS','strong_branching','seconds','ms'),
+        ('START_EX_COST','mip_start','start_cost','cost'),('START_EX_NODES','mip_start','nodes','count')]:
+        value=example[tag][key]
+        tokens[token]=milliseconds(value) if kind=='ms' else fmt(value,0 if kind=='count' else 2)
+    tokens['START_EX_GAP']=fmt(100*example['mip_start']['start_gap_upper'],2)
+    for fam in ['S','L']:
+        a=pick(d['markers'],protocol='primary10',family=fam,variant='focus_feasible')
+        tokens['FOCUS_H_'+fam]=str(sum(r['h_marker_count']>0 for r in a))
+    rr=[]
+    for fam,(track,strong),tag in itertools.product(['L'],MODELS,['all_cuts','implied_cuts']):
         a=pick(roots,family=fam,track=track,strong=strong,variant=tag)
         rr.append([fam,NAMES[track,strong],'All' if tag=='all_cuts' else 'Implied',fmt(avg(a,'root_bound'),1),
              interval(avg(a,'root_gap_lower'),avg(a,'root_gap_upper'),1,100),
              interval(avg(a,'closure_lower'),avg(a,'closure_upper'),1,100),
              f"{sum(x['root_source']=='P' for x in a)}/{sum(x['root_source']=='A' for x in a)}"])
     tokens['ROOT_BOUNDS']=table('lllrrrr',r'Family & Model & Cuts & Root bound & Remain. gap (\%) & Closed (\%) & P/A',rr,r'\small')
+    rr=[]
+    for track in ['base','modular']:
+        r=pick(roots,family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
+        log=pick(d['root_log_checks'],family='S',seed=701,ratio=4,track=track,strong=False,variant='implied_cuts')[0]
+        ref=pick(gaps,family='S',seed=701,ratio=4,track=track)[0]
+        rr.append(['CFL' if track=='base' else 'C',fmt(r['root_bound'],2),
+                   fmt(log['departure_bound'],2),fmt(ref['strong_lp'],2)])
+    tokens['IMPLIED_EXAMPLE']=table('lrrr',r'Model & Implied: last root CB & Later log BestBd & Linked LP',rr)
+    tokens['ROOT_LOG_AUDITS']=str(len(d['root_log_checks']))
     rr=[]
     for fam,(track,strong) in itertools.product(['S','L'],MODELS):
         cells=[]
@@ -213,6 +271,24 @@ def make():
             cells.append(fmt(a['nodes'],0)+' / '+fmt(a['seconds'],2)+(r'$^\dagger$' if not a['optimal'] else ''))
         rr.append([m,5*m,*cells])
     tokens['SCALE']=table('rrrrrr',r'$|I|$ & $|J|$ & CFL: nodes / s & CFL$^+$ & C & C$^+$',rr)
+    rr=[]
+    for m in [20,40,60,80,100]:
+        cells=[]
+        for track,strong in MODELS:
+            a=pick(d['scaling120'],sites=m,track=track,strong=strong)
+            r=a[0] if a else {}
+            cells.append(fmt(r.get('nodes'),0)+' / '+fmt(r.get('seconds'),2)+
+                         (r'$^\dagger$' if r and not r['optimal'] else ''))
+        rr.append([m,5*m,*cells])
+    tokens['SCALE120']=table('rrrrrr',r'$|I|$ & $|J|$ & CFL: nodes / s & CFL$^+$ & C & C$^+$',rr)
+    tokens['SCALE120_N']=str(len(d['scaling120']))
+    tokens['SCALE120_OPT']=str(sum(r['optimal'] for r in d['scaling120']))
+    link=pick(d['model_pairs'],protocol='primary10',family='S',track='base',variant='baseline')[0]
+    for token,key,dec in [('LINK_S_NODES_O','original_nodes_on_common_optimal',1),
+                          ('LINK_S_NODES_L','linked_nodes_on_common_optimal',1),
+                          ('LINK_S_TIME_O','original_seconds_on_common_optimal',3),
+                          ('LINK_S_TIME_L','linked_seconds_on_common_optimal',3)]:
+        tokens[token]=fmt(link[key],dec)
     rr=[]
     chosen={(701,2),(702,4),(703,8)}
     for tag in VARIANTS:
@@ -260,6 +336,13 @@ def make():
         gap=(r['objective']-r['bound'])/abs(r['objective']) if r['objective'] is not None and r['bound'] is not None else None
         rr.append([r['sites'],NAMES[r['track'],r['strong']],fmt(r['objective'],2),fmt(r['bound'],2),fmt(100*gap) if gap is not None else '--',r['status'].replace('_',r'\_')])
     tokens['SCALE_APPENDIX']=table('rlrrrl',r'Sites & Model & UB & LB & Gap (\%) & Status',rr)
+    rr=[]
+    for r in d['scaling120']:
+        rr.append([r['sites'],NAMES[r['track'],r['strong']],fmt(r['objective'],2),fmt(r['bound'],2),
+            fmt(100*r['solver_gap'],2) if r['solver_gap'] is not None else '--',
+            fmt(r['nodes'],0),fmt(r['seconds'],3),milliseconds(r['first_incumbent_seconds']),
+            r['status'].replace('_',r'\_')])
+    tokens['SCALE120_APPENDIX']=table('rlrrrrrrl',r'Sites & Model & UB & LB & Gap \% & Nodes & Seconds & First ms & Status',rr,r'\footnotesize')
     counts=collections.Counter()
     for r in pick(rows,protocol='primary10',variant='all_cuts'):counts.update(json.loads(r['cut_classes']))
     tokens['CUT_CLASSES']=', '.join(counts)
@@ -283,11 +366,11 @@ def make():
             r=lookup.get(tag)
             if r is None:continue
             tt.append([SHORT[tag],r['n'],f"{r['n_feasible']}/{r['n_optimal']}",nt(r),
-                 fmt(r['mean_first_seconds'],3)+f" ({r['n_first']})",
+                 milliseconds(r['mean_first_seconds'])+f" ({r['n_first']})",
                  fmt(r['mean_objective'],1)+f" ({r['n_objective']})",fmt(r['mean_bound'],1)+f" ({r['n_bound']})",
                  fmt(100*r['mean_solver_gap'],2)+f" ({r['n_gap']})" if r['mean_solver_gap'] is not None else '--'])
         blocks.append(r'\subtopic{'+protocol+', '+fam+', '+NAMES[track,strong]+r'.} '+f"Planned $n={9 if protocol=='primary10' else 3}$; F/O are counts, parentheses are valid-observation counts.")
-        blocks.append(table('lrrrrrrr',r'Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)',tt,r'\small'))
+        blocks.append(table('lrrrrrrr',r'Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)',tt,r'\small'))
     tokens['GROUP_APPENDIX']='\n'.join(blocks)
     rr=[]
     for r in roots:
@@ -303,8 +386,8 @@ def make():
         rr.append([{'primary10':'10 s','long120':'120 s','serial_repeats':'serial S'}[protocol],fam,NAMES[track,strong],len(a),fmt(avg(a,'start_cost'),1),
             interval(avg(a,'start_gap_lower'),avg(a,'start_gap_upper'),1,100),
             fmt(avg(a,'construction_seconds'),3)+f" ({sum(r['construction_seconds'] is not None for r in a)})",
-            fmt(avg(a,'first_native_seconds'),3),fmt(avg(a,'first_native_plus_construction'),3),fmt(avg(a,'native_plus_construction'),3)])
-    tokens['HEURISTIC_APPENDIX']=table('lllrrrrrrr',r'Series & F & Model & n & $z_H$ & Gap \% & $T_H$ (n) & First & $T_H+$first & $T_H+$solve',rr,r'\footnotesize')
+            milliseconds(avg(a,'first_native_seconds')),milliseconds(avg(a,'first_native_plus_construction')),fmt(avg(a,'native_plus_construction'),3)])
+    tokens['HEURISTIC_APPENDIX']=table('lllrrrrrrr',r'Series & F & Model & n & $z_H$ & Gap \% & $T_H$ s (n) & First ms & $T_H+$first ms & $T_H+$solve s',rr,r'\footnotesize')
     rr=[]
     for protocol,fam in [('serial_repeats','S'),('long120','L')]:
         for track,strong in MODELS:
@@ -312,10 +395,10 @@ def make():
             if not a:continue
             b=pick(d['repeats'] if protocol=='serial_repeats' else rows,protocol=protocol,family=fam,track=track,strong=strong,variant='baseline')
             rr.append(['serial S' if protocol=='serial_repeats' else '120 s',NAMES[track,strong],len(a),
-                fmt(avg(a,'construction_seconds'),3),fmt(avg(a,'first_native_seconds'),3),
+                fmt(avg(a,'construction_seconds'),3),milliseconds(avg(a,'first_native_seconds')),
                 fmt(avg(a,'first_wall_plus_construction'),3)+f" ({sum(r['first_wall_plus_construction'] is not None for r in a)})",
                 fmt(avg(a,'wall_plus_construction'),3),fmt(avg(b,'wall_plus_construction'),3)])
-    tokens['WALL_APPENDIX']=table('llrrrrrr',r'Series & Model & n & $T_H$ & Native first & $T_H+$wall first (n) & $T_H+$wall solve & Base wall solve',rr,r'\footnotesize')
+    tokens['WALL_APPENDIX']=table('llrrrrrr',r'Series & Model & n & $T_H$ s & Native first ms & $T_H+$wall first s (n) & $T_H+$wall solve s & Base wall solve s',rr,r'\footnotesize')
     pblocks=[]
     for i,(protocol,fam,track,strong) in enumerate([('primary10',f,t,s) for f in ['S','L'] for t,s in MODELS]+[('long120','L',t,s) for t,s in MODELS]):
         if i and i%3==0:pblocks.append(r'\newpage')
@@ -372,13 +455,14 @@ def make():
       'd':('Focus 1 earlier-first wins in S are '+wins('focus_feasible','earlier_first','n_common_first')+
            '. Focus 3 has F/O='+fo(focus10)+' out of 36 at ten seconds and '+fo(focus120)+
            ' out of '+str(len(focus120))+' at 120 seconds. At the longer fixed budget its final LB exceeds matched baseline in '+
-           ', '.join(boundwins)+'. This tests bound quality at the observed budget, not a literal best-first switch or guaranteed dominance.'),
+           ', '.join(boundwins)+'. Its H markers and automatic NoRel tree activity mean the effect includes heuristics; it is not a node-selection-only experiment. No literal best-first switch or dominance is claimed.'),
       'e':('Completed-root bounds, remaining gaps and per-instance closure are separated from timed search. '
            'All-cut fewer-node wins in S are '+wins('all_cuts','node_wins_on_common_optimal')+
            '; faster-solve wins are '+wins('all_cuts','time_wins_on_common_optimal')+
            '. Implied cuts are compared directly with the linked LP in Appendix F; reaching its bound does not establish row equivalence. '
            'The observed cover/flow-cover labels support relevance, not a claim that every textbook cover was separated.'),
-      'f':('Only '+str(sum(r['optimal'] for r in scaling))+' of 20 scaling searches finish, and recorded nodes are nonmonotone. '
+      'f':('At ten seconds '+str(sum(r['optimal'] for r in scaling))+'/20 scaling searches finish; the separate 120-second confirmation finishes '+
+           str(sum(r['optimal'] for r in d['scaling120']))+'/'+str(len(d['scaling120']))+'. Recorded nodes are nonmonotone. '
            'Completed searches demonstrate pruning relative to full pattern enumeration. Timed-out searches show processed work only. '
            'The original prediction mentions binary CFL enumeration; modular C requires $3^{|I|}$ patterns. '
            'Neither the five sizes nor the censored times identify a complexity growth rate.')}
@@ -397,6 +481,21 @@ def make():
                    fmt(q['original_iterations_on_common_optimal'],0)+r' $\to$ '+fmt(q['linked_iterations_on_common_optimal'],0)])
     tokens['FORMULATION_COUNTS']=table('llrrrrr',r'Series & Track & N & Original F/O & Linked F/O & Both O & Linked N/T wins',fc,r'\small')
     tokens['FORMULATION_WORK']=table('llrrrr',r'Series & Track & Both O & Mean nodes O $\to$ L & Mean seconds O $\to$ L & Simplex iter. O $\to$ L',fw,r'\footnotesize')
+    rr=[]
+    codes={'matches_cut_stage':'C','matches_departure':'D','matches_both_stages':'B',
+           'between_progress_snapshots':'Interval','not_printed':'N/A'}
+    for r in d['root_log_checks']:
+        rr.append([f"{r['family']}/{r['seed']}/{r['ratio']}",NAMES[r['track'],r['strong']],SHORT[r['variant']],
+            fmt(r['callback_root_bound'],4),r.get('log_bound_token') or '--',
+            r.get('departure_bound_token') or '--',codes.get(r['comparison'],'Review')])
+    tokens['ROOT_LOG_TABLE']=table('lllrrrl',r'Case & Model & Setting & Last root CB & Log C: 0/0 & Log D: 0/open & Match',rr,r'\footnotesize')
+    rr=[]
+    for protocol,fam,track,strong in [('primary10',f,t,s) for f in ['S','L'] for t,s in MODELS]+[('long120','L',t,s) for t,s in MODELS]:
+        a=pick(d['markers'],protocol=protocol,family=fam,track=track,strong=strong,variant='focus_feasible')
+        rr.append(['10 s' if protocol=='primary10' else '120 s',fam,NAMES[track,strong],len(a),
+                   sum(r['h_marker_count']>0 for r in a),sum(r['found_heuristic_messages']>0 for r in a),
+                   ','.join(map(str,sorted({r['heuristics'] for r in a})))])
+    tokens['FOCUS_MARKER_TABLE']=table('lllrrrr',r'Budget & Family & Model & n & Logs with H & Initial heuristic message & Heuristics',rr,r'\small')
     # Text quantities are all computed, never manually transcribed.
     primaryL=pick(rows,protocol='primary10',family='L')
     common=pairs
@@ -443,7 +542,9 @@ def make():
         '- Per-reference certificates/interval endpoints, preserved original predictions/evidence, and the supplied team allocation.\n\n'
         '## Actual supplemental computations in this snapshot\n\n'
         f"- 120-second L trials: {c['long120_runs']}/108 executed, {c['long120_optimal']} certified, {c['long120_feasible']} with incumbents.\n"
-        f"- Serial S repeats: {c['repeated_runs']}/540 executed, {c['repeated_optimal']} certified.\n"
+        f"- Serial S repeats: {c['repeated_runs']}/540 retained, {c['repeated_optimal']} certified.\n"
+        f"- New scaling confirmation: {c['scaling120_measured']}/20 executed at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
+        '- This revision does not add the remaining six L cases; the long-strategy cohort remains exactly three cases.\n'
         '- Original 648 ten-second comparisons, 72 LPs, 20 scaling trials and 23 root-only observations remain preserved.\n'
         '- No 300-second strategy series was substituted into either budget.\n\n'
         '## Limits and manual review\n\n'

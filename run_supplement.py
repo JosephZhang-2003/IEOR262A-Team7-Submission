@@ -106,6 +106,26 @@ def main():
     args=p.parse_args()
     if args.worker:return worker(args.family,args.seed,args.ratio,args.track,args.rep)
     plan()
+    if (DEST/'status.json').exists() and json.loads((DEST/'status.json').read_text()).get('stage')=='complete':
+        expected=[]
+        if not args.long_only:
+            expected.extend((DEST/'repeats'/f'rep{rep:02d}'/'results'/f'S_s{s}_r{q}'/
+                f"{t}_{'strong' if h else 'original'}"/f'{v}.json','serial_repeats',10,v)
+                for rep,(s,q),t,h,v in itertools.product(range(1,6),CASES,['base','modular'],[False,True],VARIANTS))
+        if not args.repeats_only:
+            expected.extend((DEST/'long120/results'/f'L_s{s}_r{q}'/
+                f"{t}_{'strong' if h else 'original'}"/f'{v}.json','long120',120,v)
+                for (s,q),t,h,v in itertools.product(CASES,['base','modular'],[False,True],VARIANTS))
+        def retained(x):
+            p,series,limit,tag=x
+            if not p.exists():return False
+            r=json.loads(p.read_text())
+            return (r.get('experiment')==series and r['status'] in ['optimal','time_limit']
+                    and r['settings']['TimeLimit']==limit and r['variant']==tag
+                    and all(r['settings'][k]==v for k,v in (BASE|VARIANTS[tag]).items()))
+        if expected and all(retained(x) for x in expected):
+            print('Matching completed supplemental grid retained without rewriting logs or metadata.')
+            return 0
     probe=license_probe()
     save(DEST/'authorization.json',dict(large_models_authorized=probe['large_models_authorized'],
          error_code=probe.get('error_code')))

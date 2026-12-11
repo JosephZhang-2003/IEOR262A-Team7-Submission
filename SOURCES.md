@@ -24,3 +24,12 @@ Course references are those explicitly identified by the handout:
 Section 5.1.8; Theorem 5.3.1; Remark 5.3.5; Example 5.3.2 and Exercise 11
 of Section 5.3; Section 5.5.4; Definition 5.5.9 of Section 5.5.6.
 The updated Chapter 5 notes themselves were not included with this request.
+
+- [G3] Gurobi MIP Logging: https://docs.gurobi.com/projects/optimizer/en/current/concepts/logging/mip.html
+  H/star solution-origin markers, progress columns and printed bound precision.
+- [G4] Additions, Changes, and Removals in Gurobi 14.0:
+  https://docs.gurobi.com/projects/optimizer/en/current/reference/releasenotes/changes.html
+  Automatic NoRel tree activity under MIPFocus=1; checked against retained logs.
+
+The callback field is the global best bound at its event, while the log may
+print a later open-child state. The native log audit preserves both values.

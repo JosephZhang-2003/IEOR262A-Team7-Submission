@@ -72,13 +72,11 @@ Heur .05 & 4/9; 0/9 & 6/9; 1/9 & 7/9; 0/9 & 6/9; 3/9\\
 Most frac. & 0/9; 2/9 & 3/9; 3/9 & 0/9; 0/9 & 6/9; 6/9\\
 Strong & 9/9; 0/9 & 4/9; 0/9 & 5/9; 0/9 & 7/9; 1/9\\
 Own start & 3/9; 3/9 & 4/9; 2/9 & 6/9; 4/9 & 3/9; 4/9\\
-Focus 1 & 6/9; 0/9 & 4/9; 0/9 & 2/9; 0/9 & 7/9; 0/9\\
-Focus 3 & 7/9; 5/9 & 5/9; 0/9 & 6/9; 0/9 & 5/9; 4/9\\
-All cuts & 7/9; 0/9 & 5/9; 0/9 & 9/9; 0/9 & 7/9; 0/9\\
-Implied & 6/9; 0/9 & 0/9; 3/9 & 9/9; 2/9 & 0/9; 7/9\\
 \bottomrule\end{tabular}\end{center}
 }
-Heuristics reduce nodes in 23/36 pairs and native time in 4/36; strong branching wins 25/36 and 1/36, respectively. Node savings partly support the predictions, but extra LP work offsets them in time.
+Heuristics reduce nodes in 23/36 pairs and native time in 4/36. Fewer nodes and faster proof are distinct outcomes.
+
+\subtopic{Counterexample, S/701/4 CFL.} Heuristics/baseline first times are 0.33/10.45 ms; first costs are 183,207.86/51,784.23. Nodes are 105/103 and proof times 72.13/36.65 ms. A loose early $U$ permits little bound pruning ($LB\ge U$). Earlier feasibility need not accelerate proof.
 
 \subtopic{L feasibility at 10 seconds.} F/O counts feasible incumbents/certified optima out of nine cases per model; missing incumbents are failures to find a solution within budget, not zero gaps.
 {\small
@@ -92,57 +90,49 @@ C$^+$ & 3/1 & 9/1 & 9/0 & 9/0 & 0/0\\
 \bottomrule\end{tabular}\end{center}
 }
 
-\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or nodes with lower bound at least incumbent $U$ (Theorem 5.3.1 [H]). Heuristics improve $U$; strong branching pays for candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Timed-out node counts measure work, not a completed tree. Propagation can strengthen roots with \texttt{Cuts=0}; page 4 separates completed-root sources.
+\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; page 4 identifies sources.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
-\begin{tabular}{@{}llrr@{}}\toprule
-Family & Model & Baseline root gap (\%) & Heuristic root gap (\%)\\\midrule
-S & CFL & 13.72 & 13.67\\
-S & CFL$^+$ & 1.83 & 1.83\\
-S & C & 23.03 & 22.73\\
-S & C$^+$ & 2.13 & 2.13\\
-L & CFL & 6.84 & 6.83\\
-L & CFL$^+$ & 0.44 & 0.44\\
-L & C & 15.21 & 15.21\\
-L & C$^+$ & 0.93 & 0.93\\
+\begin{tabular}{@{}lrr@{}}\toprule
+Model & S root gap, baseline $\to$ heur. (\%) & L root gap, baseline $\to$ heur. (\%)\\\midrule
+CFL & 13.72 $\to$ 13.67 & 6.84 $\to$ 6.83\\
+CFL$^+$ & 1.83 $\to$ 1.83 & 0.44 $\to$ 0.44\\
+C & 23.03 $\to$ 22.73 & 15.21 $\to$ 15.21\\
+C$^+$ & 2.13 $\to$ 2.13 & 0.93 $\to$ 0.93\\
 \bottomrule\end{tabular}\end{center}
 }
 
-\subtopic{Independent heuristic.} For each allowed mode rank sites by
+\subtopic{Branching and start counterexample.} On this case, strong branching uses 79/103 nodes but 53.81/36.65 ms versus baseline: candidate LP work can offset tree savings. Our start $z_H=$58,564.45 (14.70\% above optimum) gives 118 nodes. A feasible start need not shrink the tree; page 6 charges construction.
+
+\subtopic{Independent heuristic.} Rank each allowed mode by
 \[
 a_i=\frac{f_i}{q_i}+\frac{\sum_jd_jc_{ij}}D,\qquad D=\sum_jd_j,
 \]
-open until capacity covers $D$, and repair flows by a fixed-mode transportation LP. Remove unused modules and downgrade feasible large modules; C retains the cheaper small-/large-ranking candidate. No benchmark IP is used. Appendix G reports initial quality and construction costs. A loose start can prune little; page 6 prices construction explicitly.
+open a prefix until capacity covers $D$, then solve its fixed-mode transportation LP. Delete unused modules and downgrade feasible large modules; C keeps the cheaper small-/large-ranking candidate. No benchmark IP is used. Appendix G records quality and cost.
 
 \newpage
 \topic{Part 3d Search focus, discovery and branching direction}
-\subtopic{Prediction.} \texttt{MIPFocus=1} should favor feasible solutions and \texttt{MIPFocus=3} bound progress. They are high-level strategies, not literal DFS/best-first switches [G1]; the other stated controls remain fixed.
+\subtopic{Prediction and mechanism.} Focus 1 favors feasibility and resembles DFS-like dives; focus 3 favors bound progress and resembles best-bound priority (Example 5.3.2 and Exercise 11, \S5.3). These are strategy bundles, not literal node-selection rules [G1]; all other assigned controls remain fixed.
 \begin{center}
 \includegraphics[width=\linewidth]{figures/search_S_detail.pdf}
 \end{center}
-\subtopic{Figure.} S/701/4, CFL and CFL$^+$, native 10-second trials. Solid curves are running best feasible UB; dashed curves are running best valid global LB, against explored nodes. These panels zoom into the root-to-final range; Appendix J shows all four formulations, full ranges, L curves and discovery functions. Raw callbacks retain time and nodes; no UB is fabricated.
+\subtopic{Figure.} S/701/4, CFL and CFL$^+$, ten-second trials. Solid curves are running feasible UB; dashed curves are valid global LB, against explored nodes. These panels zoom into the closing gap: expensive early incumbents lie above the axes. Appendix J shows full ranges for all four formulations, L curves and discovery. Native time/node callbacks are retained.
 
-\subtopic{Matched budget cohorts.} F/O counts are shown separately for the nine-case 10-second grid and the predeclared three-case 120-second subset. Appendix H compares strategies within each budget on identical cases; the 120-second rows are not nine-case averages.
+\subtopic{First feasible, first good, and proven optimal.} S/701/4, CFL; all runs certify $z^*=$51,056.85. Native times are milliseconds; $T_{1\%}=\inf\{t:U(t)\le1.01z^*\}$.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
-\begin{tabular}{@{}llrrr@{}}\toprule
-Budget / planned cases & Model & Baseline F/O & Focus 1 F/O & Focus 3 F/O\\\midrule
-10 s, $n=9$ & CFL & 9/0 & 9/0 & 0/0\\
-10 s, $n=9$ & CFL$^+$ & 4/1 & 9/0 & 0/0\\
-10 s, $n=9$ & C & 9/0 & 9/0 & 0/0\\
-10 s, $n=9$ & C$^+$ & 3/1 & 9/0 & 0/0\\
-120 s, $n=3$ & CFL & 3/1 & 3/1 & 2/1\\
-120 s, $n=3$ & CFL$^+$ & 3/2 & 3/2 & 2/2\\
-120 s, $n=3$ & C & 3/0 & 3/0 & 0/0\\
-120 s, $n=3$ & C$^+$ & 3/2 & 3/2 & 1/1\\
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Setting & First ms & First feasible cost & $T_{1\%}$ ms & Proof ms & Nodes\\\midrule
+Baseline & 10.45 & 51,784.23 & 15.77 & 36.65 & 103\\
+Focus 1 & 6.36 & 183,725.27 & 223.39 & 288.00 & 118\\
+Focus 3 & 13.18 & 51,784.23 & 25.60 & 37.52 & 100\\
 \bottomrule\end{tabular}\end{center}
 }
+Focus 1 finds a solution earlier, but its first solution is much more expensive and its proof is slower. Its faster discovery therefore establishes neither faster quality improvement nor faster proof.
 
-In S, focus 1 finds incumbents earlier in 36/36 pairs but finishes faster in 0/36: early feasibility need not accelerate proof. First-time means condition on a discovered incumbent; discovery plots retain the full cohort denominator:
-\[
-F(t)=\frac1N\sum_{k=1}^{N}\mathbf{1}\{T_k\le t\}.
-\]
-Undiscovered incumbents contribute no jump. Conditional means on different subsets cannot rank methods. Focus trades feasibility, bound progress and per-node effort (Example 5.3.2 and Exercise 11, \S5.3 [H]).
+\subtopic{Heuristic activity.} Despite \texttt{Heuristics=0}, focus-1 logs have \texttt{H} markers in 36/36 S and 36/36 L trials [G3]. Gurobi 14's unmodified \texttt{NoRelTreeHeur=-1} activates NoRel in the tree under focus 1 [G4]. Discovery therefore combines heuristics and search order; H does not name the heuristic (Appendix N).
+
+Across S, focus 1 is earlier in 36/36 first solutions but faster in 0/36 proofs. Discovery curves use $F(t)=N^{-1}\sum_k\mathbf{1}\{T_k\le t\}$, with $N=9$ at ten seconds and $N=3$ at 120 seconds per L formulation. Undiscovered solutions remain in the denominator (Appendix J).
 
 \subtopic{Which child first?} A feasibility dive can try $y_i=0$ when $\bar y_i$ is small and alternative capacity is adequate; try $y_i=1$ when it is near one or closing $i$ destroys capacity feasibility/cheap service. Estimated pseudocost deterioration gives
 \[
@@ -153,25 +143,17 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Prediction and root protocol.} Cuts should strengthen bounds but add LP/separation cost. All sets \texttt{Cuts=2}; Implied sets \texttt{ImpliedCuts=2} with \texttt{Cuts=0} [G1]. Completion requires optimal termination or callback evidence of $\ge1$ explored node. P/A identifies primary 10-second/separate 120-second root-only sources. We retain the last optimal root \texttt{MIPNODE\_OBJBND}, or the root optimum [G2]; partial roots are excluded. A-times never replace primary times.
+\subtopic{Prediction and root protocol.} Cuts strengthen bounds but add LP/separation cost. All sets \texttt{Cuts=2}; Implied sets \texttt{ImpliedCuts=2} with \texttt{Cuts=0}. We record the last \texttt{MIPNODE\_OBJBND} with explored count zero and optimal node status: this is a global bound at that callback, not the current-node objective [G2]. Completion requires optimal termination or evidence of $\ge1$ explored node. P/A identifies primary 10-second/separate root-only 120-second sources; their times remain separate. Partial roots are excluded.
 \[
 \rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
 \rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
                   \frac{z_{\rm root}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
 \]
-Ratios are averaged per instance; zero initial gaps give N/A. Different denominators prevent ranking formulations solely by $\rho$; remaining root gaps are reported. P/A counts sum to nine.
+Ratios are averaged per instance; zero initial gaps give N/A. Different denominators prevent ranking solely by $\rho$; remaining gaps are also shown. These L means each use nine instances; Appendix F includes S and all individual sources.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lllrrrr@{}}\toprule
 Family & Model & Cuts & Root bound & Remain. gap (\%) & Closed (\%) & P/A\\\midrule
-S & CFL & All & 53,671.3 & 1.6 & 79.7 & 9/0\\
-S & CFL & Implied & 53,518.5 & 1.8 & 76.1 & 9/0\\
-S & CFL$^+$ & All & 53,838.8 & 1.2 & 39.4 & 9/0\\
-S & CFL$^+$ & Implied & 53,521.0 & 1.8 & 0.4 & 9/0\\
-S & C & All & 51,369.7 & 1.6 & 92.2 & 9/0\\
-S & C & Implied & 50,943.7 & 2.4 & 88.2 & 9/0\\
-S & C$^+$ & All & 51,691.3 & 1.0 & 49.8 & 9/0\\
-S & C$^+$ & Implied & 51,100.2 & 2.1 & 1.0 & 9/0\\
 L & CFL & All & 232,264.9 & 0.5 & 89.4 & 9/0\\
 L & CFL & Implied & 231,954.6 & 0.6 & 86.1 & 9/0\\
 L & CFL$^+$ & All & 232,512.3 & 0.3 & 33.5 & 0/9\\
@@ -182,6 +164,17 @@ L & C$^+$ & All & 211,731.9 & 0.4 & 47.2 & 0/9\\
 L & C$^+$ & Implied & 210,705.0 & 0.9 & 0.2 & 9/0\\
 \bottomrule\end{tabular}\end{center}
 }
+
+\subtopic{Direct comparison, S/701/4.} The later log row has zero explored nodes but open children. It is a distinct departure observation; Appendix M compares 24 representative callbacks with both logged stages.
+{\small
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Model & Implied: last root CB & Later log BestBd & Linked LP\\\midrule
+CFL & 49,564.63 & 49,566.73 & 49,564.63\\
+C & 48,931.31 & 49,052.08 & 49,431.46\\
+\bottomrule\end{tabular}\end{center}
+}
+CFL's callback matches the linked LP; its departure bound is slightly stronger. C remains below its linked LP under both observations. Matching bounds does not prove identical generated rows.
 
 \subtopic{Independent 10-second search outcomes.} These rows contain only original trials; F/O is out of nine and time is native solver runtime.
 {\small
@@ -204,20 +197,20 @@ On 13 L cases with incumbents in both runs, paired mean gaps are 5.96\% $\to$ 1.
 
 \newpage
 \topic{Part 3f Scaling and the separate long-budget confirmation}
-\subtopic{Design and prediction.} Hold seed 701 and ratio 4 fixed; use $|I|=20,40,60,80,100$, $|J|=5|I|$, four formulations and baseline controls. All 20 scaling trials have 10 seconds. Work should usually rise with size, but generated instances need not be nested or monotonically harder.
+\subtopic{Design and prediction.} Fix seed 701, ratio 4, $|I|=20,40,60,80,100$, $|J|=5|I|$, and baseline controls for four formulations. Preserve the 20 original ten-second trials; a separately predeclared confirmation gives every cell 120 seconds. Work may rise with size without seedwise monotonicity.
 \begin{center}
-\includegraphics[width=\linewidth]{figures/scaling.pdf}
+\includegraphics[width=\linewidth]{figures/scaling120.pdf}
 \end{center}
-Both vertical axes are logarithmic; crosses and daggers mark time limits. Zero nodes would be plotted at one only for the logarithmic axis. Of 20 trials, 9 prove optimality and 1 have no incumbent; Appendix C retains UB/LB/status.
+The figure and table use the new 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in 14/20 new trials versus 9/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}rrrrrr@{}}\toprule
 $|I|$ & $|J|$ & CFL: nodes / s & CFL$^+$ & C & C$^+$\\\midrule
-20 & 100 & 83 / 0.04 & 8 / 0.08 & 645 / 0.21 & 40 / 0.18\\
-40 & 200 & 8,340 / 8.06 & 289 / 2.37 & 10,776 / 10.00$^\dagger$ & 450 / 6.44\\
-60 & 300 & 2,848 / 5.52 & 469 / 9.36 & 5,105 / 10.00$^\dagger$ & 256 / 10.00$^\dagger$\\
-80 & 400 & 2,846 / 10.00$^\dagger$ & 241 / 10.00$^\dagger$ & 3,115 / 10.00$^\dagger$ & 39 / 10.00$^\dagger$\\
-100 & 500 & 1,876 / 10.00$^\dagger$ & 29 / 10.00$^\dagger$ & 1,737 / 10.00$^\dagger$ & 6 / 10.00$^\dagger$\\
+20 & 100 & 83 / 0.08 & 8 / 0.09 & 645 / 0.20 & 40 / 0.15\\
+40 & 200 & 8,340 / 7.53 & 289 / 2.08 & 21,913 / 20.34 & 450 / 5.55\\
+60 & 300 & 2,848 / 5.21 & 469 / 7.98 & 65,424 / 120.00$^\dagger$ & 374 / 16.88\\
+80 & 400 & 43,005 / 120.01$^\dagger$ & 602 / 20.19 & 49,647 / 120.01$^\dagger$ & 389 / 32.26\\
+100 & 500 & 27,297 / 120.02$^\dagger$ & 159 / 18.43 & 35,118 / 120.01$^\dagger$ & 646 / 120.02$^\dagger$\\
 \bottomrule\end{tabular}\end{center}
 }
 
@@ -238,11 +231,11 @@ Implied & 3/1 $\to$ 3/3 & 1/0 $\to$ 3/1 & 3/0 $\to$ 3/1 & 1/0 $\to$ 3/2\\
 \bottomrule\end{tabular}\end{center}
 }
 
-\subtopic{Interpretation.} CFL has $|I||J|+|I|$ variables; C has $|I||J|+2|I|$, and links add $|I||J|$ rows. CFL nodes are 83, 8,340, 2,848 at sizes 20,40,60: work is not monotone. Fewer nodes at a fixed budget can reflect costly LPs; censored times near ten seconds do not show constant complexity. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C mode patterns. Tree nodes represent partial assignments and can discard many vectors by pruning (Theorem 5.3.1); censored searches need not have discarded all remaining vectors. Five sizes cannot establish a growth rate or polynomial complexity (\S5.1.8). The growth prediction remains only partly testable.
+\subtopic{Conclusions and scope.} In S, CFL links reduce mean completed-tree nodes from 141.4 to 54.4 but increase mean native time from 0.042 to 0.088 seconds: stronger relaxations can cost more LP work. Original L has 311/324 limits; the longer strategy evidence covers only three selected cases and still has 61/108 limits. It supports within-cohort comparisons, not universal strategy rankings. Scaling also varies one seed/ratio only; censored work and five sizes cannot identify a complexity rate. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C patterns. Nodes are partial assignments; pruning can discard many patterns, while an interrupted search may leave patterns unresolved (Theorem 5.3.1; \S5.1.8).
 
 \newpage
 \topic{Timing, consistency, reproduction and contributions}
-\subtopic{Cost of the independent start.} Use $T_H+T_{\rm solve}$ and $T_H+T_{\rm first}$ for construction-inclusive solver cost; these exclude common model translation and output handling. Full measured wall fields are separately retained. Each new start is constructed once per case/track/repetition, reused across two formulations, and charged in full for a standalone start trial; amortized cost is explicitly labeled $T_H/2$. Original S construction timings overwritten by its former cache are marked unavailable, not reconstructed.
+\subtopic{Cost of the independent start.} Standalone costs are $T_H+T_{\rm solve}$ and $T_H+T_{\rm first}$; full measured wall costs are separate. Starts are shared across two formulations, but standalone comparisons charge the full $T_H$; amortized fields explicitly charge $T_H/2$. Lost original-S construction times remain unavailable. First-solution columns use milliseconds to preserve short observations.
 
 The table shows medians [Q1,Q3] of $T_H+T_{\rm solve}$ for S/702/4, five \emph{serial} repeats. Appendix I gives all 108 case/model/setting summaries, native timing dispersion and paired ratios. Tiny single-run differences do not establish stable rankings.
 {\small
@@ -257,18 +250,13 @@ C$^+$ & 413.5 [412.1, 422.4] & 571.3 [557.7, 573.7]\\
 }
 For this case, both linked formulations have smaller completed search trees but slower baseline medians (Appendix L): relaxation strength and total LP cost must be assessed together.
 
-\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1271 saved vectors; 9790/9790 consistency checks and 14/14 tests pass. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
+\subtopic{Validation and environment.} The primary grid has 337 certified optima and 311 time limits (111 without incumbent); all 324 S solves are optimal. All 540 repeat trials are certified. Independent NumPy audits cover 1291 saved vectors; 15741/15741 consistency checks and 20/20 tests pass. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. All reference optima are certified by an identified current or supplied run.
 
-Supplement hardware is INTEL(R) XEON(R) PLATINUM 8573C, 9.73 GiB RAM; Python 3.12.16, NumPy 2.3.5, Pyomo 6.11.0, Gurobi 14.0.0. Solver threads=1; repeats run serially, primary/long grids at most two concurrently. Protocols and hardware metadata remain separate. To resume and rebuild:
-\begin{verbatim}
-python run_supplement.py
-python analysis_part3.py
-python -m unittest discover -s tests -v
-python build_report.py
-tectonic Part3_Team7.tex --outdir .
-\end{verbatim}
+Supplement hardware is INTEL(R) XEON(R) PLATINUM 8573C, 9.73 GiB RAM; Python 3.12.16, NumPy 2.3.5, Pyomo 6.11.0, Gurobi 14.0.0. One solver thread is used; timing repeats are serial and other grids use at most two processes. The new scaling metadata are separate. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
+
+\subtopic{Submission scope.} Supplied Parts 1/2 contribute three pages each; their unchanged reports plus this six-page text form a twelve-page combined main report. Part 3's requirement under Responsibility rule (4) remains unaddressed at the team's request; the checklist identifies this item. The Git bundle records this revision's actual history; prior team history was not supplied.
 {\small
-\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; theorem/section numbers follow its references. Supplied Part 1 code and Part 2 certificates are identified in \texttt{reference/}. [G1] Gurobi \emph{Parameter Reference}; [G2] \emph{Callback Codes}. URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib draws figures, Python handles files/tests, LaTeX/Tectonic typeset the report, and PyMuPDF checks PDFs.
+\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; course result numbers follow its references. [G1--G4] Gurobi \emph{Parameters}, \emph{Callback Codes}, \emph{MIP Logging}, and \emph{14.0 Changes}; URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib figures, Python files/tests, LaTeX/Tectonic typesetting, and PyMuPDF PDF checks. Supplied Parts 1/2 reports and code remain unchanged in \texttt{earlier\_parts/}.
 
 \subtopic{Statement of contributions.}
 \textbf{Zitong Yu:} Responsible for Parts 3(a)--(b), including computing and comparing LP integrality gaps across formulations and capacity ratios, constructing a small example to explain the capacity-ratio effect, comparing baseline branch-and-bound runs with primal heuristics, analyzing node counts, runtimes and root gaps using the pruning conditions, and writing the corresponding analysis sections.
@@ -1059,6 +1047,37 @@ Sites & Model & UB & LB & Gap (\%) & Status\\\midrule
 100 & C$^+$ & -- & 204,198.09 & -- & time\_limit\\
 \bottomrule\end{tabular}\end{center}
 }
+\newpage
+\topic{Appendix C continued Uniform 120-second scaling confirmation}
+All 20 cells retain the original generator, seed, ratio, baseline controls and single solver thread. A separate plan predates these runs. Each paired ten-/120-second comparison has the same input hash. Budgets and epochs remain separate; time limits are retained rather than treated as proofs.
+{\footnotesize
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}rlrrrrrrl@{}}\toprule
+Sites & Model & UB & LB & Gap \% & Nodes & Seconds & First ms & Status\\\midrule
+100 & CFL & 219,847.92 & 217,810.09 & 0.93 & 27,297 & 120.015 & 609.00 & time\_limit\\
+100 & CFL$^+$ & 219,295.00 & 219,295.00 & 0.00 & 159 & 18.426 & 10,429.83 & optimal\\
+100 & C & 209,930.17 & 191,689.96 & 8.69 & 35,118 & 120.009 & 870.15 & time\_limit\\
+100 & C$^+$ & 207,530.38 & 204,748.47 & 1.34 & 646 & 120.019 & 24,229.87 & time\_limit\\
+20 & CFL & 59,764.48 & 59,764.48 & 0.00 & 83 & 0.075 & 44.53 & optimal\\
+20 & CFL$^+$ & 59,764.48 & 59,764.48 & 0.00 & 8 & 0.094 & 90.06 & optimal\\
+20 & C & 59,764.48 & 59,764.48 & 0.00 & 645 & 0.200 & 18.96 & optimal\\
+20 & C$^+$ & 59,764.48 & 59,764.48 & 0.00 & 40 & 0.152 & 58.73 & optimal\\
+40 & CFL & 106,009.90 & 106,009.90 & 0.00 & 8,340 & 7.531 & 56.05 & optimal\\
+40 & CFL$^+$ & 106,009.90 & 106,009.90 & 0.00 & 289 & 2.079 & 548.80 & optimal\\
+40 & C & 103,016.27 & 103,016.27 & 0.00 & 21,913 & 20.342 & 79.82 & optimal\\
+40 & C$^+$ & 103,016.27 & 103,016.27 & 0.00 & 450 & 5.547 & 1,497.91 & optimal\\
+60 & CFL & 138,902.14 & 138,902.14 & 0.00 & 2,848 & 5.213 & 188.37 & optimal\\
+60 & CFL$^+$ & 138,902.14 & 138,902.14 & 0.00 & 469 & 7.982 & 2,034.58 & optimal\\
+60 & C & 133,956.20 & 133,288.25 & 0.50 & 65,424 & 120.002 & 223.28 & time\_limit\\
+60 & C$^+$ & 133,956.20 & 133,956.20 & 0.00 & 374 & 16.877 & 6,405.72 & optimal\\
+80 & CFL & 182,946.08 & 182,081.29 & 0.47 & 43,005 & 120.007 & 427.90 & time\_limit\\
+80 & CFL$^+$ & 182,946.08 & 182,946.08 & 0.00 & 602 & 20.189 & 7,086.51 & optimal\\
+80 & C & 173,645.21 & 165,411.65 & 4.74 & 49,647 & 120.008 & 429.52 & time\_limit\\
+80 & C$^+$ & 173,336.60 & 173,336.60 & 0.00 & 389 & 32.263 & 8,947.83 & optimal\\
+\bottomrule\end{tabular}\end{center}
+}
+\begin{center}\includegraphics[width=\linewidth]{figures/scaling.pdf}\end{center}
+The figure above preserves the original ten-second scaling series. The main-text figure uses the new 120-second confirmation.
 The 72 original \texttt{Cuts=2} logs report: Cover, Flow cover, Gomory, Implied bound, Inf proof, Lift-and-project, MIR, Relax-and-lift, RLT, Mixing, Network, StrongCG. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
 
 \newpage
@@ -1101,48 +1120,48 @@ Each block preserves family, track, formulation and budget. F/O means incumbent/
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/9 & 141.4 / 0.042 & 0.010 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Heur .05 & 9 & 9/9 & 133.4 / 0.072 & 0.000 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Most frac. & 9 & 9/9 & 252.9 / 0.068 & 0.011 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Strong & 9 & 9/9 & 100.7 / 0.063 & 0.020 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Own start & 9 & 9/9 & 139.1 / 0.046 & 0.000 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Focus 1 & 9 & 9/9 & 131.2 / 0.260 & 0.006 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Focus 3 & 9 & 9/9 & 130.9 / 0.040 & 0.025 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-All cuts & 9 & 9/9 & 78.7 / 0.232 & 0.185 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Implied & 9 & 9/9 & 84.7 / 0.075 & 0.042 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/9 & 141.4 / 0.042 & 9.53 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Heur .05 & 9 & 9/9 & 133.4 / 0.072 & 0.42 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Most frac. & 9 & 9/9 & 252.9 / 0.068 & 10.55 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Strong & 9 & 9/9 & 100.7 / 0.063 & 20.35 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Own start & 9 & 9/9 & 139.1 / 0.046 & 0.36 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Focus 1 & 9 & 9/9 & 131.2 / 0.260 & 5.82 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Focus 3 & 9 & 9/9 & 130.9 / 0.040 & 24.82 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+All cuts & 9 & 9/9 & 78.7 / 0.232 & 185.42 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Implied & 9 & 9/9 & 84.7 / 0.075 & 41.75 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{primary10, S, CFL$^+$.} Planned $n=9$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/9 & 54.4 / 0.088 & 0.049 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Heur .05 & 9 & 9/9 & 49.6 / 0.122 & 0.001 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Most frac. & 9 & 9/9 & 60.2 / 0.098 & 0.050 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Strong & 9 & 9/9 & 58.8 / 0.118 & 0.065 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Own start & 9 & 9/9 & 52.9 / 0.090 & 0.000 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Focus 1 & 9 & 9/9 & 54.7 / 0.214 & 0.025 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Focus 3 & 9 & 9/9 & 62.2 / 0.137 & 0.121 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-All cuts & 9 & 9/9 & 54.1 / 0.832 & 0.769 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
-Implied & 9 & 9/9 & 54.4 / 0.092 & 0.052 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/9 & 54.4 / 0.088 & 48.63 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Heur .05 & 9 & 9/9 & 49.6 / 0.122 & 0.57 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Most frac. & 9 & 9/9 & 60.2 / 0.098 & 49.73 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Strong & 9 & 9/9 & 58.8 / 0.118 & 65.29 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Own start & 9 & 9/9 & 52.9 / 0.090 & 0.34 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Focus 1 & 9 & 9/9 & 54.7 / 0.214 & 24.89 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Focus 3 & 9 & 9/9 & 62.2 / 0.137 & 120.81 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+All cuts & 9 & 9/9 & 54.1 / 0.832 & 769.18 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
+Implied & 9 & 9/9 & 54.4 / 0.092 & 52.31 (9) & 54,534.9 (9) & 54,534.9 (9) & 0.00 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{primary10, S, C.} Planned $n=9$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/9 & 345.0 / 0.099 & 0.014 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Heur .05 & 9 & 9/9 & 300.1 / 0.155 & 0.000 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Most frac. & 9 & 9/9 & 1,276.6 / 0.332 & 0.018 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Strong & 9 & 9/9 & 316.2 / 0.214 & 0.049 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Own start & 9 & 9/9 & 342.3 / 0.104 & 0.000 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Focus 1 & 9 & 9/9 & 458.9 / 0.470 & 0.007 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Focus 3 & 9 & 9/9 & 284.6 / 0.136 & 0.070 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-All cuts & 9 & 9/9 & 122.4 / 0.337 & 0.236 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Implied & 9 & 9/9 & 124.9 / 0.155 & 0.085 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/9 & 345.0 / 0.099 & 14.11 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Heur .05 & 9 & 9/9 & 300.1 / 0.155 & 0.45 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Most frac. & 9 & 9/9 & 1,276.6 / 0.332 & 17.51 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Strong & 9 & 9/9 & 316.2 / 0.214 & 48.59 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Own start & 9 & 9/9 & 342.3 / 0.104 & 0.39 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Focus 1 & 9 & 9/9 & 458.9 / 0.470 & 6.56 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Focus 3 & 9 & 9/9 & 284.6 / 0.136 & 69.89 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+All cuts & 9 & 9/9 & 122.4 / 0.337 & 235.72 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Implied & 9 & 9/9 & 124.9 / 0.155 & 85.31 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \newpage
@@ -1150,48 +1169,48 @@ Implied & 9 & 9/9 & 124.9 / 0.155 & 0.085 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/9 & 94.6 / 0.203 & 0.098 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Heur .05 & 9 & 9/9 & 67.1 / 0.238 & 0.001 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Most frac. & 9 & 9/9 & 88.4 / 0.182 & 0.069 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Strong & 9 & 9/9 & 80.9 / 0.299 & 0.141 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Own start & 9 & 9/9 & 91.4 / 0.188 & 0.000 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Focus 1 & 9 & 9/9 & 68.1 / 0.422 & 0.030 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Focus 3 & 9 & 9/9 & 62.9 / 0.206 & 0.143 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-All cuts & 9 & 9/9 & 68.3 / 1.069 & 0.950 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
-Implied & 9 & 9/9 & 94.6 / 0.192 & 0.093 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/9 & 94.6 / 0.203 & 98.47 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Heur .05 & 9 & 9/9 & 67.1 / 0.238 & 0.65 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Most frac. & 9 & 9/9 & 88.4 / 0.182 & 69.44 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Strong & 9 & 9/9 & 80.9 / 0.299 & 140.90 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Own start & 9 & 9/9 & 91.4 / 0.188 & 0.39 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Focus 1 & 9 & 9/9 & 68.1 / 0.422 & 30.10 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Focus 3 & 9 & 9/9 & 62.9 / 0.206 & 142.97 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+All cuts & 9 & 9/9 & 68.3 / 1.069 & 949.81 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
+Implied & 9 & 9/9 & 94.6 / 0.192 & 92.56 (9) & 52,213.9 (9) & 52,213.9 (9) & 0.00 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{primary10, L, CFL.} Planned $n=9$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/0 & 2,165.2 / 10.003 & 0.523 (9) & 235,480.3 (9) & 224,771.8 (9) & 5.29 (9)\\
-Heur .05 & 9 & 9/0 & 1,872.6 / 10.003 & 0.006 (9) & 235,641.6 (9) & 224,294.3 (9) & 5.58 (9)\\
-Most frac. & 9 & 9/0 & 2,105.7 / 10.003 & 0.689 (9) & 237,815.5 (9) & 222,490.4 (9) & 7.34 (9)\\
-Strong & 9 & 9/0 & 256.8 / 10.008 & 2.948 (9) & 236,633.8 (9) & 222,730.3 (9) & 6.76 (9)\\
-Own start & 9 & 9/0 & 2,092.6 / 10.004 & 0.003 (9) & 235,277.0 (9) & 224,465.4 (9) & 5.32 (9)\\
-Focus 1 & 9 & 9/0 & 1,187.8 / 10.012 & 0.144 (9) & 235,216.2 (9) & 222,767.1 (9) & 6.10 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/0 & 2,165.2 / 10.003 & 523.16 (9) & 235,480.3 (9) & 224,771.8 (9) & 5.29 (9)\\
+Heur .05 & 9 & 9/0 & 1,872.6 / 10.003 & 5.80 (9) & 235,641.6 (9) & 224,294.3 (9) & 5.58 (9)\\
+Most frac. & 9 & 9/0 & 2,105.7 / 10.003 & 688.65 (9) & 237,815.5 (9) & 222,490.4 (9) & 7.34 (9)\\
+Strong & 9 & 9/0 & 256.8 / 10.008 & 2,947.71 (9) & 236,633.8 (9) & 222,730.3 (9) & 6.76 (9)\\
+Own start & 9 & 9/0 & 2,092.6 / 10.004 & 3.05 (9) & 235,277.0 (9) & 224,465.4 (9) & 5.32 (9)\\
+Focus 1 & 9 & 9/0 & 1,187.8 / 10.012 & 144.38 (9) & 235,216.2 (9) & 222,767.1 (9) & 6.10 (9)\\
 Focus 3 & 9 & 0/0 & 2,607.1 / 10.001 & -- (0) & -- (0) & 228,408.6 (9) & --\\
-All cuts & 9 & 8/3 & 405.2 / 9.063 & 4.270 (8) & 239,853.9 (8) & 232,482.2 (9) & 1.35 (8)\\
-Implied & 9 & 9/2 & 655.9 / 8.901 & 2.728 (9) & 234,305.0 (9) & 232,295.6 (9) & 1.01 (9)\\
+All cuts & 9 & 8/3 & 405.2 / 9.063 & 4,269.95 (8) & 239,853.9 (8) & 232,482.2 (9) & 1.35 (8)\\
+Implied & 9 & 9/2 & 655.9 / 8.901 & 2,728.18 (9) & 234,305.0 (9) & 232,295.6 (9) & 1.01 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{primary10, L, CFL$^+$.} Planned $n=9$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 4/1 & 127.8 / 9.952 & 5.846 (4) & 272,256.7 (4) & 232,414.1 (9) & 0.53 (4)\\
-Heur .05 & 9 & 9/1 & 121.2 / 9.798 & 0.010 (9) & 234,944.7 (9) & 232,524.0 (9) & 1.17 (9)\\
-Most frac. & 9 & 5/0 & 115.6 / 10.002 & 7.282 (5) & 260,233.1 (5) & 232,456.5 (9) & 0.76 (5)\\
-Strong & 9 & 2/1 & 35.7 / 9.991 & 8.303 (2) & 242,959.4 (2) & 232,549.3 (9) & 0.26 (2)\\
-Own start & 9 & 9/0 & 110.0 / 10.004 & 0.005 (9) & 268,616.9 (9) & 232,466.5 (9) & 13.93 (9)\\
-Focus 1 & 9 & 9/0 & 5.4 / 10.064 & 3.952 (9) & 287,564.2 (9) & 232,262.6 (9) & 19.32 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 4/1 & 127.8 / 9.952 & 5,846.30 (4) & 272,256.7 (4) & 232,414.1 (9) & 0.53 (4)\\
+Heur .05 & 9 & 9/1 & 121.2 / 9.798 & 9.52 (9) & 234,944.7 (9) & 232,524.0 (9) & 1.17 (9)\\
+Most frac. & 9 & 5/0 & 115.6 / 10.002 & 7,282.44 (5) & 260,233.1 (5) & 232,456.5 (9) & 0.76 (5)\\
+Strong & 9 & 2/1 & 35.7 / 9.991 & 8,303.15 (2) & 242,959.4 (2) & 232,549.3 (9) & 0.26 (2)\\
+Own start & 9 & 9/0 & 110.0 / 10.004 & 4.81 (9) & 268,616.9 (9) & 232,466.5 (9) & 13.93 (9)\\
+Focus 1 & 9 & 9/0 & 5.4 / 10.064 & 3,951.98 (9) & 287,564.2 (9) & 232,262.6 (9) & 19.32 (9)\\
 Focus 3 & 9 & 0/0 & 49.8 / 10.002 & -- (0) & -- (0) & 232,526.1 (9) & --\\
 All cuts & 9 & 0/0 & 1.0 / 10.069 & -- (0) & -- (0) & 232,427.5 (9) & --\\
-Implied & 9 & 4/0 & 124.1 / 10.003 & 5.715 (4) & 272,187.4 (4) & 232,381.2 (9) & 0.51 (4)\\
+Implied & 9 & 4/0 & 124.1 / 10.003 & 5,714.89 (4) & 272,187.4 (4) & 232,381.2 (9) & 0.51 (4)\\
 \bottomrule\end{tabular}\end{center}
 }
 \newpage
@@ -1199,48 +1218,48 @@ Implied & 9 & 4/0 & 124.1 / 10.003 & 5.715 (4) & 272,187.4 (4) & 232,381.2 (9) &
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 9/0 & 1,994.3 / 10.003 & 0.810 (9) & 221,675.2 (9) & 190,794.5 (9) & 14.61 (9)\\
-Heur .05 & 9 & 9/0 & 1,765.0 / 10.006 & 0.008 (9) & 221,041.0 (9) & 190,824.7 (9) & 14.35 (9)\\
-Most frac. & 9 & 9/0 & 2,155.8 / 10.003 & 0.935 (9) & 226,913.5 (9) & 187,426.0 (9) & 17.98 (9)\\
-Strong & 9 & 5/0 & 212.9 / 10.006 & 6.313 (5) & 229,964.7 (5) & 188,779.5 (9) & 10.58 (5)\\
-Own start & 9 & 9/0 & 2,086.3 / 10.003 & 0.003 (9) & 221,564.6 (9) & 191,272.1 (9) & 14.35 (9)\\
-Focus 1 & 9 & 9/0 & 450.2 / 10.011 & 0.150 (9) & 232,212.7 (9) & 186,761.9 (9) & 20.06 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 9/0 & 1,994.3 / 10.003 & 810.13 (9) & 221,675.2 (9) & 190,794.5 (9) & 14.61 (9)\\
+Heur .05 & 9 & 9/0 & 1,765.0 / 10.006 & 8.35 (9) & 221,041.0 (9) & 190,824.7 (9) & 14.35 (9)\\
+Most frac. & 9 & 9/0 & 2,155.8 / 10.003 & 935.06 (9) & 226,913.5 (9) & 187,426.0 (9) & 17.98 (9)\\
+Strong & 9 & 5/0 & 212.9 / 10.006 & 6,312.54 (5) & 229,964.7 (5) & 188,779.5 (9) & 10.58 (5)\\
+Own start & 9 & 9/0 & 2,086.3 / 10.003 & 3.24 (9) & 221,564.6 (9) & 191,272.1 (9) & 14.35 (9)\\
+Focus 1 & 9 & 9/0 & 450.2 / 10.011 & 149.65 (9) & 232,212.7 (9) & 186,761.9 (9) & 20.06 (9)\\
 Focus 3 & 9 & 0/0 & 1,203.2 / 10.001 & -- (0) & -- (0) & 197,476.2 (9) & --\\
-All cuts & 9 & 5/0 & 263.0 / 10.022 & 5.405 (5) & 228,915.2 (5) & 210,358.2 (9) & 1.78 (5)\\
-Implied & 9 & 9/1 & 875.8 / 9.696 & 0.788 (9) & 223,707.0 (9) & 199,751.3 (9) & 11.17 (9)\\
+All cuts & 9 & 5/0 & 263.0 / 10.022 & 5,405.33 (5) & 228,915.2 (5) & 210,358.2 (9) & 1.78 (5)\\
+Implied & 9 & 9/1 & 875.8 / 9.696 & 788.33 (9) & 223,707.0 (9) & 199,751.3 (9) & 11.17 (9)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{primary10, L, C$^+$.} Planned $n=9$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 9 & 3/1 & 34.8 / 9.936 & 7.035 (3) & 242,105.2 (3) & 210,979.8 (9) & 0.35 (3)\\
-Heur .05 & 9 & 9/1 & 21.2 / 9.576 & 0.019 (9) & 218,032.6 (9) & 210,873.6 (9) & 3.40 (9)\\
-Most frac. & 9 & 2/1 & 31.2 / 9.804 & 6.933 (2) & 236,135.9 (2) & 190,613.1 (9) & 0.29 (2)\\
-Strong & 9 & 1/0 & 8.9 / 10.014 & 7.516 (1) & 242,347.8 (1) & 210,891.5 (9) & 0.56 (1)\\
-Own start & 9 & 9/0 & 25.9 / 10.003 & 0.005 (9) & 264,620.6 (9) & 189,549.8 (9) & 28.10 (9)\\
-Focus 1 & 9 & 9/0 & 2.4 / 10.071 & 5.635 (9) & 367,131.3 (9) & 210,706.0 (9) & 37.65 (9)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 9 & 3/1 & 34.8 / 9.936 & 7,034.60 (3) & 242,105.2 (3) & 210,979.8 (9) & 0.35 (3)\\
+Heur .05 & 9 & 9/1 & 21.2 / 9.576 & 18.78 (9) & 218,032.6 (9) & 210,873.6 (9) & 3.40 (9)\\
+Most frac. & 9 & 2/1 & 31.2 / 9.804 & 6,932.63 (2) & 236,135.9 (2) & 190,613.1 (9) & 0.29 (2)\\
+Strong & 9 & 1/0 & 8.9 / 10.014 & 7,515.65 (1) & 242,347.8 (1) & 210,891.5 (9) & 0.56 (1)\\
+Own start & 9 & 9/0 & 25.9 / 10.003 & 5.10 (9) & 264,620.6 (9) & 189,549.8 (9) & 28.10 (9)\\
+Focus 1 & 9 & 9/0 & 2.4 / 10.071 & 5,635.11 (9) & 367,131.3 (9) & 210,706.0 (9) & 37.65 (9)\\
 Focus 3 & 9 & 0/0 & 16.3 / 10.001 & -- (0) & -- (0) & 211,072.2 (9) & --\\
 All cuts & 9 & 0/0 & 1.0 / 10.046 & -- (0) & -- (0) & 211,083.2 (9) & --\\
-Implied & 9 & 3/1 & 35.4 / 9.925 & 6.963 (3) & 242,105.2 (3) & 211,031.5 (9) & 0.35 (3)\\
+Implied & 9 & 3/1 & 35.4 / 9.925 & 6,962.54 (3) & 242,105.2 (3) & 211,031.5 (9) & 0.35 (3)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{long120, L, CFL.} Planned $n=3$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 3 & 3/1 & 19,633.3 / 90.064 & 0.901 (3) & 236,292.2 (3) & 230,854.1 (3) & 2.77 (3)\\
-Heur .05 & 3 & 3/1 & 18,198.7 / 90.614 & 0.007 (3) & 236,025.6 (3) & 230,719.8 (3) & 2.71 (3)\\
-Most frac. & 3 & 3/0 & 26,586.7 / 120.015 & 0.707 (3) & 236,128.7 (3) & 227,766.5 (3) & 4.25 (3)\\
-Strong & 3 & 3/1 & 3,500.3 / 115.698 & 3.002 (3) & 236,495.1 (3) & 228,051.9 (3) & 4.30 (3)\\
-Own start & 3 & 3/1 & 19,713.3 / 89.514 & 0.003 (3) & 235,986.4 (3) & 230,639.3 (3) & 2.74 (3)\\
-Focus 1 & 3 & 3/1 & 13,282.7 / 112.038 & 0.197 (3) & 235,800.3 (3) & 228,744.5 (3) & 3.59 (3)\\
-Focus 3 & 3 & 2/1 & 23,380.3 / 85.819 & 67.964 (2) & 261,514.3 (2) & 233,121.8 (3) & 0.94 (2)\\
-All cuts & 3 & 3/2 & 1,161.7 / 55.446 & 4.831 (3) & 235,433.7 (3) & 235,150.6 (3) & 0.15 (3)\\
-Implied & 3 & 3/3 & 1,280.3 / 34.471 & 3.106 (3) & 235,409.7 (3) & 235,409.7 (3) & 0.00 (3)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 3 & 3/1 & 19,633.3 / 90.064 & 900.85 (3) & 236,292.2 (3) & 230,854.1 (3) & 2.77 (3)\\
+Heur .05 & 3 & 3/1 & 18,198.7 / 90.614 & 7.13 (3) & 236,025.6 (3) & 230,719.8 (3) & 2.71 (3)\\
+Most frac. & 3 & 3/0 & 26,586.7 / 120.015 & 706.94 (3) & 236,128.7 (3) & 227,766.5 (3) & 4.25 (3)\\
+Strong & 3 & 3/1 & 3,500.3 / 115.698 & 3,001.57 (3) & 236,495.1 (3) & 228,051.9 (3) & 4.30 (3)\\
+Own start & 3 & 3/1 & 19,713.3 / 89.514 & 3.25 (3) & 235,986.4 (3) & 230,639.3 (3) & 2.74 (3)\\
+Focus 1 & 3 & 3/1 & 13,282.7 / 112.038 & 196.66 (3) & 235,800.3 (3) & 228,744.5 (3) & 3.59 (3)\\
+Focus 3 & 3 & 2/1 & 23,380.3 / 85.819 & 67,963.94 (2) & 261,514.3 (2) & 233,121.8 (3) & 0.94 (2)\\
+All cuts & 3 & 3/2 & 1,161.7 / 55.446 & 4,831.17 (3) & 235,433.7 (3) & 235,150.6 (3) & 0.15 (3)\\
+Implied & 3 & 3/3 & 1,280.3 / 34.471 & 3,105.80 (3) & 235,409.7 (3) & 235,409.7 (3) & 0.00 (3)\\
 \bottomrule\end{tabular}\end{center}
 }
 \newpage
@@ -1248,48 +1267,48 @@ Implied & 3 & 3/3 & 1,280.3 / 34.471 & 3.106 (3) & 235,409.7 (3) & 235,409.7 (3)
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 3 & 3/2 & 689.3 / 79.158 & 14.499 (3) & 235,657.7 (3) & 234,997.2 (3) & 0.35 (3)\\
-Heur .05 & 3 & 3/2 & 496.0 / 55.296 & 0.011 (3) & 235,463.4 (3) & 235,013.9 (3) & 0.24 (3)\\
-Most frac. & 3 & 3/2 & 611.3 / 54.457 & 15.544 (3) & 235,437.9 (3) & 235,084.3 (3) & 0.19 (3)\\
-Strong & 3 & 3/2 & 345.0 / 70.675 & 32.154 (3) & 235,898.2 (3) & 234,947.0 (3) & 0.51 (3)\\
-Own start & 3 & 3/2 & 925.7 / 74.451 & 0.005 (3) & 235,437.9 (3) & 234,936.0 (3) & 0.27 (3)\\
-Focus 1 & 3 & 3/2 & 310.3 / 75.754 & 4.147 (3) & 235,984.2 (3) & 234,642.2 (3) & 0.71 (3)\\
-Focus 3 & 3 & 2/2 & 279.3 / 63.525 & 35.280 (2) & 259,811.2 (2) & 235,192.7 (3) & 0.00 (2)\\
-All cuts & 3 & 3/1 & 480.0 / 107.907 & 77.296 (3) & 235,853.1 (3) & 234,821.0 (3) & 0.54 (3)\\
-Implied & 3 & 3/1 & 667.0 / 83.558 & 17.457 (3) & 236,065.8 (3) & 234,894.2 (3) & 0.57 (3)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 3 & 3/2 & 689.3 / 79.158 & 14,498.90 (3) & 235,657.7 (3) & 234,997.2 (3) & 0.35 (3)\\
+Heur .05 & 3 & 3/2 & 496.0 / 55.296 & 10.99 (3) & 235,463.4 (3) & 235,013.9 (3) & 0.24 (3)\\
+Most frac. & 3 & 3/2 & 611.3 / 54.457 & 15,543.94 (3) & 235,437.9 (3) & 235,084.3 (3) & 0.19 (3)\\
+Strong & 3 & 3/2 & 345.0 / 70.675 & 32,153.94 (3) & 235,898.2 (3) & 234,947.0 (3) & 0.51 (3)\\
+Own start & 3 & 3/2 & 925.7 / 74.451 & 5.12 (3) & 235,437.9 (3) & 234,936.0 (3) & 0.27 (3)\\
+Focus 1 & 3 & 3/2 & 310.3 / 75.754 & 4,146.67 (3) & 235,984.2 (3) & 234,642.2 (3) & 0.71 (3)\\
+Focus 3 & 3 & 2/2 & 279.3 / 63.525 & 35,279.77 (2) & 259,811.2 (2) & 235,192.7 (3) & 0.00 (2)\\
+All cuts & 3 & 3/1 & 480.0 / 107.907 & 77,295.86 (3) & 235,853.1 (3) & 234,821.0 (3) & 0.54 (3)\\
+Implied & 3 & 3/1 & 667.0 / 83.558 & 17,456.96 (3) & 236,065.8 (3) & 234,894.2 (3) & 0.57 (3)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{long120, L, C.} Planned $n=3$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 3 & 3/0 & 29,811.7 / 120.008 & 0.850 (3) & 217,674.7 (3) & 201,882.7 (3) & 7.77 (3)\\
-Heur .05 & 3 & 3/0 & 27,430.0 / 120.017 & 0.008 (3) & 214,965.8 (3) & 201,959.1 (3) & 6.55 (3)\\
-Most frac. & 3 & 3/0 & 31,529.0 / 120.003 & 1.028 (3) & 217,343.1 (3) & 194,756.8 (3) & 11.17 (3)\\
-Strong & 3 & 3/0 & 2,594.3 / 120.015 & 7.301 (3) & 217,392.6 (3) & 193,957.5 (3) & 11.57 (3)\\
-Own start & 3 & 3/0 & 31,625.3 / 120.009 & 0.004 (3) & 217,342.0 (3) & 202,059.8 (3) & 7.53 (3)\\
-Focus 1 & 3 & 3/0 & 6,996.0 / 120.085 & 0.212 (3) & 214,349.4 (3) & 195,798.7 (3) & 9.30 (3)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 3 & 3/0 & 29,811.7 / 120.008 & 850.19 (3) & 217,674.7 (3) & 201,882.7 (3) & 7.77 (3)\\
+Heur .05 & 3 & 3/0 & 27,430.0 / 120.017 & 8.35 (3) & 214,965.8 (3) & 201,959.1 (3) & 6.55 (3)\\
+Most frac. & 3 & 3/0 & 31,529.0 / 120.003 & 1,028.47 (3) & 217,343.1 (3) & 194,756.8 (3) & 11.17 (3)\\
+Strong & 3 & 3/0 & 2,594.3 / 120.015 & 7,301.03 (3) & 217,392.6 (3) & 193,957.5 (3) & 11.57 (3)\\
+Own start & 3 & 3/0 & 31,625.3 / 120.009 & 3.77 (3) & 217,342.0 (3) & 202,059.8 (3) & 7.53 (3)\\
+Focus 1 & 3 & 3/0 & 6,996.0 / 120.085 & 211.58 (3) & 214,349.4 (3) & 195,798.7 (3) & 9.30 (3)\\
 Focus 3 & 3 & 0/0 & 14,579.7 / 120.003 & -- (0) & -- (0) & 205,406.4 (3) & --\\
-All cuts & 3 & 3/2 & 767.0 / 66.403 & 11.876 (3) & 217,775.9 (3) & 212,909.3 (3) & 2.44 (3)\\
-Implied & 3 & 3/1 & 5,343.7 / 85.553 & 0.818 (3) & 215,608.4 (3) & 207,452.5 (3) & 4.15 (3)\\
+All cuts & 3 & 3/2 & 767.0 / 66.403 & 11,875.98 (3) & 217,775.9 (3) & 212,909.3 (3) & 2.44 (3)\\
+Implied & 3 & 3/1 & 5,343.7 / 85.553 & 818.44 (3) & 215,608.4 (3) & 207,452.5 (3) & 4.15 (3)\\
 \bottomrule\end{tabular}\end{center}
 }
 \subtopic{long120, L, C$^+$.} Planned $n=3$; F/O are counts, parentheses are valid-observation counts.
 {\small
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Setting & N & F/O & Nodes / s & First s (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
-Baseline & 3 & 3/2 & 387.3 / 62.817 & 30.086 (3) & 213,865.3 (3) & 212,739.9 (3) & 0.60 (3)\\
-Heur .05 & 3 & 3/3 & 345.3 / 66.059 & 0.021 (3) & 213,384.7 (3) & 213,384.7 (3) & 0.00 (3)\\
-Most frac. & 3 & 3/2 & 333.0 / 61.312 & 28.249 (3) & 213,759.8 (3) & 212,768.7 (3) & 0.53 (3)\\
-Strong & 3 & 2/1 & 208.0 / 85.661 & 30.332 (2) & 229,045.0 (2) & 212,224.1 (3) & 1.03 (2)\\
-Own start & 3 & 3/2 & 397.3 / 67.277 & 0.005 (3) & 214,359.5 (3) & 212,815.7 (3) & 0.82 (3)\\
-Focus 1 & 3 & 3/2 & 189.3 / 91.409 & 5.169 (3) & 213,888.2 (3) & 212,436.6 (3) & 0.77 (3)\\
-Focus 3 & 3 & 1/1 & 165.7 / 88.438 & 23.189 (1) & 241,515.5 (1) & 213,095.7 (3) & 0.00 (1)\\
-All cuts & 3 & 2/2 & 306.7 / 91.470 & 34.740 (2) & 227,122.6 (2) & 212,952.6 (3) & 0.00 (2)\\
-Implied & 3 & 3/2 & 389.3 / 61.098 & 28.308 (3) & 213,865.3 (3) & 212,740.6 (3) & 0.60 (3)\\
+Setting & N & F/O & Nodes / s & First ms (n) & UB (n) & LB (n) & Gap \% (n)\\\midrule
+Baseline & 3 & 3/2 & 387.3 / 62.817 & 30,086.31 (3) & 213,865.3 (3) & 212,739.9 (3) & 0.60 (3)\\
+Heur .05 & 3 & 3/3 & 345.3 / 66.059 & 20.64 (3) & 213,384.7 (3) & 213,384.7 (3) & 0.00 (3)\\
+Most frac. & 3 & 3/2 & 333.0 / 61.312 & 28,248.78 (3) & 213,759.8 (3) & 212,768.7 (3) & 0.53 (3)\\
+Strong & 3 & 2/1 & 208.0 / 85.661 & 30,331.97 (2) & 229,045.0 (2) & 212,224.1 (3) & 1.03 (2)\\
+Own start & 3 & 3/2 & 397.3 / 67.277 & 5.01 (3) & 214,359.5 (3) & 212,815.7 (3) & 0.82 (3)\\
+Focus 1 & 3 & 3/2 & 189.3 / 91.409 & 5,168.86 (3) & 213,888.2 (3) & 212,436.6 (3) & 0.77 (3)\\
+Focus 3 & 3 & 1/1 & 165.7 / 88.438 & 23,189.01 (1) & 241,515.5 (1) & 213,095.7 (3) & 0.00 (1)\\
+All cuts & 3 & 2/2 & 306.7 / 91.470 & 34,739.71 (2) & 227,122.6 (2) & 212,952.6 (3) & 0.00 (2)\\
+Implied & 3 & 3/2 & 389.3 / 61.098 & 28,307.59 (3) & 213,865.3 (3) & 212,740.6 (3) & 0.60 (3)\\
 \bottomrule\end{tabular}\end{center}
 }
 
@@ -1604,42 +1623,42 @@ S/703/8 & C$^+$ & Implied & 48,964.1 & 48,965.0 & 0.3 & 0.6 & P10\\
 
 \newpage
 \topic{Appendix G Heuristic quality and construction-inclusive timing}
-$z_H$ is the independent initial solution cost. Its true relative optimality gap lies in $[z_H/U-1,z_H/L-1]$; intervals are not replaced by an incumbent-based exact optimum. All times below are seconds, averaged over the stated block. Construction-inclusive fields use only observations with a retained construction time; their valid counts are shown. Native first times exclude model construction.
+$z_H$ is the independent initial solution cost. Its true relative optimality gap lies in $[z_H/U-1,z_H/L-1]$; an unproved incumbent is not an exact optimum. Entries are block means. Headers state the units: construction/solve costs are seconds; native first and construction-plus-native-first costs are milliseconds. Construction-inclusive fields use only retained construction times, with their valid counts. Native first times exclude construction.
 {\footnotesize
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}lllrrrrrrr@{}}\toprule
-Series & F & Model & n & $z_H$ & Gap \% & $T_H$ (n) & First & $T_H+$first & $T_H+$solve\\\midrule
-10 s & S & CFL & 9 & 60,556.0 & 11.1 & -- (0) & 0.000 & -- & --\\
-10 s & S & CFL$^+$ & 9 & 60,556.0 & 11.1 & 0.043 (9) & 0.000 & 0.043 & 0.133\\
-10 s & S & C & 9 & 57,695.5 & 10.5 & -- (0) & 0.000 & -- & --\\
-10 s & S & C$^+$ & 9 & 57,695.5 & 10.5 & 0.112 (9) & 0.000 & 0.113 & 0.301\\
-10 s & L & CFL & 9 & 276,749.7 & 20.3 & 1.321 (9) & 0.003 & 1.324 & 11.325\\
-10 s & L & CFL$^+$ & 9 & 276,749.7 & 20.3 & 1.321 (9) & 0.005 & 1.326 & 11.325\\
-10 s & L & C & 9 & 264,620.6 & 25.0 & 3.487 (9) & 0.003 & 3.490 & 13.490\\
-10 s & L & C$^+$ & 9 & 264,620.6 & 25.0 & 3.487 (9) & 0.005 & 3.492 & 13.490\\
-120 s & L & CFL & 3 & 278,283.3 & 19.9 & 2.499 (3) & 0.003 & 2.503 & 92.013\\
-120 s & L & CFL$^+$ & 3 & 278,283.3 & 19.9 & 2.499 (3) & 0.005 & 2.505 & 76.950\\
-120 s & L & C & 3 & 269,499.0 & 26.9 & 5.246 (3) & 0.004 & 5.250 & 125.255\\
-120 s & L & C$^+$ & 3 & 269,499.0 & 26.9 & 5.246 (3) & 0.005 & 5.251 & 72.523\\
-serial S & S & CFL & 15 & 59,965.4 & 12.0 & 0.048 (15) & 0.000 & 0.048 & 0.086\\
-serial S & S & CFL$^+$ & 15 & 59,965.4 & 12.0 & 0.048 (15) & 0.000 & 0.048 & 0.128\\
-serial S & S & C & 15 & 57,470.5 & 11.4 & 0.096 (15) & 0.000 & 0.097 & 0.198\\
-serial S & S & C$^+$ & 15 & 57,470.5 & 11.4 & 0.096 (15) & 0.001 & 0.097 & 0.314\\
+Series & F & Model & n & $z_H$ & Gap \% & $T_H$ s (n) & First ms & $T_H+$first ms & $T_H+$solve s\\\midrule
+10 s & S & CFL & 9 & 60,556.0 & 11.1 & -- (0) & 0.36 & -- & --\\
+10 s & S & CFL$^+$ & 9 & 60,556.0 & 11.1 & 0.043 (9) & 0.34 & 43.29 & 0.133\\
+10 s & S & C & 9 & 57,695.5 & 10.5 & -- (0) & 0.39 & -- & --\\
+10 s & S & C$^+$ & 9 & 57,695.5 & 10.5 & 0.112 (9) & 0.39 & 112.65 & 0.301\\
+10 s & L & CFL & 9 & 276,749.7 & 20.3 & 1.321 (9) & 3.05 & 1,324.18 & 11.325\\
+10 s & L & CFL$^+$ & 9 & 276,749.7 & 20.3 & 1.321 (9) & 4.81 & 1,325.94 & 11.325\\
+10 s & L & C & 9 & 264,620.6 & 25.0 & 3.487 (9) & 3.24 & 3,490.45 & 13.490\\
+10 s & L & C$^+$ & 9 & 264,620.6 & 25.0 & 3.487 (9) & 5.10 & 3,492.31 & 13.490\\
+120 s & L & CFL & 3 & 278,283.3 & 19.9 & 2.499 (3) & 3.25 & 2,502.74 & 92.013\\
+120 s & L & CFL$^+$ & 3 & 278,283.3 & 19.9 & 2.499 (3) & 5.12 & 2,504.62 & 76.950\\
+120 s & L & C & 3 & 269,499.0 & 26.9 & 5.246 (3) & 3.77 & 5,249.80 & 125.255\\
+120 s & L & C$^+$ & 3 & 269,499.0 & 26.9 & 5.246 (3) & 5.01 & 5,251.04 & 72.523\\
+serial S & S & CFL & 15 & 59,965.4 & 12.0 & 0.048 (15) & 0.35 & 47.89 & 0.086\\
+serial S & S & CFL$^+$ & 15 & 59,965.4 & 12.0 & 0.048 (15) & 0.38 & 47.91 & 0.128\\
+serial S & S & C & 15 & 57,470.5 & 11.4 & 0.096 (15) & 0.30 & 96.62 & 0.198\\
+serial S & S & C$^+$ & 15 & 57,470.5 & 11.4 & 0.096 (15) & 0.66 & 96.98 & 0.314\\
 \bottomrule\end{tabular}\end{center}
 }
-New-series measured wall accounting follows (seconds); baseline wall costs use the same cases and repetitions. Wall totals cover the full solve call, including setup, solution loading, audits and evidence output, unlike the native-plus-construction comparison. First-incumbent wall times end at the first solution callback.
+New-series wall costs below are seconds; the native-first column is milliseconds. Baseline uses the same cases/repetitions. Wall totals cover the full solve call, including setup, solution loading, audits and evidence output. First-incumbent wall times end at the first solution callback.
 {\footnotesize
 \begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
 \begin{tabular}{@{}llrrrrrr@{}}\toprule
-Series & Model & n & $T_H$ & Native first & $T_H+$wall first (n) & $T_H+$wall solve & Base wall solve\\\midrule
-serial S & CFL & 15 & 0.048 & 0.000 & 0.080 (15) & 0.130 & 0.096\\
-serial S & CFL$^+$ & 15 & 0.048 & 0.000 & 0.127 (15) & 0.220 & 0.194\\
-serial S & C & 15 & 0.096 & 0.000 & 0.133 (15) & 0.250 & 0.154\\
-serial S & C$^+$ & 15 & 0.096 & 0.001 & 0.209 (15) & 0.439 & 0.348\\
-120 s & CFL & 3 & 2.499 & 0.003 & 3.614 (3) & 93.735 & 92.817\\
-120 s & CFL$^+$ & 3 & 2.499 & 0.005 & 5.282 (3) & 80.256 & 83.767\\
-120 s & C & 3 & 5.246 & 0.004 & 6.471 (3) & 127.242 & 122.503\\
-120 s & C$^+$ & 3 & 5.246 & 0.005 & 8.757 (3) & 76.644 & 69.680\\
+Series & Model & n & $T_H$ s & Native first ms & $T_H+$wall first s (n) & $T_H+$wall solve s & Base wall solve s\\\midrule
+serial S & CFL & 15 & 0.048 & 0.35 & 0.080 (15) & 0.130 & 0.096\\
+serial S & CFL$^+$ & 15 & 0.048 & 0.38 & 0.127 (15) & 0.220 & 0.194\\
+serial S & C & 15 & 0.096 & 0.30 & 0.133 (15) & 0.250 & 0.154\\
+serial S & C$^+$ & 15 & 0.096 & 0.66 & 0.209 (15) & 0.439 & 0.348\\
+120 s & CFL & 3 & 2.499 & 3.25 & 3.614 (3) & 93.735 & 92.817\\
+120 s & CFL$^+$ & 3 & 2.499 & 5.12 & 5.282 (3) & 80.256 & 83.767\\
+120 s & C & 3 & 5.246 & 3.77 & 6.471 (3) & 127.242 & 122.503\\
+120 s & C$^+$ & 3 & 5.246 & 5.01 & 8.757 (3) & 76.644 & 69.680\\
 \bottomrule\end{tabular}\end{center}
 }
 The original S runner reconstructed a start before each formulation and overwrote the first construction's timing in its shared cache. Those original-form timing fields are unavailable; the final linked-form cache time is retained. Newly measured repeats and the 120-second grid construct once per case/track and share across two formulations. Standalone cost charges the full $T_H$, while explicitly amortized fields charge $T_H/2$. \texttt{heuristic\_accounting.csv} retains per-run cost, construction, native/clock first time, native-plus-construction and measured wall-plus-construction. Wall measurements also include translation/output setup; baseline model exports are identified and are not used for native timing rankings.
@@ -2100,7 +2119,7 @@ The quotations below are the unchanged predictions recorded before the original 
 
 \subtopic{Part 3d. Preserved prediction.} MIPFocus=1 should tend toward earlier feasible solutions, whereas MIPFocus=3 should tend toward faster bound progress; neither is literally a depth-first/best-first switch.
 
-\emph{Evaluation.} Focus 1 earlier-first wins in S are CFL 9/9, CFL$^+$ 9/9, C 9/9, C$^+$ 9/9. Focus 3 has F/O=0/0 out of 36 at ten seconds and 5/4 out of 12 at 120 seconds. At the longer fixed budget its final LB exceeds matched baseline in CFL 2/3, CFL$^+$ 1/3, C 3/3, C$^+$ 1/3. This tests bound quality at the observed budget, not a literal best-first switch or guaranteed dominance.
+\emph{Evaluation.} Focus 1 earlier-first wins in S are CFL 9/9, CFL$^+$ 9/9, C 9/9, C$^+$ 9/9. Focus 3 has F/O=0/0 out of 36 at ten seconds and 5/4 out of 12 at 120 seconds. At the longer fixed budget its final LB exceeds matched baseline in CFL 2/3, CFL$^+$ 1/3, C 3/3, C$^+$ 1/3. Its H markers and automatic NoRel tree activity mean the effect includes heuristics; it is not a node-selection-only experiment. No literal best-first switch or dominance is claimed.
 
 \subtopic{Part 3e. Preserved prediction.} Aggressive cuts should improve root bounds and often reduce nodes, but separation and larger LPs may increase time. Implied bounds may recover opening links, without guaranteeing equality to the strengthened LP. Cover/flow-cover cuts may be relevant to capacity rows.
 
@@ -2108,7 +2127,7 @@ The quotations below are the unchanged predictions recorded before the original 
 
 \subtopic{Part 3f. Preserved prediction.} Work should usually grow with size but need not be monotone on these random instances. B\&B should examine far fewer nodes than enumeration's 2\textasciicircum{}m patterns. Limits censor observations.
 
-\emph{Evaluation.} Only 9 of 20 scaling searches finish, and recorded nodes are nonmonotone. Completed searches demonstrate pruning relative to full pattern enumeration. Timed-out searches show processed work only. The original prediction mentions binary CFL enumeration; modular C requires $3^{|I|}$ patterns. Neither the five sizes nor the censored times identify a complexity growth rate.
+\emph{Evaluation.} At ten seconds 9/20 scaling searches finish; the separate 120-second confirmation finishes 14/20. Recorded nodes are nonmonotone. Completed searches demonstrate pruning relative to full pattern enumeration. Timed-out searches show processed work only. The original prediction mentions binary CFL enumeration; modular C requires $3^{|I|}$ patterns. Neither the five sizes nor the censored times identify a complexity growth rate.
 \newpage
 \topic{Appendix L Matched formulation comparisons}
 Each original/linked pair has the same family, instance, solver setting, budget and, for serial timing, repetition. The following tables use baseline settings; the CSV retains all nine settings. F/O counts include all matched pairs. Work means and linked-model node/time wins use only pairs where both formulations prove optimality.
@@ -2143,5 +2162,80 @@ Serial S & C & 15 & 373.0 $\to$ 95.7 & 0.098 $\to$ 0.190 & 3,553 $\to$ 5,212\\
 Reported simplex iterations and total solver times measure overall LP/search work, including root processing. They do not isolate the cost of one node LP. Links add $|I||J|$ rows and can increase LP cost while improving bounds and reducing the tree; the paired data support only the observed total-cost tradeoff. Serial S comparisons control concurrent solver jobs; larger-grid native times remain separately labeled.
 
 \subtopic{Numerical tolerances.} Saved primal vectors are independently reconstructed using the immutable generator. Primal row residuals use tolerance $10^{-5}$; objective/bound cross-checks use $10^{-4}$. Original failures, missing solutions, soft-limit overruns and partial-root measurements remain in their native records. Tolerances are numerical checks, not a replacement for a solver optimality status or a certified interval.
+
+\newpage
+\topic{Appendix M Callback and root-log audit}
+\texttt{MIPNODE\_OBJBND} is the current best global objective bound. It is not the objective of the current-node relaxation; retrieving that solution would require \texttt{MIPNODE\_REL} [G2]. Our root measurement is the last optimal-node callback with explored count zero, retained only when the run subsequently certifies passage beyond the root or solves optimally. Its value is never replaced by a final multi-node bound.
+
+Logs print snapshots. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All 24 selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
+{\footnotesize
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lllrrrl@{}}\toprule
+Case & Model & Setting & Last root CB & Log C: 0/0 & Log D: 0/open & Match\\\midrule
+L/701/4 & CFL & All cuts & 218,948.5367 & 218948.537 & 218948.632 & C\\
+L/701/4 & CFL & Baseline & 210,144.9645 & 209859.407 & 210144.965 & D\\
+L/701/4 & CFL & Implied & 218,826.6710 & 218826.671 & 218831.286 & C\\
+L/701/4 & CFL$^+$ & All cuts & 219,009.2172 & 219009.217 & 219009.339 & C\\
+L/701/4 & CFL$^+$ & Baseline & 218,827.4511 & 218827.451 & 218827.451 & B\\
+L/701/4 & CFL$^+$ & Implied & 218,827.4511 & 218827.451 & 218827.451 & B\\
+L/701/4 & C & All cuts & 204,016.8444 & 204016.418 & 204016.844 & D\\
+L/701/4 & C & Baseline & 176,345.1839 & 176345.184 & 176345.184 & B\\
+L/701/4 & C & Implied & 176,345.1839 & 176345.184 & 176345.184 & B\\
+L/701/4 & C$^+$ & All cuts & 204,658.4058 & 204658.406 & 204658.410 & C\\
+L/701/4 & C$^+$ & Baseline & 204,094.3347 & 204093.648 & 204094.335 & D\\
+L/701/4 & C$^+$ & Implied & 204,094.3347 & 204093.648 & 204094.335 & D\\
+S/701/4 & CFL & All cuts & 49,690.4836 & 49690.4836 & 49692.0287 & C\\
+S/701/4 & CFL & Baseline & 43,915.9817 & 43877.0247 & 43915.9817 & D\\
+S/701/4 & CFL & Implied & 49,564.6295 & 49564.6295 & 49566.7294 & C\\
+S/701/4 & CFL$^+$ & All cuts & 50,004.4466 & 50004.4466 & 50004.4908 & C\\
+S/701/4 & CFL$^+$ & Baseline & 49,564.6772 & 49564.6772 & 49564.6772 & B\\
+S/701/4 & CFL$^+$ & Implied & 49,564.6772 & 49564.6772 & 49564.6772 & B\\
+S/701/4 & C & All cuts & 49,437.7043 & 49437.7043 & 49445.5433 & C\\
+S/701/4 & C & Baseline & 38,249.7774 & 38249.7774 & 38249.7774 & B\\
+S/701/4 & C & Implied & 48,931.3096 & 48931.3096 & 49052.0829 & C\\
+S/701/4 & C$^+$ & All cuts & 49,839.9879 & 49839.9879 & 49839.9879 & B\\
+S/701/4 & C$^+$ & Baseline & 49,441.6414 & 49441.6414 & 49441.6414 & B\\
+S/701/4 & C$^+$ & Implied & 49,441.6414 & 49441.6414 & 49441.6414 & B\\
+\bottomrule\end{tabular}\end{center}
+}
+The retained S/701/4 implied-cut callbacks give 49,564.63 (CFL) and 48,931.31 (C), while their departure log bounds are 49,566.73 and 49,052.08. The numerical distinction is retained and explains why choosing a different zero-explored row changes the reported observation. No original callback value or log was overwritten.
+
+\newpage
+\topic{Appendix N Search mechanisms and first-solution quality}
+Each cell below counts actual focus-1 logs. H means a solution was found by a solver heuristic [G3]; the marker does not name the heuristic. In Gurobi 14, automatic \texttt{NoRelTreeHeur=-1} enables the NoRel tree heuristic with focus 1 [G4]. The explicit \texttt{Heuristics=0} control was retained. We interpret discovery changes as an overall-strategy effect, without claiming a clean node-selection-only experiment or identifying every H solution as NoRel.
+{\small
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lllrrrr@{}}\toprule
+Budget & Family & Model & n & Logs with H & Initial heuristic message & Heuristics\\\midrule
+10 s & S & CFL & 9 & 9 & 0 & 0\\
+10 s & S & CFL$^+$ & 9 & 9 & 0 & 0\\
+10 s & S & C & 9 & 9 & 0 & 0\\
+10 s & S & C$^+$ & 9 & 9 & 0 & 0\\
+10 s & L & CFL & 9 & 9 & 0 & 0\\
+10 s & L & CFL$^+$ & 9 & 9 & 0 & 0\\
+10 s & L & C & 9 & 9 & 0 & 0\\
+10 s & L & C$^+$ & 9 & 9 & 0 & 0\\
+120 s & L & CFL & 3 & 3 & 0 & 0\\
+120 s & L & CFL$^+$ & 3 & 3 & 0 & 0\\
+120 s & L & C & 3 & 3 & 0 & 0\\
+120 s & L & C$^+$ & 3 & 3 & 0 & 0\\
+\bottomrule\end{tabular}\end{center}
+}
+The budget cohorts remain separate:
+{\small
+\begin{center}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Budget / planned cases & Model & Baseline F/O & Focus 1 F/O & Focus 3 F/O\\\midrule
+10 s, $n=9$ & CFL & 9/0 & 9/0 & 0/0\\
+10 s, $n=9$ & CFL$^+$ & 4/1 & 9/0 & 0/0\\
+10 s, $n=9$ & C & 9/0 & 9/0 & 0/0\\
+10 s, $n=9$ & C$^+$ & 3/1 & 9/0 & 0/0\\
+120 s, $n=3$ & CFL & 3/1 & 3/1 & 2/1\\
+120 s, $n=3$ & CFL$^+$ & 3/2 & 3/2 & 2/2\\
+120 s, $n=3$ & C & 3/0 & 3/0 & 0/0\\
+120 s, $n=3$ & C$^+$ & 3/2 & 3/2 & 1/1\\
+\bottomrule\end{tabular}\end{center}
+}
+The first feasible objective need not be close to the optimum. \texttt{all\_trials.csv} retains native first time/cost, final bounds and proof status; historical first costs are reconstructed from matching first solution callbacks. $T_{1\%}$ is an additional descriptive metric using the certified optimum only after the solve; it is never supplied to the algorithm. If no saved observation reaches the threshold, the field remains missing rather than zero. Timing tables use milliseconds with small-value protection; construction and native costs remain separate.
 \fi
 \end{document}

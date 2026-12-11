@@ -166,6 +166,16 @@ def enrich(raw,path,protocol,family,seed,ratio,refs):
          solver_gap=(obj-bound)/abs(obj) if obj is not None and bound is not None else None,
          primal_gap_lower=max(0.,obj/upper-1) if obj is not None else None,
          primal_gap_upper=max(0.,obj/lower-1) if obj is not None else None)
+    first_obj=raw.get('first_incumbent_objective')
+    if first_obj is None:
+        first_obj=next((e['incumbent'] for e in raw.get('trace',[]) if e['event']=='solution' and e.get('incumbent') is not None),None)
+    row.update(first_incumbent_objective=first_obj,
+        first_primal_gap_lower=max(0.,first_obj/upper-1) if first_obj is not None else None,
+        first_primal_gap_upper=max(0.,first_obj/lower-1) if first_obj is not None else None)
+    good_times=[e['seconds'] for e in raw.get('trace',[]) if e.get('incumbent') is not None
+                and e['incumbent']<=1.01*upper+1e-8] if ref['ip_proven'] else []
+    row['first_one_percent_seconds']=min(good_times) if good_times else None
+    row['quality_threshold_uses_certified_optimum']=ref['ip_proven']
     row['dual_gap_lower'],row['dual_gap_upper']=gap_interval(bound,lower,upper) if bound is not None else (None,None)
     row.update(accounting(row,raw))
     row['repetition']=raw.get('repetition')
@@ -238,6 +248,22 @@ def repeated_statistics(rows):
     return result
 
 
+def scaling_confirmation():
+    rows=[]
+    for p in sorted((ROOT/'supplement_scaling120/results').glob('*/*/baseline.json')):
+        raw=read(p)
+        if raw.get('experiment')!='scaling120':continue
+        _,mm,nn,ss,rr=p.parent.parent.name.split('_')
+        obj=raw.get('objective');bound=raw.get('bound')
+        rows.append({k:raw.get(k) for k in ['status','optimal','objective','bound','seconds','nodes',
+             'num_vars','num_constraints','first_incumbent_seconds','iterations','root_bound']}|
+             dict(sites=int(mm[1:]),customers=int(nn[1:]),seed=int(ss[1:]),ratio=int(rr[1:]),
+                  protocol='scaling120',track=raw['track'],strong=raw['strong'],time_limit=raw['settings']['TimeLimit'],
+                  file=str(p.relative_to(ROOT)),solver_gap=(obj-bound)/abs(obj) if obj is not None and bound is not None else None,
+                  data_sha256=raw['data_sha256']))
+    return rows
+
+
 def analyze():
     gaps,primary,scaling,checks=collect()
     refs={(r['family'],r['seed'],r['ratio'],r['track']):r for r in gaps}
@@ -252,6 +278,9 @@ def analyze():
                 pairs.append(dict(protocol=protocol,family=fam,track=track,strong=strong,variant=tag)|
                              paired_metrics([r for r in a if r['variant']==tag],b))
     roots=completed_roots(rows);repeat_stats=repeated_statistics(repeats)
+    scaling120=scaling_confirmation()
+    from audit_solver_logs import audit as log_audit
+    markers,root_log_checks=log_audit(ROOT,rows,roots)
     model_pairs=formulation_comparisons(rows+repeats)
     start_rows=[r for r in rows+repeats if r['variant']=='mip_start']
     dest=ROOT/'results'
@@ -259,6 +288,9 @@ def analyze():
                       ('heuristic_accounting',start_rows),('repeated_trials',repeats),('repeat_statistics',repeat_stats),
                       ('formulation_comparisons',model_pairs)]:
         write_csv(dest/f'{name}.csv',data)
+    write_csv(dest/'scaling120.csv',scaling120)
+    write_csv(dest/'log_marker_audit.csv',markers)
+    write_csv(dest/'root_log_audit.csv',root_log_checks)
     extra_checks=[]
     for r in rows+repeats:
         if r['protocol']=='primary10':continue
@@ -283,6 +315,36 @@ def analyze():
     if original_predictions.exists():
         extra_checks.append(dict(check='Original pre-grid predictions unchanged',case='predictions.json',
              passed=(ROOT/'predictions.json').read_bytes()==original_predictions.read_bytes()))
+    for r in scaling120:
+        raw=read(ROOT/r['file']);case=r['file']
+        old=next(x for x in scaling if (x['sites'],x['track'],x['strong'])==(r['sites'],r['track'],r['strong']))
+        oldpath=ROOT/'results'/Path(r['file']).parent.parent.name/Path(r['file']).parent.name/'baseline.json'
+        oldraw=read(oldpath)
+        extra_checks.extend([
+            dict(check='Scaling confirmation same input and prescribed controls',case=case,
+                passed=r['data_sha256']==oldraw['data_sha256'] and r['time_limit']==120
+                       and all(raw['settings'][k]==v for k,v in BASE.items())),
+            dict(check='Scaling confirmation feasible incumbent or honest censoring',case=case,
+                passed=raw.get('checks',{}).get('passed',False) if r['objective'] is not None else not r['optimal']),
+            dict(check='Scaling confirmation cross-budget bounds compatible',case=case,
+                passed=(r['objective'] is None or old['bound'] is None or old['bound']<=r['objective']+1e-4)
+                       and (old['objective'] is None or r['bound'] is None or r['bound']<=old['objective']+1e-4))])
+        if old['optimal'] and r['optimal']:
+            extra_checks.append(dict(check='Scaling certified optima agree across budgets',case=case,
+                passed=abs(old['objective']-r['objective'])<=1e-4))
+    scaleplan=ROOT/'supplement_scaling120/plan.json'
+    if scaleplan.exists():
+        import hashlib
+        for rel,h in read(scaleplan).get('existing_evidence_sha256',{}).items():
+            extra_checks.append(dict(check='Version-3 numerical evidence preserved byte for byte',case=rel,
+                passed=hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==h))
+    for r in root_log_checks:
+        raw=read(ROOT/r['source_file']);samples=raw.get('root_samples',[])
+        extra_checks.append(dict(check='Representative root measurement matches retained callback or root proof',case=r['source_file'],
+            passed=(abs(raw['root_bound']-samples[-1]['bound'])<=1e-7 if samples else
+                    raw['optimal'] and raw['nodes']<=1 and abs(raw['root_bound']-raw['bound'])<=1e-7)))
+        extra_checks.append(dict(check='Representative root callback matches an identified adjacent log state',case=r['source_file'],
+            passed=r['matches_cut_stage_display'] or r['matches_departure_display']))
     allchecks=checks+extra_checks
     write_csv(dest/'consistency_checks.csv',allchecks)
     coverage=read(dest/'coverage.json')
@@ -290,12 +352,17 @@ def analyze():
         long120_optimal=sum(r['protocol']=='long120' and r['optimal'] for r in rows),
         long120_feasible=sum(r['protocol']=='long120' and r['objective'] is not None for r in rows),
         repeated_runs=len(repeats),repeated_optimal=sum(r['optimal'] for r in repeats),
+        scaling120_measured=len(scaling120),scaling120_optimal=sum(r['optimal'] for r in scaling120),
+        scaling120_feasible=sum(r['objective'] is not None for r in scaling120),
+        scaling120_limited=sum(r['status']=='time_limit' for r in scaling120),
+        root_log_comparisons=len(root_log_checks),
         checks=len(allchecks),checks_passed=sum(r['passed'] for r in allchecks),
         audited_vectors=sum(r['check']=='Independent saved-vector feasibility and cost audit' for r in checks))
     (dest/'coverage.json').write_text(json.dumps(coverage,indent=2)+'\n')
     print(json.dumps(coverage,indent=2))
     return dict(gaps=gaps,rows=rows,repeats=repeats,summary=summary,pairs=pairs,roots=roots,model_pairs=model_pairs,
-                repeat_stats=repeat_stats,scaling=scaling,checks=allchecks,coverage=coverage)
+                repeat_stats=repeat_stats,scaling=scaling,scaling120=scaling120,markers=markers,
+                root_log_checks=root_log_checks,checks=allchecks,coverage=coverage)
 
 
 if __name__=='__main__':analyze()

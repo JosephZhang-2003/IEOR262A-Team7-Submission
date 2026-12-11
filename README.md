@@ -4,6 +4,13 @@ The report uses the submitted Parts 1/2's English monochrome LaTeX style.
 The main text is at most six pages; detailed numerical evidence follows
 in appendices. Original experimental observations are preserved.
 
+This revision addresses the review's mechanism and evidence questions:
+first-feasible cost versus proof time; solver-heuristic activity under
+MIPFocus=1; direct implied-cut/linked-LP comparisons; event-specific
+root/log verification; and millisecond first-incumbent displays.
+The only new optimization series is the twenty-cell scaling grid at
+120 seconds. The L strategy cohort remains three cases (108 trials).
+
 ## Separate experimental series
 
 1. Original primary grid: 648 ten-second MIP trials, 72 certified initial
@@ -19,6 +26,11 @@ in appendices. Original experimental observations are preserved.
 5. Serial timing repetitions: the corresponding three S instances,
    five repetitions of all four formulations and nine settings: 540 MIPs.
    Each has ten seconds; the five fresh repetitions run serially.
+6. New scaling confirmation: all twenty original size/model cells,
+   with a uniform 120-second native budget. All 20 find incumbents;
+   14 prove optimality and 6 reach the time limit. Baseline controls
+   are unchanged. Raw records are in supplement_scaling120/results;
+   its plan and hardware metadata predate the first confirmation run.
 
 supplement/plan.json predates the supplementary solves, fixes the cases,
 budgets, repetitions and setting order, and contains SHA-256 hashes of
@@ -85,6 +97,7 @@ From the package root:
     python build_report.py
     tectonic Part3_Team7.tex --outdir . --keep-logs
     tectonic Part3_Team7_Main.tex --outdir . --keep-logs
+    python build_combined_reports.py
     python package_submission.py --output-dir ../submission_output
 
 Alternatively compile each TeX file twice with pdflatex. Upload the
@@ -94,6 +107,16 @@ solver tests require an available Gurobi license. Algebra/cohort tests can
 be run separately with:
 
     python -m unittest discover -s tests -p test_analysis.py -v
+
+To resume the separate twenty-cell confirmation, with an externally
+configured academic license:
+
+    python run_scaling120.py
+
+Matching optimal and time-limit records are preserved on resume. There
+is no extra run that disables NoRel or changes another control. The new
+records also retain read-only snapshots of effective solver parameters,
+the first feasible objective/phase, and a root-passage witness.
 
 ## Resume or reproduce computations
 
@@ -142,6 +165,17 @@ canonical data without repeating optimization.
 - Root completion requires optimal termination or callback/node evidence
   that search passed the root. A last optimal root MIPNODE bound is
   distinct from a later multi-node final global bound.
+- MIPNODE_OBJBND is a global best bound at that callback; it is not the
+  current-node objective. Logs with zero explored/zero unexplored nodes
+  and zero explored/open children represent different snapshots.
+  root_log_audit.csv preserves both, their source lines and their
+  actual printed precision. For 24 preselected S/L/701/4 checks, every
+  last-root callback matches at least one adjacent printed state.
+- H markers identify solver-heuristic solutions, not a particular
+  heuristic. Focus 1 retains Heuristics=0 but has H markers. Gurobi 14
+  automatically enables the NoRel tree heuristic under focus 1 when
+  NoRelTreeHeur remains at its default -1. The effect is an overall
+  strategy effect, not an isolated node-order experiment.
 - Completed-root tables mark P10 for primary observations and A120 for
   separate root-only supplements. Partial primary observations remain
   in the raw data and per-run table, with their partial-state marker.
@@ -156,6 +190,9 @@ canonical data without repeating optimization.
   their actual times rather than moving their jumps earlier.
 - Native UB/LB node curves use running valid envelopes. Missing UBs are
   absent rather than replaced by zeros or reference optima.
+- First-incumbent table columns use milliseconds. Very small positive
+  values that would round to zero display an inequality instead.
+  CSV/native JSON retain their original full-precision seconds.
 - Repeat tables give five-run native medians, quartiles and paired
   runtime ratios for each instance/model/setting. Construction-inclusive
   costs are separately labeled.
@@ -189,6 +226,20 @@ canonical data without repeating optimization.
 - vendor/: byte-unchanged Part 1 data generator and model builder.
 - tests/: mathematical, exhaustive tiny-model, cohort, censoring,
   root-gap, accounting and provenance validation.
+- audit_solver_logs.py: native H/star markers, root-stage and departure
+  snapshots, printed precision and representative source-line checks.
+- run_scaling120.py and supplement_scaling120/: the new, separate
+  twenty-trial experiment; its immutable-input plan hashes the retained
+  version-3 native evidence before any new solve.
+- earlier_parts/: unchanged supplied Parts 1/2 reports and complete
+  source/results. Their combined six pages plus the six-page Part 3
+  form the twelve-page combined main PDF. Supporting appendices remain
+  separate from this limit.
+- reproducibility/revision_history.bundle: genuine history of importing
+  the supplied Part 3 snapshot and performing this revision. No past
+  team commits or member authorship are fabricated. Large raw evidence
+  is present in the ZIP and pinned by the distribution SHA-256 manifest;
+  the code/history bundle need not duplicate these raw datasets.
 - SOURCES.md, CONTRIBUTIONS.md and REVISION_NOTES.md.
 - package_submission.py: completed-grid, PDF, test, original-record and
   credential checks, SHA-256 manifest and submission ZIP generation.
@@ -197,3 +248,35 @@ The six-page main text combines with Parts 1/2's three pages each for
 the twelve-page main-report limit. Contributions use the supplied team
 allocation. Keep the real repository history. License files and secret
 values are excluded from the distribution.
+
+## Submission items that remain the team's responsibility
+
+Read SUBMISSION_CHECKLIST.md. At the user's explicit instruction, the
+course's Responsibility rule (4) acknowledgment for Part 3 has not been added.
+This package therefore makes no claim of complete submission-policy
+compliance or a guaranteed score. The supplied Parts 1/2 are included
+unchanged; their theoretical content has not been rewritten here.
+Their preexisting tool/source statements are retained without alteration.
+The original team repository history was not supplied. The included
+bundle records only actual snapshot import/revision work, with real
+commit dates and tooling authorship, not the team's prior history.
+
+To inspect the included history without changing report/data files:
+
+    git init
+    git fetch reproducibility/revision_history.bundle
+    git log FETCH_HEAD
+
+The S/701/4 illustration also reports the observed time to a solution
+within 1% of its independently certified optimum. This is a descriptive
+after-solve metric, not an input to the heuristic or solver. Missing
+threshold crossings stay missing. Historical first-objective traces
+were checked against their saved native first timestamps.
+
+Completed-controller resume guards preserve the existing supplemental
+logs and metadata when all requested trial records already match their
+prescribed budgets and controls. The genuine revision bundle is built
+from the validated source/report changes, not from fabricated past
+team commits. create_revision_history.py is for recording a new local
+revision when a repository is present; ordinary report rebuilds reuse
+the delivered history bundle.

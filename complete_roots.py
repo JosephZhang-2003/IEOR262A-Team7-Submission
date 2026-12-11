@@ -58,6 +58,9 @@ def main():
             old=json.loads(aux.read_text())
             if complete(old) and old.get('root_bound') is not None:continue
         jobs.append((case,form,seed,ratio,track,strong,tag))
+    if not jobs:
+        print('Matching completed root measurements retained without rewriting outcomes.')
+        return 0
     logs=ROOT/'root_diagnostics/controller_logs';logs.mkdir(parents=True,exist_ok=True)
     def run(job):
         case,form,seed,ratio,track,strong,tag=job

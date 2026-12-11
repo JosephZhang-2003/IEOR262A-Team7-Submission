@@ -48,36 +48,39 @@ With $q^{(2)}=2rd$ and $f^{(2)}=1.6f$, the modular original LP costs $0.8f/r$; i
 
 \subtopic{Paired S comparisons.} Every cell is \emph{fewer-node wins / 9; faster-native-time wins / 9} versus baseline on the same instances. Both members of every S pair prove optimality. Models are kept separate; the single-run time wins are descriptive.
 @@S_PAIRED@@
-Heuristics reduce nodes in @@S_HEUR_NODES@@/36 pairs and native time in @@S_HEUR_TIME@@/36; strong branching wins @@S_STRONG_NODES@@/36 and @@S_STRONG_TIME@@/36, respectively. Node savings partly support the predictions, but extra LP work offsets them in time.
+Heuristics reduce nodes in @@S_HEUR_NODES@@/36 pairs and native time in @@S_HEUR_TIME@@/36. Fewer nodes and faster proof are distinct outcomes.
+
+\subtopic{Counterexample, S/701/4 CFL.} Heuristics/baseline first times are @@HEUR_FIRST_MS@@/@@BASE_FIRST_MS@@ ms; first costs are @@HEUR_FIRST_COST@@/@@BASE_FIRST_COST@@. Nodes are @@HEUR_EX_NODES@@/@@BASE_EX_NODES@@ and proof times @@HEUR_TIME_MS@@/@@BASE_TIME_MS@@ ms. A loose early $U$ permits little bound pruning ($LB\ge U$). Earlier feasibility need not accelerate proof.
 
 \subtopic{L feasibility at 10 seconds.} F/O counts feasible incumbents/certified optima out of nine cases per model; missing incumbents are failures to find a solution within budget, not zero gaps.
 @@L_FEASIBILITY@@
 
-\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or nodes with lower bound at least incumbent $U$ (Theorem 5.3.1 [H]). Heuristics improve $U$; strong branching pays for candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Timed-out node counts measure work, not a completed tree. Propagation can strengthen roots with \texttt{Cuts=0}; page 4 separates completed-root sources.
+\subtopic{Pruning and root gaps.} Prune infeasible nodes, integral LP optima, or $LB\ge U$ (Theorem 5.3.1). Heuristics can improve $U$; strong branching solves candidate child LPs (Remark 5.3.5). \texttt{VarBranch=2/3} means maximum infeasibility/strong branching [G1]. Limited-run nodes measure work, not completed trees. Root propagation remains possible with \texttt{Cuts=0}; page 4 identifies sources.
 @@BASE_ROOT_GAPS@@
 
-\subtopic{Independent heuristic.} For each allowed mode rank sites by
+\subtopic{Branching and start counterexample.} On this case, strong branching uses @@STRONG_EX_NODES@@/@@BASE_EX_NODES@@ nodes but @@STRONG_TIME_MS@@/@@BASE_TIME_MS@@ ms versus baseline: candidate LP work can offset tree savings. Our start $z_H=$@@START_EX_COST@@ (@@START_EX_GAP@@\% above optimum) gives @@START_EX_NODES@@ nodes. A feasible start need not shrink the tree; page 6 charges construction.
+
+\subtopic{Independent heuristic.} Rank each allowed mode by
 \[
 a_i=\frac{f_i}{q_i}+\frac{\sum_jd_jc_{ij}}D,\qquad D=\sum_jd_j,
 \]
-open until capacity covers $D$, and repair flows by a fixed-mode transportation LP. Remove unused modules and downgrade feasible large modules; C retains the cheaper small-/large-ranking candidate. No benchmark IP is used. Appendix G reports initial quality and construction costs. A loose start can prune little; page 6 prices construction explicitly.
+open a prefix until capacity covers $D$, then solve its fixed-mode transportation LP. Delete unused modules and downgrade feasible large modules; C keeps the cheaper small-/large-ranking candidate. No benchmark IP is used. Appendix G records quality and cost.
 
 \newpage
 \topic{Part 3d Search focus, discovery and branching direction}
-\subtopic{Prediction.} \texttt{MIPFocus=1} should favor feasible solutions and \texttt{MIPFocus=3} bound progress. They are high-level strategies, not literal DFS/best-first switches [G1]; the other stated controls remain fixed.
+\subtopic{Prediction and mechanism.} Focus 1 favors feasibility and resembles DFS-like dives; focus 3 favors bound progress and resembles best-bound priority (Example 5.3.2 and Exercise 11, \S5.3). These are strategy bundles, not literal node-selection rules [G1]; all other assigned controls remain fixed.
 \begin{center}
 \includegraphics[width=\linewidth]{figures/search_S_detail.pdf}
 \end{center}
-\subtopic{Figure.} S/701/4, CFL and CFL$^+$, native 10-second trials. Solid curves are running best feasible UB; dashed curves are running best valid global LB, against explored nodes. These panels zoom into the root-to-final range; Appendix J shows all four formulations, full ranges, L curves and discovery functions. Raw callbacks retain time and nodes; no UB is fabricated.
+\subtopic{Figure.} S/701/4, CFL and CFL$^+$, ten-second trials. Solid curves are running feasible UB; dashed curves are valid global LB, against explored nodes. These panels zoom into the closing gap: expensive early incumbents lie above the axes. Appendix J shows full ranges for all four formulations, L curves and discovery. Native time/node callbacks are retained.
 
-\subtopic{Matched budget cohorts.} F/O counts are shown separately for the nine-case 10-second grid and the predeclared three-case 120-second subset. Appendix H compares strategies within each budget on identical cases; the 120-second rows are not nine-case averages.
-@@FOCUS_COUNTS@@
+\subtopic{First feasible, first good, and proven optimal.} S/701/4, CFL; all runs certify $z^*=$@@FOCUS_EX_OPTIMUM@@. Native times are milliseconds; $T_{1\%}=\inf\{t:U(t)\le1.01z^*\}$.
+@@FOCUS_EXAMPLE@@
+Focus 1 finds a solution earlier, but its first solution is much more expensive and its proof is slower. Its faster discovery therefore establishes neither faster quality improvement nor faster proof.
 
-In S, focus 1 finds incumbents earlier in @@S_FOCUS1_FIRST@@/36 pairs but finishes faster in @@S_FOCUS1_TIME@@/36: early feasibility need not accelerate proof. First-time means condition on a discovered incumbent; discovery plots retain the full cohort denominator:
-\[
-F(t)=\frac1N\sum_{k=1}^{N}\mathbf{1}\{T_k\le t\}.
-\]
-Undiscovered incumbents contribute no jump. Conditional means on different subsets cannot rank methods. Focus trades feasibility, bound progress and per-node effort (Example 5.3.2 and Exercise 11, \S5.3 [H]).
+\subtopic{Heuristic activity.} Despite \texttt{Heuristics=0}, focus-1 logs have \texttt{H} markers in @@FOCUS_H_S@@/36 S and @@FOCUS_H_L@@/36 L trials [G3]. Gurobi 14's unmodified \texttt{NoRelTreeHeur=-1} activates NoRel in the tree under focus 1 [G4]. Discovery therefore combines heuristics and search order; H does not name the heuristic (Appendix N).
+
+Across S, focus 1 is earlier in @@S_FOCUS1_FIRST@@/36 first solutions but faster in @@S_FOCUS1_TIME@@/36 proofs. Discovery curves use $F(t)=N^{-1}\sum_k\mathbf{1}\{T_k\le t\}$, with $N=9$ at ten seconds and $N=3$ at 120 seconds per L formulation. Undiscovered solutions remain in the denominator (Appendix J).
 
 \subtopic{Which child first?} A feasibility dive can try $y_i=0$ when $\bar y_i$ is small and alternative capacity is adequate; try $y_i=1$ when it is near one or closing $i$ destroys capacity feasibility/cheap service. Estimated pseudocost deterioration gives
 \[
@@ -88,14 +91,18 @@ Prefer a feasible child with smaller predicted deterioration. If maximum remaini
 
 \newpage
 \topic{Part 3e Cuts: separate root measurements and budgeted search}
-\subtopic{Prediction and root protocol.} Cuts should strengthen bounds but add LP/separation cost. All sets \texttt{Cuts=2}; Implied sets \texttt{ImpliedCuts=2} with \texttt{Cuts=0} [G1]. Completion requires optimal termination or callback evidence of $\ge1$ explored node. P/A identifies primary 10-second/separate 120-second root-only sources. We retain the last optimal root \texttt{MIPNODE\_OBJBND}, or the root optimum [G2]; partial roots are excluded. A-times never replace primary times.
+\subtopic{Prediction and root protocol.} Cuts strengthen bounds but add LP/separation cost. All sets \texttt{Cuts=2}; Implied sets \texttt{ImpliedCuts=2} with \texttt{Cuts=0}. We record the last \texttt{MIPNODE\_OBJBND} with explored count zero and optimal node status: this is a global bound at that callback, not the current-node objective [G2]. Completion requires optimal termination or evidence of $\ge1$ explored node. P/A identifies primary 10-second/separate root-only 120-second sources; their times remain separate. Partial roots are excluded.
 \[
 \rho=\frac{z_{\rm root}-z_{\rm LP}}{z^*-z_{\rm LP}},\qquad
 \rho\in\left[\frac{z_{\rm root}-z_{\rm LP}}{U-z_{\rm LP}},
                   \frac{z_{\rm root}-z_{\rm LP}}{L-z_{\rm LP}}\right]\ (L>z_{\rm LP}).
 \]
-Ratios are averaged per instance; zero initial gaps give N/A. Different denominators prevent ranking formulations solely by $\rho$; remaining root gaps are reported. P/A counts sum to nine.
+Ratios are averaged per instance; zero initial gaps give N/A. Different denominators prevent ranking solely by $\rho$; remaining gaps are also shown. These L means each use nine instances; Appendix F includes S and all individual sources.
 @@ROOT_BOUNDS@@
+
+\subtopic{Direct comparison, S/701/4.} The later log row has zero explored nodes but open children. It is a distinct departure observation; Appendix M compares @@ROOT_LOG_AUDITS@@ representative callbacks with both logged stages.
+@@IMPLIED_EXAMPLE@@
+CFL's callback matches the linked LP; its departure bound is slightly stronger. C remains below its linked LP under both observations. Matching bounds does not prove identical generated rows.
 
 \subtopic{Independent 10-second search outcomes.} These rows contain only original trials; F/O is out of nine and time is native solver runtime.
 @@CUT_PERFORMANCE@@
@@ -105,21 +112,21 @@ On @@CUT_COMMON_N@@ L cases with incumbents in both runs, paired mean gaps are @
 
 \newpage
 \topic{Part 3f Scaling and the separate long-budget confirmation}
-\subtopic{Design and prediction.} Hold seed 701 and ratio 4 fixed; use $|I|=20,40,60,80,100$, $|J|=5|I|$, four formulations and baseline controls. All 20 scaling trials have 10 seconds. Work should usually rise with size, but generated instances need not be nested or monotonically harder.
+\subtopic{Design and prediction.} Fix seed 701, ratio 4, $|I|=20,40,60,80,100$, $|J|=5|I|$, and baseline controls for four formulations. Preserve the 20 original ten-second trials; a separately predeclared confirmation gives every cell 120 seconds. Work may rise with size without seedwise monotonicity.
 \begin{center}
-\includegraphics[width=\linewidth]{figures/scaling.pdf}
+\includegraphics[width=\linewidth]{figures/scaling120.pdf}
 \end{center}
-Both vertical axes are logarithmic; crosses and daggers mark time limits. Zero nodes would be plotted at one only for the logarithmic axis. Of 20 trials, @@SCALE_OPT@@ prove optimality and @@SCALE_NO_INC@@ have no incumbent; Appendix C retains UB/LB/status.
-@@SCALE@@
+The figure and table use the new 120-second series. Both vertical axes are logarithmic; crosses/daggers mark limits. Zero nodes would appear at one only for plotting. Optimality is proved in @@SCALE120_OPT@@/@@SCALE120_N@@ new trials versus @@SCALE_OPT@@/20 originally. Appendix C preserves both budgets' UB/LB, gaps, native times and statuses.
+@@SCALE120@@
 
 \subtopic{Predeclared 120-second confirmation, Parts 3b--3e.} Cases L/701/2, L/702/4, L/703/8 retain all nine settings and four formulations. Cells give \emph{10-second F/O $\to$ 120-second F/O}, each on exactly these three cases. @@LONG120_FEASIBLE@@/@@LONG120_RUNS@@ long trials have incumbents; @@LONG120_OPTIMAL@@ certify optimality. Detailed bounds and paired comparisons are in Appendices E/H.
 @@LONG_COUNTS@@
 
-\subtopic{Interpretation.} CFL has $|I||J|+|I|$ variables; C has $|I||J|+2|I|$, and links add $|I||J|$ rows. CFL nodes are @@SCALE_CFL_20_NODES@@, @@SCALE_CFL_40_NODES@@, @@SCALE_CFL_60_NODES@@ at sizes 20,40,60: work is not monotone. Fewer nodes at a fixed budget can reflect costly LPs; censored times near ten seconds do not show constant complexity. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C mode patterns. Tree nodes represent partial assignments and can discard many vectors by pruning (Theorem 5.3.1); censored searches need not have discarded all remaining vectors. Five sizes cannot establish a growth rate or polynomial complexity (\S5.1.8). The growth prediction remains only partly testable.
+\subtopic{Conclusions and scope.} In S, CFL links reduce mean completed-tree nodes from @@LINK_S_NODES_O@@ to @@LINK_S_NODES_L@@ but increase mean native time from @@LINK_S_TIME_O@@ to @@LINK_S_TIME_L@@ seconds: stronger relaxations can cost more LP work. Original L has 311/324 limits; the longer strategy evidence covers only three selected cases and still has 61/108 limits. It supports within-cohort comparisons, not universal strategy rankings. Scaling also varies one seed/ratio only; censored work and five sizes cannot identify a complexity rate. Enumeration has $2^{|I|}$ CFL vectors ($2^{100}\approx1.27\times10^{30}$), or $3^{|I|}$ valid C patterns. Nodes are partial assignments; pruning can discard many patterns, while an interrupted search may leave patterns unresolved (Theorem 5.3.1; \S5.1.8).
 
 \newpage
 \topic{Timing, consistency, reproduction and contributions}
-\subtopic{Cost of the independent start.} Use $T_H+T_{\rm solve}$ and $T_H+T_{\rm first}$ for construction-inclusive solver cost; these exclude common model translation and output handling. Full measured wall fields are separately retained. Each new start is constructed once per case/track/repetition, reused across two formulations, and charged in full for a standalone start trial; amortized cost is explicitly labeled $T_H/2$. Original S construction timings overwritten by its former cache are marked unavailable, not reconstructed.
+\subtopic{Cost of the independent start.} Standalone costs are $T_H+T_{\rm solve}$ and $T_H+T_{\rm first}$; full measured wall costs are separate. Starts are shared across two formulations, but standalone comparisons charge the full $T_H$; amortized fields explicitly charge $T_H/2$. Lost original-S construction times remain unavailable. First-solution columns use milliseconds to preserve short observations.
 
 The table shows medians [Q1,Q3] of $T_H+T_{\rm solve}$ for S/702/4, five \emph{serial} repeats. Appendix I gives all 108 case/model/setting summaries, native timing dispersion and paired ratios. Tiny single-run differences do not establish stable rankings.
 @@REPEAT_COST@@
@@ -127,16 +134,11 @@ For this case, both linked formulations have smaller completed search trees but 
 
 \subtopic{Validation and environment.} The primary grid has @@PROVEN_MIP_RUNS@@ certified optima and @@LIMITED_MIP_RUNS@@ time limits (@@MIP_RUNS_WITHOUT_INCUMBENT@@ without incumbent); all 324 S solves are optimal. All @@REPEATED_RUNS@@ repeat trials are certified. Independent NumPy audits cover @@AUDITED_VECTORS@@ saved vectors; @@CHECKS@@ consistency checks and @@TESTS@@ tests pass. Tests retain failures and check feasibility, reconstructed costs, bounds, setting controls, exhaustive tiny patterns, zero-gap handling and matched cohorts. @@REFERENCES_NOTE@@
 
-Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. Solver threads=1; repeats run serially, primary/long grids at most two concurrently. Protocols and hardware metadata remain separate. To resume and rebuild:
-\begin{verbatim}
-python run_supplement.py
-python analysis_part3.py
-python -m unittest discover -s tests -v
-python build_report.py
-tectonic Part3_Team7.tex --outdir .
-\end{verbatim}
+Supplement hardware is @@CPU@@, @@RAM@@ GiB RAM; Python @@PYTHON@@, NumPy @@NUMPY@@, Pyomo @@PYOMO@@, Gurobi @@GUROBI@@. One solver thread is used; timing repeats are serial and other grids use at most two processes. The new scaling metadata are separate. README reproduces analysis, tests, figures and both PDF exports from saved evidence.
+
+\subtopic{Submission scope.} Supplied Parts 1/2 contribute three pages each; their unchanged reports plus this six-page text form a twelve-page combined main report. Part 3's requirement under Responsibility rule (4) remains unaddressed at the team's request; the checklist identifies this item. The Git bundle records this revision's actual history; prior team history was not supplied.
 {\small
-\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; theorem/section numbers follow its references. Supplied Part 1 code and Part 2 certificates are identified in \texttt{reference/}. [G1] Gurobi \emph{Parameter Reference}; [G2] \emph{Callback Codes}. URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib draws figures, Python handles files/tests, LaTeX/Tectonic typeset the report, and PyMuPDF checks PDFs.
+\subtopic{Sources.} [H] IEOR 262A Fall 2026 project handout; course result numbers follow its references. [G1--G4] Gurobi \emph{Parameters}, \emph{Callback Codes}, \emph{MIP Logging}, and \emph{14.0 Changes}; URLs are in \texttt{SOURCES.md}. NumPy handles arrays/audits, Matplotlib figures, Python files/tests, LaTeX/Tectonic typesetting, and PyMuPDF PDF checks. Supplied Parts 1/2 reports and code remain unchanged in \texttt{earlier\_parts/}.
 
 \subtopic{Statement of contributions.}
 \textbf{Zitong Yu:} Responsible for Parts 3(a)--(b), including computing and comparing LP integrality gaps across formulations and capacity ratios, constructing a small example to explain the capacity-ratio effect, comparing baseline branch-and-bound runs with primal heuristics, analyzing node counts, runtimes and root gaps using the pruning conditions, and writing the corresponding analysis sections.
@@ -167,6 +169,12 @@ All 648 primary trials remain unchanged. $\dagger$ denotes a time limit; UB is a
 \topic{Appendix C Scaling bounds and original cut-class union}
 All scaling trials use seed 701, ratio 4, $|J|=5|I|$, baseline controls and ten seconds. Gap is $100(U-B)/|U|$, unavailable without an incumbent.
 @@SCALE_APPENDIX@@
+\newpage
+\topic{Appendix C continued Uniform 120-second scaling confirmation}
+All 20 cells retain the original generator, seed, ratio, baseline controls and single solver thread. A separate plan predates these runs. Each paired ten-/120-second comparison has the same input hash. Budgets and epochs remain separate; time limits are retained rather than treated as proofs.
+@@SCALE120_APPENDIX@@
+\begin{center}\includegraphics[width=\linewidth]{figures/scaling.pdf}\end{center}
+The figure above preserves the original ten-second scaling series. The main-text figure uses the new 120-second confirmation.
 The 72 original \texttt{Cuts=2} logs report: @@CUT_CLASSES@@. Each trial's actual class counts, including separate 120-second trials, remain in the corresponding JSON/CSV and log. A solver label is not an independent certificate of a specific textbook construction.
 
 \newpage
@@ -188,9 +196,9 @@ Differences above are $z_{\rm root}^{\rm implied}-z_{\rm LP}^{+}$. Reaching the 
 
 \newpage
 \topic{Appendix G Heuristic quality and construction-inclusive timing}
-$z_H$ is the independent initial solution cost. Its true relative optimality gap lies in $[z_H/U-1,z_H/L-1]$; intervals are not replaced by an incumbent-based exact optimum. All times below are seconds, averaged over the stated block. Construction-inclusive fields use only observations with a retained construction time; their valid counts are shown. Native first times exclude model construction.
+$z_H$ is the independent initial solution cost. Its true relative optimality gap lies in $[z_H/U-1,z_H/L-1]$; an unproved incumbent is not an exact optimum. Entries are block means. Headers state the units: construction/solve costs are seconds; native first and construction-plus-native-first costs are milliseconds. Construction-inclusive fields use only retained construction times, with their valid counts. Native first times exclude construction.
 @@HEURISTIC_APPENDIX@@
-New-series measured wall accounting follows (seconds); baseline wall costs use the same cases and repetitions. Wall totals cover the full solve call, including setup, solution loading, audits and evidence output, unlike the native-plus-construction comparison. First-incumbent wall times end at the first solution callback.
+New-series wall costs below are seconds; the native-first column is milliseconds. Baseline uses the same cases/repetitions. Wall totals cover the full solve call, including setup, solution loading, audits and evidence output. First-incumbent wall times end at the first solution callback.
 @@WALL_APPENDIX@@
 The original S runner reconstructed a start before each formulation and overwrote the first construction's timing in its shared cache. Those original-form timing fields are unavailable; the final linked-form cache time is retained. Newly measured repeats and the 120-second grid construct once per case/track and share across two formulations. Standalone cost charges the full $T_H$, while explicitly amortized fields charge $T_H/2$. \texttt{heuristic\_accounting.csv} retains per-run cost, construction, native/clock first time, native-plus-construction and measured wall-plus-construction. Wall measurements also include translation/output setup; baseline model exports are identified and are not used for native timing rankings.
 
@@ -237,5 +245,21 @@ Each original/linked pair has the same family, instance, solver setting, budget 
 Reported simplex iterations and total solver times measure overall LP/search work, including root processing. They do not isolate the cost of one node LP. Links add $|I||J|$ rows and can increase LP cost while improving bounds and reducing the tree; the paired data support only the observed total-cost tradeoff. Serial S comparisons control concurrent solver jobs; larger-grid native times remain separately labeled.
 
 \subtopic{Numerical tolerances.} Saved primal vectors are independently reconstructed using the immutable generator. Primal row residuals use tolerance $10^{-5}$; objective/bound cross-checks use $10^{-4}$. Original failures, missing solutions, soft-limit overruns and partial-root measurements remain in their native records. Tolerances are numerical checks, not a replacement for a solver optimality status or a certified interval.
+
+\newpage
+\topic{Appendix M Callback and root-log audit}
+\texttt{MIPNODE\_OBJBND} is the current best global objective bound. It is not the objective of the current-node relaxation; retrieving that solution would require \texttt{MIPNODE\_REL} [G2]. Our root measurement is the last optimal-node callback with explored count zero, retained only when the run subsequently certifies passage beyond the root or solves optimally. Its value is never replaced by a final multi-node bound.
+
+Logs print snapshots. Column C below is the last printed state with zero explored and zero unexplored nodes. D is the last zero-explored state with open children. These can be distinct from each other and from callback timing; D already includes an open-child state. B, C, D in the Match column mean the callback matches both states, C only, or D only, within the printed decimal precision. All @@ROOT_LOG_AUDITS@@ selected S/L/701/4 observations are checked against the retained native logs. Precise values, line numbers, tolerances and source paths are in \texttt{root\_log\_audit.csv}.
+@@ROOT_LOG_TABLE@@
+The retained S/701/4 implied-cut callbacks give 49,564.63 (CFL) and 48,931.31 (C), while their departure log bounds are 49,566.73 and 49,052.08. The numerical distinction is retained and explains why choosing a different zero-explored row changes the reported observation. No original callback value or log was overwritten.
+
+\newpage
+\topic{Appendix N Search mechanisms and first-solution quality}
+Each cell below counts actual focus-1 logs. H means a solution was found by a solver heuristic [G3]; the marker does not name the heuristic. In Gurobi 14, automatic \texttt{NoRelTreeHeur=-1} enables the NoRel tree heuristic with focus 1 [G4]. The explicit \texttt{Heuristics=0} control was retained. We interpret discovery changes as an overall-strategy effect, without claiming a clean node-selection-only experiment or identifying every H solution as NoRel.
+@@FOCUS_MARKER_TABLE@@
+The budget cohorts remain separate:
+@@FOCUS_COUNTS@@
+The first feasible objective need not be close to the optimum. \texttt{all\_trials.csv} retains native first time/cost, final bounds and proof status; historical first costs are reconstructed from matching first solution callbacks. $T_{1\%}$ is an additional descriptive metric using the certified optimum only after the solve; it is never supplied to the algorithm. If no saved observation reaches the threshold, the field remains missing rather than zero. Timing tables use milliseconds with small-value protection; construction and native costs remain separate.
 \fi
 \end{document}

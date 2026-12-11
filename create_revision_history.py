@@ -1,0 +1,46 @@
+"""Record actual local revision work and export its Git history as a bundle."""
+from pathlib import Path
+import subprocess
+
+ROOT=Path(__file__).resolve().parent
+
+
+def git(*args,check=True):
+    return subprocess.run(['git','-C',str(ROOT),*args],check=check,capture_output=True,text=True)
+
+
+def main():
+    if not (ROOT/'.git').exists():
+        raise SystemExit('Restore or inspect the supplied bundle first; no earlier team history will be invented.')
+    # These post-package integrity files would create circular bundle hashes.
+    for name in ['results/distribution_manifest.json','results/final_validation.json']:
+        if git('ls-files','--error-unmatch',name,check=False).returncode==0:git('rm','--cached','--',name)
+    selected=[]
+    for p in sorted(ROOT.rglob('*')):
+        if not p.is_file():continue
+        r=p.relative_to(ROOT)
+        if any(x in {'.git','__pycache__'} for x in r.parts):continue
+        if r.parts[0]=='reproducibility':continue
+        if p.suffix in {'.lic','.pyc','.tmp','.bundle','.zip'}:continue
+        if (p.suffix in {'.py','.md','.tex'} or p.name in {'requirements.txt','.gitignore'} or
+            (p.suffix in {'.pdf','.png'} and (len(r.parts)==1 or r.parts[0] in {'figures','earlier_parts'})) or
+            (r.parent==Path('results') and p.suffix in {'.csv','.txt'}) or
+            r in [Path('combined_report_sources.json'),Path('reference/vendor_sha256.json'),
+                  Path('reference/input_manifest.json'),Path('earlier_parts/provenance.json'),
+                  Path('supplement_scaling120/plan.json'),Path('supplement_scaling120/environment.json'),
+                  Path('supplement_scaling120/status.json'),Path('supplement_scaling120/outcomes.json')]):
+            if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
+    git('add','--',*selected)
+    if git('diff','--cached','--quiet',check=False).returncode:
+        git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
+            'Revise Part 3 mechanisms and log audit; add twenty actual scaling confirmations and verified report exports')
+    dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
+    git('bundle','create',str(dest/'revision_history.bundle'),'--all')
+    git('bundle','verify',str(dest/'revision_history.bundle'))
+    log=git('log','--format=%H %aI %an%n%s').stdout
+    (dest/'REVISION_HISTORY.txt').write_text(log)
+    print('Exported genuine local history; no backdating or prior member commits created.')
+    print(git('rev-parse','HEAD').stdout.strip())
+
+
+if __name__=='__main__':main()

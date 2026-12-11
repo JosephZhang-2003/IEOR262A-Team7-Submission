@@ -14,7 +14,8 @@ import zipfile
 import fitz
 
 ROOT=Path(__file__).resolve().parent
-FOLDERS={'figures','reference','results','root_diagnostics','source','supplement','tests','vendor'}
+FOLDERS={'figures','reference','results','root_diagnostics','source','supplement','tests','vendor',
+         'supplement_scaling120','earlier_parts','reproducibility'}
 ROOT_SUFFIXES={'.py','.md','.tex','.pdf','.bat','.json'}
 
 
@@ -28,10 +29,10 @@ def distributable():
     for p in sorted(ROOT.rglob('*')):
         if not p.is_file():continue
         rel=p.relative_to(ROOT)
-        if any(x.startswith('.') or x=='__pycache__' for x in rel.parts):continue
+        if any((x.startswith('.') and x!='.gitignore') or x=='__pycache__' for x in rel.parts):continue
         if p.suffix in {'.lic','.pyc','.tmp','.zip'}:continue
         if rel.parts[0] in FOLDERS or (len(rel.parts)==1 and
-            (p.suffix in ROOT_SUFFIXES or p.name=='requirements.txt')):paths.append(p)
+            (p.suffix in ROOT_SUFFIXES or p.name in {'requirements.txt','.gitignore'})):paths.append(p)
     return paths
 
 
@@ -43,18 +44,23 @@ def main():
     args=parser.parse_args()
     c=read('results/coverage.json')
     expected={'new_mip_runs':648,'lp_runs':72,'scaling_measured':20,
-              'supplemental_root_runs':23,'long120_runs':108,'repeated_runs':540}
+              'supplemental_root_runs':23,'long120_runs':108,'repeated_runs':540,'scaling120_measured':20}
     assert all(c[k]==v for k,v in expected.items()),'Incomplete experimental grid'
     assert read('supplement/status.json')['stage']=='complete'
+    assert read('supplement_scaling120/status.json')['stage']=='complete'
     assert c['checks']==c['checks_passed'] and all(r['passed']=='True' for r in rows('results/consistency_checks.csv'))
     tests=(ROOT/'results/test_results.txt').read_text()
     match=re.search(r'Ran (\d+) tests',tests)
-    assert match and int(match.group(1))>=14 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
+    assert match and int(match.group(1))>=20 and re.search(r'\nOK\s*$',tests),'Tests failed, skipped or missing'
     ntests=int(match.group(1))
     mainpdf=fitz.open(ROOT/'Part3_Team7_Main.pdf');full=fitz.open(ROOT/'Part3_Team7.pdf')
     assert len(mainpdf)<=6 and len(full)>len(mainpdf)
     assert all(mainpdf[i].get_text()==full[i].get_text() for i in range(len(mainpdf))), 'Main/full PDF mismatch'
     assert 'Appendix A' in full[len(mainpdf)].get_text()
+    from build_combined_reports import build as combine
+    combined=combine()
+    assert combined['pages']['Team7_Final_Main.pdf']==12
+    assert (ROOT/'reproducibility/revision_history.bundle').exists(), 'Missing actual revision history export'
     assert '@@' not in (ROOT/'Part3_Team7.tex').read_text()
     messages=[]
     for name in ['Part3_Team7.log','Part3_Team7_Main.log']:
@@ -63,6 +69,8 @@ def main():
     assert not messages,'TeX box warnings: '+str(messages)
     plan=read('supplement/plan.json')
     assert all(digest((ROOT/rel).read_bytes())==h for rel,h in plan['original_evidence_sha256'].items())
+    scaleplan=read('supplement_scaling120/plan.json')
+    assert all(digest((ROOT/rel).read_bytes())==h for rel,h in scaleplan['existing_evidence_sha256'].items())
     assert (ROOT/'predictions.json').read_bytes()==(ROOT/'reference/original10s_tables/predictions.json').read_bytes()
     vendor=read('reference/vendor_sha256.json')
     assert all(digest((ROOT/'vendor'/name).read_bytes())==h for name,h in vendor['files'].items())
@@ -72,7 +80,7 @@ def main():
         with zipfile.ZipFile(args.previous_submission) as archive:
             for name in archive.namelist():
                 p=Path(name);parts=p.parts
-                if len(parts)<3 or parts[1] not in {'results','root_diagnostics'}:continue
+                if len(parts)<3 or parts[1] not in {'results','root_diagnostics','supplement'}:continue
                 if p.suffix not in {'.json','.log','.lp'}:continue
                 if p.name in {'coverage.json','final_validation.json','distribution_manifest.json'}:continue
                 rel=Path(*parts[1:]);target=ROOT/rel
@@ -106,11 +114,15 @@ def main():
     objective_error=max([0.]+[float(r[k]) for r in audit for k in ['objective_error'] if r.get(k)])
     validation=c|dict(recorded_utc=datetime.now(timezone.utc).isoformat(),
         tests_passed=ntests,tests_total=ntests,tests_skipped=0,main_pdf_pages=len(mainpdf),full_pdf_pages=len(full),
+        combined_main_pdf_pages=combined['pages']['Team7_Final_Main.pdf'],
         main_pdf_matches_full=True,tex_overflow_messages=len(messages),
         credential_value_matches=0,credential_value_scan_performed=bool(secrets),license_files_in_distribution=0,
         maximum_objective_reconstruction_error=objective_error,maximum_primal_violation=residual,
         vendor_unchanged=True,named_contribution_rows=3,blank_contribution_rows=0,
         original_evidence_sha256_count=len(plan['original_evidence_sha256']),
+        revision3_preserved_native_files=len(scaleplan['existing_evidence_sha256']),
+        original_team_git_history_supplied=False,revision_git_bundle_supplied=True,
+        course_responsibility_rule4_satisfied=False,
         previous_archive_raw_files_unchanged=previous_count,numerical_evidence_unchanged=True)
     (ROOT/'results/final_validation.json').write_text(json.dumps(validation,indent=2)+'\n')
     files=distributable()
@@ -118,7 +130,7 @@ def main():
                        if str(p.relative_to(ROOT))!='results/distribution_manifest.json'}}
     (ROOT/'results/distribution_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     files=distributable();out=args.output_dir.resolve();out.mkdir(parents=True,exist_ok=True)
-    for name in ['Part3_Team7.pdf','Part3_Team7_Main.pdf','Part3_Team7.tex']:
+    for name in ['Part3_Team7.pdf','Part3_Team7_Main.pdf','Part3_Team7.tex','Team7_Final_Main.pdf','Team7_Final_Report.pdf']:
         shutil.copyfile(ROOT/name,out/name)
     target=out/'Part3_Team7_Submission.zip'
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
