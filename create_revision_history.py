@@ -22,10 +22,10 @@ def main():
         if any(x in {'.git','__pycache__'} for x in r.parts):continue
         if r.parts[0]=='reproducibility':continue
         if p.suffix in {'.lic','.pyc','.tmp','.bundle','.zip'}:continue
-        if (p.suffix in {'.py','.md','.tex'} or p.name in {'requirements.txt','.gitignore'} or
+        if (p.suffix in {'.py','.md','.tex','.bat'} or p.name in {'requirements.txt','.gitignore'} or
             (p.suffix in {'.pdf','.png'} and (len(r.parts)==1 or r.parts[0] in {'figures','earlier_parts'})) or
             (r.parent==Path('results') and p.suffix in {'.csv','.txt'}) or
-            r in [Path('combined_report_sources.json'),Path('reference/vendor_sha256.json'),
+            r in [Path('combined_report_sources.json'),Path('results/coverage.json'),Path('reference/vendor_sha256.json'),
                   Path('reference/input_manifest.json'),Path('earlier_parts/provenance.json'),
                   Path('supplement_scaling120/plan.json'),Path('supplement_scaling120/environment.json'),
                   Path('supplement_scaling120/status.json'),Path('supplement_scaling120/outcomes.json')]):
