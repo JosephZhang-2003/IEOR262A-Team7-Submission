@@ -44,6 +44,8 @@ def verify():
     assert "AI disclosure." in main[11].get_text() and "ChatGPT" not in "\n".join(main[i].get_text() for i in range(11))
     normalized_body = " ".join(body.split())
     assert "grammar checking" in normalized_body and "code improvements" in normalized_body
+    assert "OpenAI ChatGPT (Codex, GPT-6)" in normalized_body
+    assert "finer version not recorded" not in normalized_body
     assert body.count("Sources and tools.") == 1 and "Sources and tools." in main[11].get_text()
     assert all(token in main[11].get_text() for token in ["[H]", "[N, N2]", "[B]", "[G1–G4]"])
     assert "[N]" in main[1].get_text() and "[N2]" in main[3].get_text() and "[B]" in main[3].get_text()

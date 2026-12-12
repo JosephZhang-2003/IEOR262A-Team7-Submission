@@ -50,10 +50,12 @@ def main():
                   Path('supplement_interpretation/target_free/status.json'),
                   Path('root_lp_baseline_heuristics/original_native_sha256.json')]):
             if git('check-ignore',str(r),check=False).returncode!=0:selected.append(str(r))
+    # Stage removals as well as modifications to the current tracked snapshot.
+    git('add','-u')
     git('add','--',*selected)
     if git('diff','--cached','--quiet',check=False).returncode:
         git('-c','user.name=OpenAI Codex','-c','user.email=codex@local.invalid','commit','-m',
-            'Correct Appendix R archive wording and separate cut-class paragraph')
+            'Remove internal review files and streamline the AI disclosure')
     dest=ROOT/'reproducibility';dest.mkdir(exist_ok=True)
     git('bundle','create',str(dest/'revision_history.bundle'),'--all')
     git('bundle','verify',str(dest/'revision_history.bundle'))

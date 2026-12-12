@@ -11,70 +11,11 @@ Sources and tools are consolidated at the end of the main report, with
 numbered course results and citations retained at their points of use. The
 component PDFs use the page numbers of their positions in the combined report.
 
-## Report changes in this revision
+## Report and evidence
 
-- Editorial correction: Appendix R describes the actual trace fields and says
-  that only the best-bound multiplier vector is saved. The cut-class inventory
-  after the scaling discussion is a separate, spaced paragraph. Numerical
-  experiments and earlier test transcripts are retained unchanged.
-
-- Added the two exceptional root-LP comparisons and all their callback snapshots
-  in Appendix F. Both pairs start with the same objective; later snapshots differ.
-  Internal variable-bound histories were not saved, so the specific cause stays
-  unresolved. Raw results and the static model are not relabelled or rewritten.
-- Kept the enumeration overview and added `figures/scaling_nodes_only.pdf` in
-  Appendix C, with separate logarithmic actual-node panels for both budgets.
-- Inspected the original Part 1/2 ZIPs as well as the supplied Git history.
-  Earlier team history was not recovered; see `REPOSITORY_HISTORY_AUDIT.md`.
-- Executed eight target-free and eight known-target Part 2 oracle runs, with zero
-  starts and the same 2,000-update cap. Appendix R reports reference shortfalls;
-  the target-free optimizer never receives an LP target or certificate prices.
-
-- Checked Part 3(b) against the handout's node/time/root-gap requirement.
-  The former root-stage global-bound proxy is retained in the evidence, while
-  the main table now reports separately measured baseline/Heuristics=0.05
-  root-LP gaps against certified optima. All 144 additional diagnostics use
-  the same 300-second cap, one thread and at most two solver processes.
-- Restored a short version of Part 3(e)'s original prediction immediately
-  before its numerical results. The original prediction file is unchanged.
-
-- Clarified that zero-start Part 2 runs still use exact LP targets for their
-  Polyak steps and stopping. Split the tables at readable type sizes: the
-  main text shows seed 701, and Appendix Q retains all 36 track/instance rows.
-- Audited all 144 cut-run root proxies against the last printed zero-node,
-  zero-open-node log objective. The values match to display precision in 126
-  cases and differ in 18. The last printed line is a snapshot; neither value
-  alone certifies the final post-cut root LP objective.
-- Reran all 144 S/L cut-setting combinations in Gurobi 14.0 with a uniform
-  300-second root-only diagnostic cap, one solver thread and at most two
-  processes. All roots completed. The new root LP values are evaluated from
-  the last optimal root relaxation vector, independently reconstructed and
-  checked against demand, capacity, linking and domain constraints. Complete
-  vectors, callback histories, logs, settings, input hashes and completion
-  witnesses are included. These are floating-point values at solver precision,
-  not exact rational certificates.
-- Unified the three parts' body type, margins, title and heading styles, and
-  made page numbering continuous through the appendices. Wide result tables
-  use smaller type so that their columns fit.
-- Consolidated source descriptions and tool uses on the final main-text page;
-  citation labels remain in the relevant proofs and formulations. The
-  `SOURCES.md` file supplies links and additional source details.
-- Consolidated the AI-use statement at the end of the main report, using the
-  team-confirmed scope. Corrected the Part 2 plan's LP gap denominator to the
-  IP optimum and distinguished historical time-limited incumbents from the
-  later certified L/703/8 optima.
-- Restored an editable Part 2 report template and aligned the Part 2 runner and
-  tests with the supplied `earlier_parts/Part1` directory. Report regeneration
-  writes its derived summary to `earlier_parts/Part2/generated/` rather than
-  overwriting the historical `results/summary.csv`.
-- Replaced the cut section's proxy-based LP table and closure calculations
-  with the fresh vector-based LP objectives. Appendix F shows individual LPs;
-  Appendix M separates historical proxies, fresh global bounds and fresh LP
-  objectives. Every original experiment, proxy, timeout and timing is retained
-  unchanged; the diagnostic runtimes do not replace strategy runtimes.
-- Preserved the previously supplied revision-history bundle and added this
-  actual revision. The team's earlier original repository history was not
-  present in the supplied material and is not invented here.
+The included plans, solver logs, measurements, predictions and certificates
+document the reported experiments. The revision-history bundle contains the
+available recorded history; the earlier team repository was not supplied.
 
 ## Rebuild the final report without rerunning optimization
 
@@ -226,7 +167,6 @@ are checked against `supplement_interpretation/original_native_sha256.json`.
   `results/exact_root_lp*.csv`: full-precision measurements and audit tables.
 - `reproducibility/revision_history.bundle`: actual available revision history.
 - `reference/`: preserved benchmarks, handout and provenance records.
-- `SUBMISSION_CHECKLIST.md` and `REVISION_NOTES.md`: scope and manual checks.
 
 No license file or credential belongs in the submission. Before submitting,
 team members should confirm the final AI-use statement and supply their actual

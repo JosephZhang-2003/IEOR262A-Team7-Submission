@@ -644,46 +644,6 @@ def make():
     for key,value in tokens.items():template=template.replace('@@'+key+'@@',str(value))
     if '@@' in template:raise ValueError('unresolved report token: '+str(re.findall(r'@@.*?@@',template)))
     (ROOT/'Part3_Team7.tex').write_text(template)
-    notes=('# Part 3 revision notes\n\n'
-        '## Completed changes\n\n'
-        '- Separate family/track/formulation/budget summaries, valid observation counts and matched-case comparisons.\n'
-        '- Separate completed-root measurements, their source files and their budgets from fixed-budget search performance.\n'
-        '- Initial heuristic quality, measured construction/native/wall timing and explicit cache/amortization accounting.\n'
-        '- Five-repeat medians/quartiles, original and linked search plots, and full-denominator discovery curves.\n'
-        '- Per-reference certificates/interval endpoints, preserved original predictions/evidence, and the supplied team allocation.\n\n'
-        '## Actual supplemental computations in this snapshot\n\n'
-        f"- Retained initial 120-second L cohort: 108/108 trials, 47 certified and 99 with incumbents.\n"
-        f"- Retained first L extension: {c['long120_extension_runs']}/108 trials, {c['long120_extension_optimal']} certified, {c['long120_extension_feasible']} with incumbents and {c['long120_extension_limited']} time limits.\n"
-        f"- Retained final L batch, L/701/8, L/702/2, L/703/4: {c['long120_final_runs']}/108 trials, {c['long120_final_optimal']} certified, {c['long120_final_feasible']} with incumbents and {c['long120_final_limited']} time limits.\n"
-        f"- Complete assigned long-budget grid: {c['long120_runs']}/324 trials across all nine L cases; {c['long120_optimal']} certified and {c['long120_feasible']} with incumbents.\n"
-        f"- Serial S repeats: {c['repeated_runs']}/540 retained, {c['repeated_optimal']} certified.\n"
-        f"- Retained scaling confirmation: {c['scaling120_measured']}/20 trials at 120 seconds, {c['scaling120_optimal']} certified and {c['scaling120_feasible']} with incumbents.\n"
-        '- The earlier six-case extension was narrowed to three. That history is unchanged; the remaining three cases were subsequently authorized under a separate fixed final-batch plan.\n'
-        '- A restart interrupted an unfinalized attempt after 95 completed cells. Its native log and controller history remain archived; the missing thirteen cells were resumed with the same 120-second limit. The ninety-five completed cells were not rerun.\n'
-        '- All nine assigned L seed/ratio combinations now have both budgets; all 324 cross-budget cells are matched, and the three long-budget batches remain separately identifiable.\n'
-        '- Original 648 ten-second comparisons, 72 LPs, 20 scaling trials and 23 root-only observations remain preserved.\n'
-        '- No 300-second strategy series was substituted into either budget.\n\n'
-        '## Limits and manual review\n\n'
-        '- Historical original-S construction times lost by the former cache are missing; they are not reconstructed from another solve.\n'
-        '- A time-limited incumbent is feasible, not a proof of optimality; the complete assigned nine-case grid does not establish a population-wide ranking.\n'
-        '- Review the supplied team allocation and the course responsibility/submission requirements before submission.\n')
-    notes += ('\n## Final combined-report revision\n\n'
-        '- Consolidated the team-confirmed AI disclosure at the end of the main report.\n'
-        '- Corrected the Part 2 plan gap denominator, retained historical incumbents, and cited later certified optima.\n'
-        '- Restored the Part 2 report template, corrected sibling paths, and kept archived numerical evidence unchanged.\n'
-        '- Preserved all original global-bound proxies and budgets, and collected 144 fresh post-cut LP objectives from optimal MIPNODE_REL vectors with explicit root-completion witnesses.\n'
-        f"- Retained cut-root diagnostics: {exact['coverage']['measured']}/144 measured, {exact['coverage']['checks_passed']}/{exact['coverage']['checks']} checks passed; saved vectors independently reconstruct every objective.\n"
-        f"- New Part 3(b) baseline/heuristic diagnostics: {exact_b['coverage']['measured']}/144 measured, {exact_b['coverage']['checks_passed']}/{exact_b['coverage']['checks']} checks passed. All {exact_b['coverage']['native_files_preserved']} supplied native evidence files, including earlier cut-root vectors, remain unchanged.\n"
-        '- Checked the handout: Part 3(b) requires node counts, times and root gaps; direct LP gaps now replace the proxy-only main table. Diagnostic and strategy timings remain separate.\n'
-        '- Restored the short original Part 3(e) prediction beside the results, retaining predictions.json verbatim.\n')
-    notes += ('\n## Interpretation and optional reference-free experiment\n\n'
-        '- Added the two differing Part 3(b) pairs, their initial/final objectives and all root callback snapshots; the internal cause is explicitly unresolved.\n'
-        '- Kept enumeration plots and added a separate logarithmic plot of actual nodes for both scaling budgets.\n'
-        '- Inspected the original Part 1/Part 2 archives and available revision history. No earlier team Git history or configured remote was found; the missing-history explanation remains.\n'
-        '- Executed eight target-free and eight known-target control runs on two predeclared S cases, with zero starts and a common 2,000-update cap. Appendix R reports the results; historical Part 2 records are unchanged.\n'
-        f"- Interpretation checks: {interpretation['coverage']['checks_passed']}/{interpretation['coverage']['checks']}; all {interpretation['coverage']['supplied_native_files_preserved']} supplied native files remain unchanged.\n")
-    notes += '\n## Appendix wording and spacing correction\n\n- Appendix R names the saved trace fields and limits the full multiplier-vector claim to the best bound.\n- The cut-class inventory is a separate paragraph with additional spacing.\n- This is an editorial revision: existing numerical results and test transcripts are retained; no experiment is rerun.\n'
-    (ROOT/'REVISION_NOTES.md').write_text(notes)
     print('Generated stratified report, paired tables and figures.')
 
 
