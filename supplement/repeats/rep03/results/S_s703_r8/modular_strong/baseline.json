@@ -1,0 +1,144 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 49123.97,
+  "bound": 49123.97,
+  "seconds": 0.05136513710021973,
+  "wall_seconds": 0.1923908440003288,
+  "nodes": 5.0,
+  "iterations": 1356.0,
+  "first_incumbent_seconds": 0.049241065979003906,
+  "first_incumbent_wall_seconds": 0.19024226000055933,
+  "setup_seconds": 0.14029077300074277,
+  "root_bound": 48965.02684228837,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.0400540828704834,
+      "bound": 48965.02684228837
+    },
+    {
+      "seconds": 0.04414820671081543,
+      "bound": 48965.02684228837
+    },
+    {
+      "seconds": 0.04514718055725098,
+      "bound": 48965.02684228837
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0018661022186279297,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.03884315490722656,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 48964.08559280292,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.04004812240600586,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 48965.02684228837,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.04601907730102539,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 48965.02684228837,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.049241065979003906,
+      "nodes": 2.0,
+      "incumbent": 49123.97,
+      "bound": 48971.050031695726,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.0504910945892334,
+      "nodes": 3.0,
+      "incumbent": 49123.97,
+      "bound": 48971.83061806657,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05115008354187012,
+      "nodes": 4.0,
+      "incumbent": 49123.97,
+      "bound": 48975.92863491028,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10
+  },
+  "num_vars": 1640,
+  "num_constraints": 1720,
+  "variant": "baseline",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "ae2f243f4be9f3dbdd80126d14f2a94298295d6c2217dc6f4dd05e4f1505ea54",
+  "mip_start_cost": null,
+  "root_only_diagnostic": false,
+  "root_complete": true,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 24329.0,
+  "shipping_cost": 24794.97,
+  "cut_classes": {},
+  "experiment": "serial_repeats",
+  "repetition": 3,
+  "case": "S_s703_r8",
+  "tag_order": [
+    "strong_branching",
+    "focus_feasible",
+    "mip_start",
+    "most_fractional",
+    "all_cuts",
+    "focus_bound",
+    "baseline",
+    "heuristics",
+    "implied_cuts"
+  ],
+  "start_construction_seconds": 0.0,
+  "start_reused_across_formulations": false,
+  "start_construction_amortized_seconds": 0.0,
+  "total_native_plus_start_seconds": 0.05136513710021973,
+  "total_wall_plus_start_seconds": 0.1923908440003288,
+  "full_call_wall_plus_start_seconds": 0.20855208299963124,
+  "first_native_plus_start_seconds": 0.049241065979003906,
+  "first_wall_plus_start_seconds": 0.19024226000055933
+}

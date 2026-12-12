@@ -1,0 +1,65 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:44:37 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/scale_m60_n300_s701_r4/modular_strong/baseline.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 18420 rows, 18120 columns and 90240 nonzeros (Min)
+Model fingerprint: 0xebe677e1
+Model has 18120 linear objective coefficients
+Variable types: 18000 continuous, 120 integer (120 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [2e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 18000 continuous, 120 integer (120 binary)
+
+
+Root relaxation: objective 1.319109e+05, 7134 iterations, 1.07 seconds (1.15 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 131910.913    0    8          - 131910.913      -     -    1s
+     0     0 131913.674    0    8          - 131913.674      -     -    1s
+     0     2 131917.966    0    8          - 131917.966      -     -    1s
+*   51    51              41    142149.84000 132989.327  6.44%   287    4s
+*   53    47              42    137540.86000 132989.327  3.31%   290    4s
+    80    68 135183.979   66    2 137540.860 132989.327  3.31%   212    5s
+*  130    89             105    136482.41000 132989.327  2.56%   156    5s
+*  153    50              14    135017.08000 133068.987  1.44%   177    6s
+*  233    59              10    134257.51000 133101.757  0.86%   168    9s
+
+Explored 256 nodes (48584 simplex iterations) in 10.00 seconds (14.06 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 5: 134258 135017 136482 ... 142150
+
+Time limit reached
+Best objective 1.342575100000e+05, best bound 1.331707706158e+05, gap 0.8094%
+
+User-callback calls 1067, time in user-callback 0.01 sec

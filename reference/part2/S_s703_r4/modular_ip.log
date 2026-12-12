@@ -1,0 +1,50 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:45:48 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/S_s703_r4/modular_ip.log"
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 1720 rows, 1640 columns and 8080 nonzeros (Min)
+Model fingerprint: 0x61b75711
+Model has 1640 linear objective coefficients
+Variable types: 1600 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [6e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 1600 continuous, 40 integer (40 binary)
+
+Root relaxation: objective 5.122406e+04, 910 iterations, 0.02 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 51224.0587    0    4          - 51224.0587      -     -    0s
+     0     0 51224.3231    0    4          - 51224.3231      -     -    0s
+     0     2 51224.3231    0    4          - 51224.3231      -     -    0s
+*   13     5               9    51846.450000 51723.4386  0.24%   109    0s
+
+Explored 19 nodes (2348 simplex iterations) in 0.08 seconds (0.09 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 1: 51846.4 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 5.184645000000e+04, best bound 5.184645000000e+04, gap 0.0000%

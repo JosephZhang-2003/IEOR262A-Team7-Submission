@@ -1,0 +1,60 @@
+
+Gurobi 14.0.0 (linux64) logging started Fri Dec 11 03:15:28 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/root_lp_measurements/runs/L_s701_r8/modular_original/implied_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter ImpliedCuts to value 2
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  300
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+ImpliedCuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 700 rows, 50200 columns and 100400 nonzeros (Min)
+Model fingerprint: 0x68c016f3
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+03]
+  Objective range  [2e-01, 3e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+Root relaxation: objective 1.348849e+05, 941 iterations, 0.03 seconds (0.04 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 134884.886    0   53          - 134884.886      -     -    0s
+     0     0 135628.354    0   53          - 135628.354      -     -    0s
+     0     2 135628.354    0   53          - 135628.354      -     -    0s
+
+Explored 2 nodes (947 simplex iterations) in 0.28 seconds (0.13 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Solve interrupted
+Best objective -, best bound 1.365670229970e+05, gap -
+
+User-callback calls 103, time in user-callback 0.04 sec

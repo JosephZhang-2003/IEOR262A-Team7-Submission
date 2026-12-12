@@ -1,0 +1,70 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:45:35 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/S_s701_r2/modular_hull.log"
+Set parameter Method to value 2
+Set parameter Crossover to value 0
+Set parameter BarConvTol to value 1e-11
+Set parameter QCPDual to value 1
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+MIPGap  0
+MIPGapAbs  0
+Method  2
+BarConvTol  1e-11
+Crossover  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+QCPDual  1
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 3340 rows, 3240 columns and 12880 nonzeros (Min)
+Model fingerprint: 0x726d0893
+Model has 3240 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 5e+02]
+  Objective range  [1e+00, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Ordering time: 0.01s
+
+Barrier statistics:
+ AA' NZ     : 1.392e+05
+ Factor NZ  : 4.001e+05 (roughly 6 MB of memory)
+ Factor Ops : 5.030e+07 (less than 1 second per iteration)
+ Threads    : 1
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0   2.88537211e+06  0.00000000e+00  1.24e+03 0.00e+00  1.33e+03     0s
+   1   1.48712500e+06 -4.47483666e+04  5.87e+02 7.64e+00  5.42e+02     0s
+   2   1.49182167e+05 -1.16085308e+05  6.55e+00 1.42e-13  4.30e+01     0s
+   3   1.02386379e+05 -3.14314464e+04  6.71e-01 1.14e-13  2.06e+01     0s
+   4   8.11003331e+04  1.43741252e+04  3.27e-01 1.71e-13  1.02e+01     0s
+   5   7.26443558e+04  3.62175188e+04  1.89e-01 8.53e-14  5.56e+00     0s
+   6   6.05556741e+04  4.88361415e+04  3.08e-02 5.68e-14  1.79e+00     0s
+   7   5.54295722e+04  5.19378034e+04  5.09e-03 2.84e-14  5.33e-01     0s
+   8   5.42728156e+04  5.27278046e+04  2.26e-03 5.68e-14  2.36e-01     0s
+   9   5.35737824e+04  5.30852405e+04  7.51e-04 8.53e-14  7.46e-02     0s
+  10   5.33181116e+04  5.31271457e+04  2.75e-04 5.68e-14  2.92e-02     0s
+  11   5.32699484e+04  5.31308583e+04  1.88e-04 5.68e-14  2.12e-02     0s
+  12   5.32245640e+04  5.31431591e+04  1.09e-04 5.68e-14  1.24e-02     0s
+  13   5.31912569e+04  5.31533698e+04  4.77e-05 5.68e-14  5.79e-03     0s
+  14   5.31631265e+04  5.31565100e+04  5.69e-06 5.68e-14  1.01e-03     0s
+  15   5.31590009e+04  5.31583087e+04  6.97e-07 2.84e-14  1.06e-04     0s
+  16   5.31583992e+04  5.31583984e+04  1.73e-10 2.84e-14  1.27e-07     0s
+  17   5.31583992e+04  5.31583985e+04  7.89e-10 2.84e-14  1.12e-07     0s
+  18   5.31583985e+04  5.31583985e+04  1.06e-10 2.84e-14  1.12e-10     0s
+  19   5.31583985e+04  5.31583985e+04  1.64e-12 1.14e-13  1.12e-13     0s
+
+Barrier solved model in 19 iterations and 0.08 seconds (0.19 work units)
+Optimal objective 5.31583985e+04
+

@@ -1,0 +1,93 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:32:19 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/L_s703_r2/base_original/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 600 rows, 50100 columns and 100100 nonzeros (Min)
+Model fingerprint: 0x3e450e12
+Model has 50100 linear objective coefficients
+Variable types: 50000 continuous, 100 integer (100 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 4e+02]
+  Objective range  [3e-02, 9e+03]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 50000 continuous, 100 integer (100 binary)
+
+Root relaxation: objective 2.727981e+05, 728 iterations, 0.03 seconds (0.04 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 272798.058    0   28          - 272798.058      -     -    0s
+     0     0 274547.194    0   16          - 274547.194      -     -    0s
+     0     0 274566.913    0   17          - 274566.913      -     -    0s
+     0     0 274740.250    0   19          - 274740.250      -     -    0s
+     0     0 274779.132    0   17          - 274779.132      -     -    0s
+     0     0 274780.408    0   17          - 274780.408      -     -    0s
+     0     0 274780.697    0   17          - 274780.697      -     -    0s
+     0     0 274825.016    0   15          - 274825.016      -     -    0s
+     0     0 274835.468    0   15          - 274835.468      -     -    0s
+     0     0 274837.391    0   15          - 274837.391      -     -    0s
+     0     0 274837.460    0   14          - 274837.460      -     -    0s
+     0     0 274867.652    0   18          - 274867.652      -     -    0s
+     0     0 274872.707    0   18          - 274872.707      -     -    0s
+     0     0 274874.126    0   18          - 274874.126      -     -    0s
+     0     0 274874.147    0   18          - 274874.147      -     -    0s
+     0     0 274893.829    0   18          - 274893.829      -     -    1s
+     0     0 274899.281    0   20          - 274899.281      -     -    1s
+     0     0 274900.013    0   20          - 274900.013      -     -    1s
+     0     0 274912.758    0   17          - 274912.758      -     -    1s
+     0     0 274915.605    0   18          - 274915.605      -     -    1s
+     0     0 274915.884    0   16          - 274915.884      -     -    1s
+     0     0 274925.361    0   19          - 274925.361      -     -    1s
+     0     0 274925.369    0   19          - 274925.369      -     -    1s
+     0     2 274925.373    0   19          - 274925.373      -     -    1s
+*   88    86              76    277796.12000 274980.817  1.01%  24.4    2s
+*  157   125              62    276444.25000 274981.772  0.53%  26.0    3s
+   347   279 275803.513   37    4 276444.250 275010.770  0.52%  32.4    5s
+*  439   289              32    276029.23000 275022.923  0.36%  35.5    6s
+*  550   365              24    275950.12000 275086.894  0.31%  37.0    7s
+
+Cutting planes:
+  Gomory: 5
+  Lift-and-project: 28
+  Implied bound: 268
+  MIR: 91
+  Mixing: 1
+  Flow cover: 16
+  Relax-and-lift: 2
+
+Explored 586 nodes (25381 simplex iterations) in 10.14 seconds (16.31 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 4: 275950 276029 276444 277796 
+
+Time limit reached
+Best objective 2.759501200000e+05, best bound 2.750881619721e+05, gap 0.3124%
+
+User-callback calls 3594, time in user-callback 0.06 sec

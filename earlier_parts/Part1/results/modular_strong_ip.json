@@ -1,0 +1,37 @@
+{
+  "track": "modular",
+  "strong": true,
+  "relaxation": false,
+  "termination": "optimal",
+  "gurobi_status": 2,
+  "optimal": true,
+  "objective": 50744.69,
+  "best_bound": 50744.69,
+  "mip_gap": 0.0,
+  "nodes": 196.0,
+  "solver_seconds": 0.6553418636322021,
+  "wall_seconds": 0.8263073389998681,
+  "variables": 1640,
+  "constraints": 1720,
+  "fixed_cost": 33357.0,
+  "shipping_cost": 17387.69,
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fractional_opening_variables": 0,
+  "small_open_sites": [
+    5,
+    9,
+    13
+  ],
+  "large_open_sites": [
+    16
+  ]
+}

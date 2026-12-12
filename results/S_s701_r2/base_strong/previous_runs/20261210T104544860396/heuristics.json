@@ -1,0 +1,654 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 59791.20999999999,
+  "bound": 59791.20999999999,
+  "seconds": 0.14504313468933105,
+  "wall_seconds": 0.2166404459999285,
+  "nodes": 79.0,
+  "iterations": 2830.0,
+  "first_incumbent_seconds": 0.0003001689910888672,
+  "root_bound": 58308.1876864967,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.019298076629638672,
+      "bound": 58304.97901092393
+    },
+    {
+      "seconds": 0.026394128799438477,
+      "bound": 58308.1876864967
+    },
+    {
+      "seconds": 0.059422969818115234,
+      "bound": 58308.1876864967
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0003001689910888672,
+      "nodes": 0.0,
+      "incumbent": 140942.59000000003,
+      "bound": null,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.0014681816101074219,
+      "nodes": 0.0,
+      "incumbent": 140942.59000000003,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.013226032257080078,
+      "nodes": 0.0,
+      "incumbent": 140942.59000000003,
+      "bound": 58304.189904920066,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.013522148132324219,
+      "nodes": 0.0,
+      "incumbent": 71466.50578522353,
+      "bound": 58304.189904920066,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.018316984176635742,
+      "nodes": 0.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58304.189904920066,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.019292116165161133,
+      "nodes": 0.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58304.97901092393,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.02639007568359375,
+      "nodes": 0.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58308.1876864967,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.06084299087524414,
+      "nodes": 1.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58308.1876864967,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.06486296653747559,
+      "nodes": 2.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58319.508403424064,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.06574296951293945,
+      "nodes": 3.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58526.05695985436,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.0661771297454834,
+      "nodes": 4.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58546.03281299665,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.06886911392211914,
+      "nodes": 5.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58597.53380952381,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.07035517692565918,
+      "nodes": 6.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58607.14820610687,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.07287716865539551,
+      "nodes": 7.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58607.262748091605,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.07544207572937012,
+      "nodes": 8.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.07964897155761719,
+      "nodes": 9.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08183813095092773,
+      "nodes": 10.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08231711387634277,
+      "nodes": 11.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08278608322143555,
+      "nodes": 12.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08443307876586914,
+      "nodes": 13.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08557701110839844,
+      "nodes": 14.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58651.30473029046,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08683419227600098,
+      "nodes": 15.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58658.23988549619,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08846807479858398,
+      "nodes": 16.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58658.23988549619,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.08930611610412598,
+      "nodes": 17.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09338808059692383,
+      "nodes": 18.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09508800506591797,
+      "nodes": 19.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09695196151733398,
+      "nodes": 20.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09761309623718262,
+      "nodes": 21.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09793615341186523,
+      "nodes": 22.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09826302528381348,
+      "nodes": 23.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09897398948669434,
+      "nodes": 24.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09929704666137695,
+      "nodes": 25.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.09989714622497559,
+      "nodes": 26.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10037803649902344,
+      "nodes": 27.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10063409805297852,
+      "nodes": 28.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10097813606262207,
+      "nodes": 29.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1012420654296875,
+      "nodes": 30.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10325908660888672,
+      "nodes": 31.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58660.08319502075,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10484719276428223,
+      "nodes": 32.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1052861213684082,
+      "nodes": 33.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10704517364501953,
+      "nodes": 34.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10751104354858398,
+      "nodes": 35.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10786199569702148,
+      "nodes": 36.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10859107971191406,
+      "nodes": 37.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10899615287780762,
+      "nodes": 38.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10950517654418945,
+      "nodes": 39.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11066508293151855,
+      "nodes": 40.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58821.69282157676,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11142396926879883,
+      "nodes": 41.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58849.2548091603,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11277198791503906,
+      "nodes": 42.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58849.2548091603,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11306619644165039,
+      "nodes": 43.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58861.73684647303,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11612510681152344,
+      "nodes": 44.0,
+      "incumbent": 59791.20999999999,
+      "bound": 58861.73684647303,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11853718757629395,
+      "nodes": 45.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59112.23955284553,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12037301063537598,
+      "nodes": 46.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12154197692871094,
+      "nodes": 47.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12188100814819336,
+      "nodes": 48.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12304496765136719,
+      "nodes": 49.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12404918670654297,
+      "nodes": 50.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12438201904296875,
+      "nodes": 51.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12464714050292969,
+      "nodes": 52.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12502503395080566,
+      "nodes": 53.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12750601768493652,
+      "nodes": 54.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.629468497675,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12807416915893555,
+      "nodes": 55.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.75095238096,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12833905220031738,
+      "nodes": 56.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.75095238096,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12882399559020996,
+      "nodes": 57.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59132.75095238096,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12889409065246582,
+      "nodes": 58.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59191.46227509814,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13186907768249512,
+      "nodes": 59.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59278.05101265824,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13265419006347656,
+      "nodes": 60.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13305211067199707,
+      "nodes": 61.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13528108596801758,
+      "nodes": 62.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1356220245361328,
+      "nodes": 63.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13613200187683105,
+      "nodes": 64.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1362781524658203,
+      "nodes": 65.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13651514053344727,
+      "nodes": 66.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.13686108589172363,
+      "nodes": 67.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1393110752105713,
+      "nodes": 68.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59315.42214285715,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14042401313781738,
+      "nodes": 69.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59351.1724427481,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14229297637939453,
+      "nodes": 70.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59364.18157894738,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14246010780334473,
+      "nodes": 71.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59511.7605882353,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14293599128723145,
+      "nodes": 72.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59511.7605882353,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1434311866760254,
+      "nodes": 73.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59511.7605882353,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14384818077087402,
+      "nodes": 74.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59526.83598039216,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1441650390625,
+      "nodes": 75.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59595.122413793106,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14424419403076172,
+      "nodes": 76.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59667.590000000004,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14450597763061523,
+      "nodes": 77.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59738.905,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.14485597610473633,
+      "nodes": 78.0,
+      "incumbent": 59791.20999999999,
+      "bound": 59773.809940476196,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0.05,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 120
+  },
+  "num_vars": 1620,
+  "num_constraints": 1700,
+  "variant": "heuristics",
+  "track": "base",
+  "strong": true,
+  "data_sha256": "d8a93a6f3cfca4d82b4f6813390c9ca1e6a9108b6090f274045b405a9609dac9",
+  "mip_start_cost": null,
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 43879.0,
+  "shipping_cost": 15912.21,
+  "cut_classes": {}
+}

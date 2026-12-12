@@ -1,0 +1,192 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": 310897.63,
+  "bound": 189091.22445506824,
+  "seconds": 10.048022985458374,
+  "wall_seconds": 12.861768325000185,
+  "nodes": 1.0,
+  "iterations": 19174.0,
+  "first_incumbent_seconds": 7.061723947525024,
+  "root_bound": 189091.22445506824,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 6.780727863311768,
+      "bound": 189091.22445506824
+    },
+    {
+      "seconds": 6.994062900543213,
+      "bound": 189091.22445506824
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.052561044692993164,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.703136920928955,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 189091.22445506824,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.061723947525024,
+      "nodes": 0.0,
+      "incumbent": 1413688.99,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 7.34225606918335,
+      "nodes": 0.0,
+      "incumbent": 1229204.7,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 7.3438098430633545,
+      "nodes": 0.0,
+      "incumbent": 1141986.88,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.183363914489746,
+      "nodes": 0.0,
+      "incumbent": 1006634.8300000001,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.18501591682434,
+      "nodes": 0.0,
+      "incumbent": 983466.1699999999,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.186707973480225,
+      "nodes": 0.0,
+      "incumbent": 981230.51,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.204715013504028,
+      "nodes": 0.0,
+      "incumbent": 676389.9099999999,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.385928869247437,
+      "nodes": 0.0,
+      "incumbent": 589957.17,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.387349843978882,
+      "nodes": 0.0,
+      "incumbent": 582241.53,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 8.410980939865112,
+      "nodes": 0.0,
+      "incumbent": 503151.56999999995,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.029217958450317,
+      "nodes": 0.0,
+      "incumbent": 487857.33,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.90669584274292,
+      "nodes": 0.0,
+      "incumbent": 430502.99,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.90890097618103,
+      "nodes": 0.0,
+      "incumbent": 418490.12999999995,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.931419849395752,
+      "nodes": 0.0,
+      "incumbent": 329412.11,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.953924894332886,
+      "nodes": 0.0,
+      "incumbent": 321083.53,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    },
+    {
+      "seconds": 9.97438907623291,
+      "nodes": 0.0,
+      "incumbent": 310897.63,
+      "bound": 189091.22445506824,
+      "event": "solution"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "MIPFocus": 1,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50100,
+  "num_constraints": 50600,
+  "variant": "focus_feasible",
+  "track": "base",
+  "strong": true,
+  "data_sha256": "20fe97558d4ae6026b18fa68b44e0a3817063eaa5d36ac2e5cb033839c841bfe",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 252579.0,
+  "shipping_cost": 58318.63,
+  "cut_classes": {}
+}

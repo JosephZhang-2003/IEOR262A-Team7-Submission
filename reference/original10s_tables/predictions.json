@@ -1,0 +1,11 @@
+{
+  "recorded_utc": "2026-12-10T08:37:41.894673+00:00",
+  "predictions": {
+    "a": "Opening links increase LP bounds and preserve integer optima. Original gaps should tend to grow with capacity ratio; no seedwise monotonicity is asserted.",
+    "b": "Heuristics should find a first incumbent earlier and often reduce nodes by bound pruning; total time is not guaranteed to fall.",
+    "c": "Most-fractional branching may explore more nodes than automatic branching. Strong branching should often reduce nodes but pays extra LP work. The independent primal start should give an immediate incumbent and often reduce nodes.",
+    "d": "MIPFocus=1 should tend toward earlier feasible solutions, whereas MIPFocus=3 should tend toward faster bound progress; neither is literally a depth-first/best-first switch.",
+    "e": "Aggressive cuts should improve root bounds and often reduce nodes, but separation and larger LPs may increase time. Implied bounds may recover opening links, without guaranteeing equality to the strengthened LP. Cover/flow-cover cuts may be relevant to capacity rows.",
+    "f": "Work should usually grow with size but need not be monotone on these random instances. B&B should examine far fewer nodes than enumeration's 2^m patterns. Limits censor observations."
+  }
+}

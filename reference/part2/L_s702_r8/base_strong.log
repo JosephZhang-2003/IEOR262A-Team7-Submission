@@ -1,0 +1,38 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:50:11 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/L_s702_r8/base_strong.log"
+Set parameter QCPDual to value 1
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+QCPDual  1
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 50600 rows, 50100 columns and 200100 nonzeros (Min)
+Model fingerprint: 0x62248865
+Model has 50100 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [1e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    2.7625970e+04   1.101166e+04   0.000000e+00      0s
+   17720    1.9192660e+05   9.551329e+05   0.000000e+00      5s
+   21294    1.9590395e+05   0.000000e+00   0.000000e+00      7s
+
+Solved in 21294 iterations and 7.38 seconds (17.19 work units)
+Optimal objective  1.959039501e+05

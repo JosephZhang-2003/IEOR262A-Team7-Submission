@@ -1,0 +1,68 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 182593.8903801037,
+  "seconds": 10.001304149627686,
+  "wall_seconds": 13.231914108999717,
+  "nodes": 1.0,
+  "iterations": 20416.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 182593.8903801037,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 9.186499118804932,
+      "bound": 182593.8903801037
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.05630612373352051,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 8.237649202346802,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 182593.8903801037,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 2,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50200,
+  "num_constraints": 50700,
+  "variant": "all_cuts",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "1284e4ee623cfc8b842f9e3b8aac77a3af5ba9b5acf8e00dd0b853c07d35c4d9",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {
+    "Lift-and-project": 16,
+    "MIR": 1,
+    "Flow cover": 1,
+    "RLT": 5
+  }
+}

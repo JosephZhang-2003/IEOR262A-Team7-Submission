@@ -1,0 +1,61 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 03:48:20 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/supplement/repeats/rep03/results/S_s703_r8/base_strong/most_fractional.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter VarBranch to value 2
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+VarBranch  2
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 1700 rows, 1620 columns and 6420 nonzeros (Min)
+Model fingerprint: 0x3a806681
+Model has 1620 linear objective coefficients
+Variable types: 1600 continuous, 20 integer (20 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [6e-01, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 1600 continuous, 20 integer (20 binary)
+
+Root relaxation: objective 4.896442e+04, 1078 iterations, 0.03 seconds (0.03 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 48964.4222    0    4          - 48964.4222      -     -    0s
+     0     0 48964.4222    0    4          - 48964.4222      -     -    0s
+     0     2 48965.1891    0    4          - 48965.1891      -     -    0s
+*    3     3               2    49123.970000 49123.9700  0.00%   102    0s
+
+Explored 4 nodes (1384 simplex iterations) in 0.05 seconds (0.05 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 1: 49124 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 4.912397000000e+04, best bound 4.912397000000e+04, gap 0.0000%
+
+User-callback calls 95, time in user-callback 0.00 sec

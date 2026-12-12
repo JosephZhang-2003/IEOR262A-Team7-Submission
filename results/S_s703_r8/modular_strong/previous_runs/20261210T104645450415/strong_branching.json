@@ -1,0 +1,95 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 49123.97,
+  "bound": 49123.97,
+  "seconds": 0.053132057189941406,
+  "wall_seconds": 0.14712241600000198,
+  "nodes": 3.0,
+  "iterations": 1342.0,
+  "first_incumbent_seconds": 0.05269789695739746,
+  "root_bound": 48964.08559280292,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.03248906135559082,
+      "bound": 48964.08559280292
+    },
+    {
+      "seconds": 0.03678107261657715,
+      "bound": 48964.08559280292
+    },
+    {
+      "seconds": 0.048171043395996094,
+      "bound": 48964.08559280292
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0014979839324951172,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.031651973724365234,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 48964.08559280292,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05182290077209473,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 48999.99029100532,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05269789695739746,
+      "nodes": 2.0,
+      "incumbent": 49123.97,
+      "bound": 49061.46000000001,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.053073883056640625,
+      "nodes": 3.0,
+      "incumbent": 49123.97,
+      "bound": 49123.97,
+      "event": "solution"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "VarBranch": 3,
+    "TimeLimit": 120
+  },
+  "num_vars": 1640,
+  "num_constraints": 1720,
+  "variant": "strong_branching",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "ae2f243f4be9f3dbdd80126d14f2a94298295d6c2217dc6f4dd05e4f1505ea54",
+  "mip_start_cost": null,
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 24329.0,
+  "shipping_cost": 24794.97,
+  "cut_classes": {}
+}

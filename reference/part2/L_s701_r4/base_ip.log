@@ -1,0 +1,53 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:46:38 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/L_s701_r4/base_ip.log"
+Set parameter TimeLimit to value 240
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  240
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 50600 rows, 50100 columns and 200100 nonzeros (Min)
+Model fingerprint: 0xa4979a9f
+Model has 50100 linear objective coefficients
+Variable types: 50000 continuous, 100 integer (100 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 7e+02]
+  Objective range  [2e-01, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 50000 continuous, 100 integer (100 binary)
+
+
+Root relaxation: objective 2.188267e+05, 18440 iterations, 2.12 seconds (4.99 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 218826.671    0    7          - 218826.671      -     -    2s
+     0     0 218829.707    0    7          - 218829.707      -     -    2s
+     0     2 218829.707    0    7          - 218829.707      -     -    2s
+*   25    23              16    220061.22000 218996.279  0.48%   479    4s
+    28    22 219748.332    4    7 220061.220 219024.997  0.47%   461    5s
+*   78    25              18    219295.00000 219079.655  0.10%   239    6s
+
+Explored 111 nodes (38927 simplex iterations) in 6.48 seconds (18.92 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 2: 219295 220061 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 2.192950000000e+05, best bound 2.192950000000e+05, gap 0.0000%

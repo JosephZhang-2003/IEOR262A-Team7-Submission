@@ -1,0 +1,100 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 211663.67838965016,
+  "seconds": 10.019070863723755,
+  "wall_seconds": 13.559277387999828,
+  "nodes": 5.0,
+  "iterations": 18736.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 211553.7811111266,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 3.427824020385742,
+      "bound": 211553.7811111266
+    },
+    {
+      "seconds": 3.7101829051971436,
+      "bound": 211553.7811111266
+    },
+    {
+      "seconds": 4.549545049667358,
+      "bound": 211553.7811111266
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.05288505554199219,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 3.347572088241577,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 211553.7811111266,
+      "event": "mip"
+    },
+    {
+      "seconds": 5.782530069351196,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 211607.2009078027,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.352897882461548,
+      "nodes": 2.0,
+      "incumbent": null,
+      "bound": 211663.67838965016,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.280216932296753,
+      "nodes": 3.0,
+      "incumbent": null,
+      "bound": 211663.67838965016,
+      "event": "mip"
+    },
+    {
+      "seconds": 10.018730878829956,
+      "nodes": 4.0,
+      "incumbent": null,
+      "bound": 211663.67838965016,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "VarBranch": 3,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50200,
+  "num_constraints": 50700,
+  "variant": "strong_branching",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "4fbec7995300e5ec05d9db7f58351efbecf67a2947af24f28fce0b5ba327a186",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {}
+}

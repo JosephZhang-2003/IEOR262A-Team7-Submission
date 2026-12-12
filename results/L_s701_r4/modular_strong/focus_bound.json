@@ -1,0 +1,135 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 204247.63372725662,
+  "seconds": 10.000761032104492,
+  "wall_seconds": 13.021966823999946,
+  "nodes": 8.0,
+  "iterations": 21840.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 204094.33470128418,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 5.698539972305298,
+      "bound": 204093.64845452106
+    },
+    {
+      "seconds": 6.0001349449157715,
+      "bound": 204093.64845452106
+    },
+    {
+      "seconds": 6.089246034622192,
+      "bound": 204094.33470128418
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.047152042388916016,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 5.578567981719971,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 204093.22612904542,
+      "event": "mip"
+    },
+    {
+      "seconds": 5.698523998260498,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 204093.64845452106,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.089231967926025,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 204094.33470128418,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.26452898979187,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 204094.33470128418,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.959399938583374,
+      "nodes": 2.0,
+      "incumbent": null,
+      "bound": 204097.97293488242,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.37125301361084,
+      "nodes": 3.0,
+      "incumbent": null,
+      "bound": 204131.17624744767,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.606936931610107,
+      "nodes": 4.0,
+      "incumbent": null,
+      "bound": 204131.20002014952,
+      "event": "mip"
+    },
+    {
+      "seconds": 8.330471992492676,
+      "nodes": 5.0,
+      "incumbent": null,
+      "bound": 204197.4989869415,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.058790922164917,
+      "nodes": 6.0,
+      "incumbent": null,
+      "bound": 204198.08691038226,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.726599931716919,
+      "nodes": 7.0,
+      "incumbent": null,
+      "bound": 204245.03470228636,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "MIPFocus": 3,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50200,
+  "num_constraints": 50700,
+  "variant": "focus_bound",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "60aa5cc439360793c5e280a99647b4c59c25764525a286ca9c73b89f7f37c1de",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {}
+}

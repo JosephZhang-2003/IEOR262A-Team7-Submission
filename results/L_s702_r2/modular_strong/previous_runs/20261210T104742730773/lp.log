@@ -1,0 +1,45 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:21:59 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/L_s702_r2/modular_strong/lp.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0xfca5bbe8
+Model has 50200 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+02]
+  Objective range  [1e-01, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    2.7625970e+04   1.103144e+04   0.000000e+00      0s
+   13237    2.3239662e+05   2.123900e+06   0.000000e+00      5s
+   18153    2.5264501e+05   0.000000e+00   0.000000e+00     10s
+
+Solved in 18153 iterations and 9.84 seconds (14.25 work units)
+Optimal objective  2.526450138e+05

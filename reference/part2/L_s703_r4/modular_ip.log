@@ -1,0 +1,63 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:48:38 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/L_s703_r4/modular_ip.log"
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0xfa3d2dd8
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [3e-02, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root relaxation: objective 1.974022e+05, 15526 iterations, 3.44 seconds (7.99 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 197402.203    0   16          - 197402.203      -     -    3s
+     0     0 197403.577    0   16          - 197403.577      -     -    3s
+     0     2 197403.577    0   16          - 197403.577      -     -    3s
+     8    10 201060.026    4   12          - 198025.327      -   488    5s
+    24    26 199720.761   13    7          - 198025.327      -   939   10s
+*   31    29              17    200938.40000 198025.327  1.45%   984   12s
+    42    32 198926.663    8   12 200938.400 198071.110  1.43%   870   15s
+    89    65 199484.379   19    5 200938.400 198310.998  1.31%   623   20s
+   176   121 198789.196    8   17 200938.400 198314.345  1.31%   418   25s
+   201   136     cutoff   10      200938.400 198327.561  1.30%   448   30s
+*  202    59              11    199583.36000 198327.561  0.63%   448   30s
+   241    52 198866.318    8   13 199583.360 198506.345  0.54%   438   35s
+   288    61 199436.504   14    4 199583.360 198614.986  0.49%   425   40s
+   324    59 198823.367    7    8 199583.360 198694.891  0.45%   429   45s
+   361    49     cutoff   12      199583.360 199069.279  0.26%   434   50s
+   417    23 199566.015   14    4 199583.360 199363.717  0.11%   409   55s
+
+Explored 445 nodes (189094 simplex iterations) in 56.03 seconds (154.47 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 2: 199583 200938 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 1.995833600000e+05, best bound 1.995833600000e+05, gap 0.0000%

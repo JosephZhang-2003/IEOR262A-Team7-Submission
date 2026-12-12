@@ -1,0 +1,91 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:25:40 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/L_s702_r4/modular_original/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 700 rows, 50200 columns and 100400 nonzeros (Min)
+Model fingerprint: 0x536904f8
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [1e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+Root relaxation: objective 1.853468e+05, 841 iterations, 0.04 seconds (0.04 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 185346.795    0   49          - 185346.795      -     -    0s
+     0     0 196491.761    0   57          - 196491.761      -     -    0s
+     0     0 200939.999    0   61          - 200939.999      -     -    0s
+     0     0 201551.329    0   60          - 201551.329      -     -    0s
+     0     0 201562.902    0   60          - 201562.902      -     -    0s
+     0     0 205847.802    0   61          - 205847.802      -     -    1s
+     0     0 205995.986    0   61          - 205995.986      -     -    1s
+     0     0 205998.882    0   60          - 205998.882      -     -    1s
+     0     0 208207.896    0   60          - 208207.896      -     -    2s
+     0     0 208347.217    0   46          - 208347.217      -     -    2s
+     0     0 208389.566    0   45          - 208389.566      -     -    2s
+     0     0 208402.918    0   45          - 208402.918      -     -    2s
+     0     0 209303.958    0   57          - 209303.958      -     -    3s
+     0     0 209550.941    0   54          - 209550.941      -     -    3s
+     0     0 209631.068    0   48          - 209631.068      -     -    3s
+     0     0 209649.154    0   57          - 209649.154      -     -    3s
+     0     0 210210.475    0   44          - 210210.475      -     -    4s
+     0     0 210313.539    0   46          - 210313.539      -     -    4s
+     0     0 210348.714    0   36          - 210348.714      -     -    4s
+     0     0 210909.433    0   53          - 210909.433      -     -    5s
+     0     0 210965.156    0   47          - 210965.156      -     -    5s
+     0     0 210972.078    0   37          - 210972.078      -     -    5s
+     0     0 211335.161    0   40          - 211335.161      -     -    6s
+     0     0 211352.523    0   41          - 211352.523      -     -    6s
+     0     0 211650.978    0   44          - 211650.978      -     -    7s
+     0     0 211651.614    0   44          - 211651.614      -     -    7s
+     0     2 211651.724    0   44          - 211651.724      -     -    7s
+
+Cutting planes:
+  Gomory: 5
+  Lift-and-project: 12
+  Implied bound: 1300
+  MIR: 10
+  Flow cover: 181
+  RLT: 11
+  Relax-and-lift: 36
+
+Explored 51 nodes (17784 simplex iterations) in 10.00 seconds (16.75 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 2.116517244154e+05, gap -
+
+User-callback calls 1137, time in user-callback 0.01 sec

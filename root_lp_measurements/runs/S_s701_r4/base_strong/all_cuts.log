@@ -1,0 +1,81 @@
+
+Gurobi 14.0.0 (linux64) logging started Fri Dec 11 03:12:10 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/root_lp_measurements/runs/S_s701_r4/base_strong/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  300
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 1700 rows, 1620 columns and 6420 nonzeros (Min)
+Model fingerprint: 0x4dc10353
+Model has 1620 linear objective coefficients
+Variable types: 1600 continuous, 20 integer (20 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 5e+02]
+  Objective range  [1e+00, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 1600 continuous, 20 integer (20 binary)
+
+Root relaxation: objective 4.956463e+04, 885 iterations, 0.03 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 49564.6295    0    4          - 49564.6295      -     -    0s
+     0     0 49816.8573    0    6          - 49816.8573      -     -    0s
+     0     0 49877.7267    0    7          - 49877.7267      -     -    0s
+     0     0 49904.7743    0    7          - 49904.7743      -     -    0s
+     0     0 49907.9448    0    7          - 49907.9448      -     -    0s
+     0     0 49946.3124    0    7          - 49946.3124      -     -    0s
+     0     0 49974.3554    0    8          - 49974.3554      -     -    0s
+     0     0 49977.3645    0    8          - 49977.3645      -     -    0s
+     0     0 49977.5091    0    8          - 49977.5091      -     -    0s
+     0     0 49980.3838    0    7          - 49980.3838      -     -    0s
+     0     0 49980.4414    0    7          - 49980.4414      -     -    0s
+     0     0 49993.7939    0    8          - 49993.7939      -     -    0s
+     0     0 49994.0497    0    8          - 49994.0497      -     -    0s
+     0     0 50000.5152    0    8          - 50000.5152      -     -    0s
+     0     0 50000.9561    0    8          - 50000.9561      -     -    0s
+     0     0 50001.2119    0    7          - 50001.2119      -     -    0s
+     0     0 50003.9908    0    7          - 50003.9908      -     -    0s
+     0     0 50004.0838    0    8          - 50004.0838      -     -    0s
+     0     0 50004.4466    0    7          - 50004.4466      -     -    0s
+     0     0 50004.4466    0    7          - 50004.4466      -     -    0s
+     0     2 50004.4908    0    7          - 50004.4908      -     -    0s
+
+Cutting planes:
+  Lift-and-project: 9
+  Implied bound: 2
+  MIR: 14
+
+Explored 2 nodes (1485 simplex iterations) in 0.71 seconds (0.45 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Solve interrupted
+Best objective -, best bound 5.000510101096e+04, gap -
+
+User-callback calls 520, time in user-callback 0.01 sec

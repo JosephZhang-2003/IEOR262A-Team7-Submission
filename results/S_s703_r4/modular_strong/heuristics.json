@@ -1,0 +1,190 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 51846.45,
+  "bound": 51846.45,
+  "seconds": 0.12440800666809082,
+  "wall_seconds": 0.21108678600012354,
+  "nodes": 11.0,
+  "iterations": 1482.0,
+  "first_incumbent_seconds": 0.0005159378051757812,
+  "root_bound": 51225.63997853734,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.03238701820373535,
+      "bound": 51225.63997853734
+    },
+    {
+      "seconds": 0.03738999366760254,
+      "bound": 51225.63997853734
+    },
+    {
+      "seconds": 0.1010899543762207,
+      "bound": 51225.63997853734
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0005159378051757812,
+      "nodes": 0.0,
+      "incumbent": 234881.03999999998,
+      "bound": null,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.001798868179321289,
+      "nodes": 0.0,
+      "incumbent": 234881.03999999998,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.025503873825073242,
+      "nodes": 0.0,
+      "incumbent": 234881.03999999998,
+      "bound": 51224.058650583705,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.030148029327392578,
+      "nodes": 0.0,
+      "incumbent": 60095.64,
+      "bound": 51224.058650583705,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.032379865646362305,
+      "nodes": 0.0,
+      "incumbent": 60095.64,
+      "bound": 51225.63997853734,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05267596244812012,
+      "nodes": 0.0,
+      "incumbent": 58180.03873417722,
+      "bound": 51225.63997853734,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.09608006477355957,
+      "nodes": 0.0,
+      "incumbent": 54203.81999999999,
+      "bound": 51225.63997853734,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.1038370132446289,
+      "nodes": 1.0,
+      "incumbent": 54203.81999999999,
+      "bound": 51225.63997853734,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.10768294334411621,
+      "nodes": 2.0,
+      "incumbent": 54203.81999999999,
+      "bound": 51228.65903904558,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.11704301834106445,
+      "nodes": 3.0,
+      "incumbent": 54203.81999999999,
+      "bound": 51284.55280712947,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12083101272583008,
+      "nodes": 4.0,
+      "incumbent": 52280.06828947368,
+      "bound": 51313.20491254266,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.12196898460388184,
+      "nodes": 5.0,
+      "incumbent": 51846.45,
+      "bound": 51650.94,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.12252497673034668,
+      "nodes": 6.0,
+      "incumbent": 51846.45,
+      "bound": 51728.280000000006,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12258291244506836,
+      "nodes": 7.0,
+      "incumbent": 51846.45,
+      "bound": 51736.86033628328,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12259101867675781,
+      "nodes": 8.0,
+      "incumbent": 51846.45,
+      "bound": 51736.86033628328,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.1235499382019043,
+      "nodes": 9.0,
+      "incumbent": 51846.45,
+      "bound": 51736.86033628328,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.12429285049438477,
+      "nodes": 10.0,
+      "incumbent": 51846.45,
+      "bound": 51750.68711091925,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0.05,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 1640,
+  "num_constraints": 1720,
+  "variant": "heuristics",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "7f7363faf749e95aca29101310401b7e77f96ccad467c03ecec592745d43c482",
+  "mip_start_cost": null,
+  "root_only_diagnostic": false,
+  "root_complete": true,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 25524.0,
+  "shipping_cost": 26322.45,
+  "cut_classes": {}
+}

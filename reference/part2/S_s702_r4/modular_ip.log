@@ -1,0 +1,53 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:45:42 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/S_s702_r4/modular_ip.log"
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 1720 rows, 1640 columns and 8080 nonzeros (Min)
+Model fingerprint: 0xcf3ad1f7
+Model has 1640 linear objective coefficients
+Variable types: 1600 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [4e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 1600 continuous, 40 integer (40 binary)
+
+Root relaxation: objective 5.001365e+04, 971 iterations, 0.02 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 50013.6512    0    4          - 50013.6512      -     -    0s
+     0     0 50014.2483    0    4          - 50014.2483      -     -    0s
+     0     2 50014.2483    0    4          - 50014.2483      -     -    0s
+*   46    41              39    52549.660000 50464.2104  3.97%  44.3    0s
+*   67    36               7    52231.830000 50585.9842  3.15%  59.5    0s
+*  194    55              25    52219.120000 51077.2426  2.19%  49.4    0s
+*  221    24               7    51776.950000 51432.7875  0.66%  51.6    0s
+
+Explored 247 nodes (12937 simplex iterations) in 0.35 seconds (0.44 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 4: 51777 52219.1 52231.8 52549.7 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 5.177695000000e+04, best bound 5.177695000000e+04, gap 0.0000%

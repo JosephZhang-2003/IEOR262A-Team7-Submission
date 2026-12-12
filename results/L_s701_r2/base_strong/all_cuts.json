@@ -1,0 +1,191 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 288644.60975230637,
+  "seconds": 10.00383186340332,
+  "wall_seconds": 14.461285041999872,
+  "nodes": 1.0,
+  "iterations": 17309.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 288644.4374327555,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 3.825312852859497,
+      "bound": 288475.98739053047
+    },
+    {
+      "seconds": 4.643558025360107,
+      "bound": 288577.1390336213
+    },
+    {
+      "seconds": 4.7318408489227295,
+      "bound": 288608.282686283
+    },
+    {
+      "seconds": 4.75435996055603,
+      "bound": 288608.282686283
+    },
+    {
+      "seconds": 6.0589759349823,
+      "bound": 288608.282686283
+    },
+    {
+      "seconds": 6.1435630321502686,
+      "bound": 288622.28212277737
+    },
+    {
+      "seconds": 6.202256917953491,
+      "bound": 288623.89942939347
+    },
+    {
+      "seconds": 7.720300912857056,
+      "bound": 288623.95719109784
+    },
+    {
+      "seconds": 7.80912184715271,
+      "bound": 288634.70585966983
+    },
+    {
+      "seconds": 9.365984916687012,
+      "bound": 288634.7816793903
+    },
+    {
+      "seconds": 9.453321933746338,
+      "bound": 288644.4374327555
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.06419801712036133,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 3.0777549743652344,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288475.98739053047,
+      "event": "mip"
+    },
+    {
+      "seconds": 3.897181987762451,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288575.40683682397,
+      "event": "mip"
+    },
+    {
+      "seconds": 4.643540859222412,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288577.1390336213,
+      "event": "mip"
+    },
+    {
+      "seconds": 4.716159820556641,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288607.1772034579,
+      "event": "mip"
+    },
+    {
+      "seconds": 4.731827974319458,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288608.282686283,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.129257917404175,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288622.27089272276,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.143548965454102,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288622.28212277737,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.186157941818237,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288623.89942939347,
+      "event": "mip"
+    },
+    {
+      "seconds": 6.225994825363159,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288623.95719109784,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.794632911682129,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288634.70585966983,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.829936981201172,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288634.7816793903,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.439659833908081,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288644.4374327555,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.490335941314697,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 288644.60975230637,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 2,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50100,
+  "num_constraints": 50600,
+  "variant": "all_cuts",
+  "track": "base",
+  "strong": true,
+  "data_sha256": "82ac785200df00347f8df5fba347d600480e9a51848244428e4a88bd0d331562",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {
+    "Lift-and-project": 22,
+    "MIR": 51,
+    "Flow cover": 3
+  }
+}

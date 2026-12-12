@@ -1,0 +1,61 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 00:38:41 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/S_s702_r2/modular_strong/mip_start.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Optimize a model with 1720 rows, 1640 columns and 8080 nonzeros (Min)
+Model fingerprint: 0x51f798d8
+Model has 1640 linear objective coefficients
+Variable types: 1600 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 5e+02]
+  Objective range  [4e-01, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Loaded user MIP start with objective 61275.5
+
+Variable types: 1600 continuous, 40 integer (40 binary)
+
+Root relaxation: objective 5.430225e+04, 731 iterations, 0.02 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 54302.2536    0   12 61275.5100 54302.2536  11.4%     -    0s
+     0     0 54323.9501    0   12 61275.5100 54323.9501  11.3%     -    0s
+     0     2 54323.9501    0   12 61275.5100 54323.9501  11.3%     -    0s
+*   11    11               6    55843.590000 54884.8650  1.72%  55.2    0s
+*   85     9               7    55577.160000 55310.3031  0.48%  32.6    0s
+
+Explored 102 nodes (3690 simplex iterations) in 0.23 seconds (0.14 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 3: 55577.2 55843.6 61275.5 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 5.557716000000e+04, best bound 5.557716000000e+04, gap 0.0000%
+
+User-callback calls 346, time in user-callback 0.00 sec

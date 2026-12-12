@@ -1,0 +1,97 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 00:39:06 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/S_s702_r8/modular_strong/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Optimize a model with 1720 rows, 1640 columns and 8080 nonzeros (Min)
+Model fingerprint: 0x35e60d4b
+Model has 1640 linear objective coefficients
+Variable types: 1600 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [4e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 1600 continuous, 40 integer (40 binary)
+
+Root relaxation: objective 4.868895e+04, 912 iterations, 0.02 seconds (0.02 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 48688.9503    0    4          - 48688.9503      -     -    0s
+     0     0 48941.5260    0    8          - 48941.5260      -     -    0s
+     0     0 49019.7298    0    8          - 49019.7298      -     -    0s
+     0     0 49161.7485    0    5          - 49161.7485      -     -    0s
+     0     0 49225.5201    0    5          - 49225.5201      -     -    0s
+     0     0 49230.2006    0    5          - 49230.2006      -     -    0s
+     0     0 49262.9599    0    7          - 49262.9599      -     -    0s
+     0     0 49279.6084    0    6          - 49279.6084      -     -    0s
+     0     0 49300.9179    0    6          - 49300.9179      -     -    0s
+     0     0 49332.4001    0    6          - 49332.4001      -     -    0s
+     0     0 49345.6016    0    6          - 49345.6016      -     -    0s
+     0     0 49345.9273    0    6          - 49345.9273      -     -    0s
+     0     0 49380.5975    0    6          - 49380.5975      -     -    0s
+     0     0 49392.8211    0    7          - 49392.8211      -     -    0s
+     0     0 49392.9720    0    7          - 49392.9720      -     -    0s
+     0     0 49400.0203    0    7          - 49400.0203      -     -    0s
+     0     0 49400.9779    0    7          - 49400.9779      -     -    0s
+     0     0 49400.9932    0    7          - 49400.9932      -     -    0s
+     0     0 49407.1613    0    7          - 49407.1613      -     -    0s
+     0     0 49407.1837    0    7          - 49407.1837      -     -    0s
+     0     0 49413.5560    0    9          - 49413.5560      -     -    0s
+     0     0 49417.1919    0    9          - 49417.1919      -     -    0s
+     0     0 49417.7738    0    9          - 49417.7738      -     -    0s
+     0     0 49418.3128    0    9          - 49418.3128      -     -    0s
+     0     0 49418.3910    0    9          - 49418.3910      -     -    0s
+     0     0 49422.0470    0    8          - 49422.0470      -     -    0s
+     0     0 49422.7472    0    9          - 49422.7472      -     -    0s
+     0     0 49422.7805    0    9          - 49422.7805      -     -    0s
+     0     0 49431.7005    0    8          - 49431.7005      -     -    0s
+     0     0 49431.8543    0    8          - 49431.8543      -     -    0s
+     0     0 49660.1812    0    7          - 49660.1812      -     -    0s
+     0     0 49660.5389    0    7          - 49660.5389      -     -    0s
+     0     0 49660.5389    0    7          - 49660.5389      -     -    0s
+     0     2 49660.5621    0    7          - 49660.5621      -     -    0s
+*    5     2               5    49676.919905 49676.7344  0.00%  53.6    0s
+
+Cutting planes:
+  Gomory: 8
+  Implied bound: 1
+  MIR: 2
+  RLT: 6
+
+Explored 7 nodes (2694 simplex iterations) in 0.93 seconds (0.90 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 1: 49676.9 
+
+Optimal solution found (tolerance 0.00e+00)
+Warning: max constraint violation (7.0798e-06) exceeds tolerance
+Warning: max bound violation (7.0798e-06) exceeds tolerance
+Best objective 4.967691990464e+04, best bound 4.967691990464e+04, gap 0.0000%
+
+User-callback calls 688, time in user-callback 0.00 sec

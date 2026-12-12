@@ -1,0 +1,145 @@
+{
+  "status": "root_completed",
+  "optimal": false,
+  "objective": null,
+  "bound": 44151.79038478386,
+  "seconds": 0.014132022857666016,
+  "wall_seconds": 0.08069212300142681,
+  "nodes": 2.0,
+  "iterations": 120.0,
+  "first_incumbent_seconds": null,
+  "first_incumbent_wall_seconds": null,
+  "first_incumbent_objective": null,
+  "first_incumbent_phase": null,
+  "setup_seconds": 0.06622119900021062,
+  "root_bound": 43915.9817122778,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.006201028823852539,
+      "bound": 43877.02468425935,
+      "node_status": 2,
+      "explored_nodes": 0.0,
+      "root_lp_objective": 43405.33229627408
+    },
+    {
+      "seconds": 0.010679960250854492,
+      "bound": 43915.9817122778,
+      "node_status": 2,
+      "explored_nodes": 0.0,
+      "root_lp_objective": 43405.33229627408
+    },
+    {
+      "seconds": 0.013206958770751953,
+      "bound": 43915.9817122778,
+      "node_status": 2,
+      "explored_nodes": 0.0,
+      "root_lp_objective": 43405.33229627408
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0022439956665039062,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.0045490264892578125,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 43405.33229627407,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.006194114685058594,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 43877.02468425935,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.010673999786376953,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 43915.9817122778,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.014058113098144531,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 43915.9817122778,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 300.0
+  },
+  "effective_parameters": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0.0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0.0,
+    "MIPGapAbs": 0.0,
+    "TimeLimit": 300.0,
+    "MIPFocus": 0,
+    "VarBranch": -1,
+    "NoRelTreeHeur": -1,
+    "NoRelHeurTime": 0.0,
+    "NoRelHeurWork": 0.0,
+    "Method": -1,
+    "NodeMethod": -1,
+    "ImpliedCuts": -1
+  },
+  "root_end_witness": {
+    "event": "MIP",
+    "seconds": 0.014058113098144531,
+    "nodes": 1.0
+  },
+  "num_vars": 1620,
+  "num_constraints": 100,
+  "variant": "baseline",
+  "track": "base",
+  "strong": false,
+  "data_sha256": "d8fa4c1b381069bd34e27f45cf6a49d60a79c7a01720b62eca543b937863fc7c",
+  "mip_start_cost": null,
+  "start_construction_seconds": 0.0,
+  "root_only_diagnostic": true,
+  "root_complete": true,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "root_lp_objective": 43405.33229627408,
+  "root_lp_measurement": "last optimal root MIPNODE relaxation objective",
+  "root_lp_completion_source": "root passage witness",
+  "root_lp_sample_count": 3,
+  "root_lp_audit": {
+    "demand_error": 0.0,
+    "capacity_violation": 0.0,
+    "domain_violation": 0.0,
+    "link_violation": 0.0,
+    "objective_reconstruction_error": 0.0
+  },
+  "root_lp_numpy_objective": 43405.33229627408,
+  "root_lp_vector_file": "baseline_root_lp_vector.npz",
+  "root_lp_vector_sha256": "5483a508021cf4f4b9b3546a88d84769113608284c79040515a49741218165f0",
+  "cut_classes": {}
+}

@@ -1,0 +1,170 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 49676.920000000006,
+  "bound": 49676.920000000006,
+  "seconds": 0.059609174728393555,
+  "wall_seconds": 0.18524343699982637,
+  "nodes": 13.0,
+  "iterations": 1804.0,
+  "first_incumbent_seconds": 0.04615902900695801,
+  "root_bound": 48688.95034958713,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 0.022356033325195312,
+      "bound": 48688.95034958713
+    },
+    {
+      "seconds": 0.02676105499267578,
+      "bound": 48688.95034958713
+    },
+    {
+      "seconds": 0.02765202522277832,
+      "bound": 48688.95034958713
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.0016582012176513672,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.021998167037963867,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 48688.95034958713,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.032517194747924805,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 48690.33598541663,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.040290117263793945,
+      "nodes": 2.0,
+      "incumbent": null,
+      "bound": 48708.138230919714,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.04615902900695801,
+      "nodes": 3.0,
+      "incumbent": 51214.93,
+      "bound": 48968.388480133166,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.04827404022216797,
+      "nodes": 4.0,
+      "incumbent": 51214.93,
+      "bound": 48974.89409630216,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.048708200454711914,
+      "nodes": 5.0,
+      "incumbent": 51214.93,
+      "bound": 49254.39732615031,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.051844120025634766,
+      "nodes": 6.0,
+      "incumbent": 51214.93,
+      "bound": 49279.876816756885,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05319404602050781,
+      "nodes": 7.0,
+      "incumbent": 51214.93,
+      "bound": 49280.72000000001,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05683398246765137,
+      "nodes": 8.0,
+      "incumbent": 49676.920000000006,
+      "bound": 49280.72000000001,
+      "event": "solution"
+    },
+    {
+      "seconds": 0.05779099464416504,
+      "nodes": 9.0,
+      "incumbent": 49676.920000000006,
+      "bound": 49280.72000000001,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05824899673461914,
+      "nodes": 10.0,
+      "incumbent": 49676.920000000006,
+      "bound": 49280.72000000001,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05904102325439453,
+      "nodes": 11.0,
+      "incumbent": 49676.920000000006,
+      "bound": 49280.72000000001,
+      "event": "mip"
+    },
+    {
+      "seconds": 0.05950617790222168,
+      "nodes": 12.0,
+      "incumbent": 49676.920000000006,
+      "bound": 49522.390815961604,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "VarBranch": 2,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 1640,
+  "num_constraints": 1720,
+  "variant": "most_fractional",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "c79db40f4f1d61ba2ab1c82aa15241cb3591e73164e1e1d301a136fbf1957353",
+  "mip_start_cost": null,
+  "root_only_diagnostic": false,
+  "root_complete": true,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 0.0,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 0.0,
+    "max_integrality_error": 0.0,
+    "objective_recomputation_error": 0.0,
+    "passed": true
+  },
+  "fixed_cost": 27946.0,
+  "shipping_cost": 21730.920000000002,
+  "cut_classes": {}
+}

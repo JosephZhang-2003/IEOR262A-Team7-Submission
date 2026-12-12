@@ -1,0 +1,72 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:42:21 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/L_s703_r8/base_strong/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50600 rows, 50100 columns and 200100 nonzeros (Min)
+Model fingerprint: 0x3c5cf0ab
+Model has 50100 linear objective coefficients
+Variable types: 50000 continuous, 100 integer (100 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [3e-02, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 50000 continuous, 100 integer (100 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   18485    1.8429717e+05   8.182077e+01   0.000000e+00      5s
+   18720    1.8430397e+05   0.000000e+00   0.000000e+00      5s
+
+Root relaxation: objective 1.843040e+05, 18720 iterations, 5.25 seconds (6.80 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 184303.970    0   14          - 184303.970      -     -    5s
+     0     0 184411.508    0   16          - 184411.508      -     -    6s
+     0     0 184525.651    0   16          - 184525.651      -     -    8s
+     0     0 184526.096    0   16          - 184526.096      -     -    8s
+     0     0 184526.305    0   16          - 184526.305      -     -    8s
+     0     0 184540.294    0   16          - 184540.294      -     -    9s
+
+Cutting planes:
+  Lift-and-project: 8
+  MIR: 14
+
+Explored 1 nodes (20843 simplex iterations) in 10.00 seconds (12.69 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 1.845404232492e+05, gap -
+
+User-callback calls 1047, time in user-callback 0.01 sec

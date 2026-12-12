@@ -1,0 +1,106 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 186262.6334178656,
+  "seconds": 10.001235008239746,
+  "wall_seconds": 15.185441599000114,
+  "nodes": 4.0,
+  "iterations": 19481.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 185868.1556645541,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 7.515437126159668,
+      "bound": 185867.10796797686
+    },
+    {
+      "seconds": 7.899493932723999,
+      "bound": 185868.1556645541
+    },
+    {
+      "seconds": 8.018887042999268,
+      "bound": 185868.1556645541
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.09975910186767578,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.318626165390015,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 185864.7214521512,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.515419960021973,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 185867.10796797686,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.899474143981934,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 185868.1556645541,
+      "event": "mip"
+    },
+    {
+      "seconds": 8.598252058029175,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 185868.1556645541,
+      "event": "mip"
+    },
+    {
+      "seconds": 8.900233030319214,
+      "nodes": 2.0,
+      "incumbent": null,
+      "bound": 185873.06417860137,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.56508493423462,
+      "nodes": 3.0,
+      "incumbent": null,
+      "bound": 186259.88902821034,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50200,
+  "num_constraints": 50700,
+  "variant": "baseline",
+  "track": "modular",
+  "strong": true,
+  "data_sha256": "20fe97558d4ae6026b18fa68b44e0a3817063eaa5d36ac2e5cb033839c841bfe",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {}
+}

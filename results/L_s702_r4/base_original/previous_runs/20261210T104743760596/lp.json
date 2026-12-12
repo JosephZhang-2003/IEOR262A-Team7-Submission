@@ -1,0 +1,55 @@
+{
+  "status": "optimal",
+  "optimal": true,
+  "objective": 221022.0952653551,
+  "bound": 221022.0952653551,
+  "seconds": 0.1135568618774414,
+  "wall_seconds": 1.825946949000354,
+  "nodes": 0.0,
+  "iterations": 1388.0,
+  "first_incumbent_seconds": null,
+  "root_bound": null,
+  "root_bound_source": null,
+  "root_samples": [],
+  "trace": [],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50100,
+  "num_constraints": 600,
+  "variant": "lp",
+  "track": "base",
+  "strong": false,
+  "data_sha256": "4fbec7995300e5ec05d9db7f58351efbecf67a2947af24f28fce0b5ba327a186",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "checks": {
+    "max_demand_error": 0.0,
+    "max_capacity_violation": 2.842170943040401e-14,
+    "max_opening_bound_violation": 0.0,
+    "max_nonnegative_violation": 0.0,
+    "max_link_violation": 31.941747572815533,
+    "max_integrality_error": 0.4797136038186158,
+    "objective_recomputation_error": 2.9103830456733704e-11,
+    "passed": true
+  },
+  "fixed_cost": 176082.98526535512,
+  "shipping_cost": 44939.11,
+  "cut_classes": {}
+}

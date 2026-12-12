@@ -1,0 +1,52 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:47:08 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/L_s703_r2/modular_ip.log"
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0x729c8fa4
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 8e+02]
+  Objective range  [3e-02, 1e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root relaxation: objective 2.290886e+05, 14033 iterations, 1.57 seconds (2.54 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 229088.562    0    8          - 229088.562      -     -    1s
+     0     0 229089.409    0    8          - 229089.409      -     -    1s
+     0     2 229089.409    0    8          - 229089.409      -     -    1s
+*   28    16              22    229924.07000 229421.082  0.22%   504    4s
+    32    14 229474.744    3    1 229924.070 229460.791  0.20%   461    5s
+
+Explored 111 nodes (35663 simplex iterations) in 6.93 seconds (17.07 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 1: 229924 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 2.299240700000e+05, best bound 2.299240700000e+05, gap 0.0000%

@@ -1,0 +1,96 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:50:38 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/root_diagnostics/L_s701_r4/modular_strong/all_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 2
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0x256ae6c2
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [2e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15671    2.0388487e+05   9.526075e+02   0.000000e+00      5s
+   16315    2.0409323e+05   0.000000e+00   0.000000e+00      5s
+
+Root relaxation: objective 2.040932e+05, 16315 iterations, 5.34 seconds (8.48 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 204093.226    0   15          - 204093.226      -     -    5s
+     0     0 204233.793    0   21          - 204233.793      -     -    6s
+     0     0 204336.735    0   22          - 204336.735      -     -    6s
+     0     0 204475.021    0   26          - 204475.021      -     -    7s
+     0     0 204492.069    0   26          - 204492.069      -     -    7s
+     0     0 204492.205    0   24          - 204492.205      -     -    7s
+     0     0 204563.257    0   27          - 204563.257      -     -    8s
+     0     0 204599.290    0   25          - 204599.290      -     -    9s
+     0     0 204609.102    0   15          - 204609.102      -     -    9s
+     0     0 204610.107    0   26          - 204610.107      -     -    9s
+     0     0 204633.199    0   25          - 204633.199      -     -   10s
+     0     0 204633.542    0   24          - 204633.542      -     -   11s
+     0     0 204633.708    0   24          - 204633.708      -     -   11s
+     0     0 204633.761    0   24          - 204633.761      -     -   11s
+     0     0 204649.368    0   23          - 204649.368      -     -   12s
+     0     0 204649.701    0   23          - 204649.701      -     -   12s
+     0     0 204649.767    0   23          - 204649.767      -     -   13s
+     0     0 204654.332    0   23          - 204654.332      -     -   14s
+     0     0 204654.509    0   23          - 204654.509      -     -   14s
+     0     0 204654.529    0   23          - 204654.529      -     -   14s
+     0     0 204656.567    0   24          - 204656.567      -     -   15s
+     0     0 204656.613    0   24          - 204656.613      -     -   15s
+     0     0 204657.398    0   25          - 204657.398      -     -   16s
+     0     0 204657.540    0   24          - 204657.540      -     -   16s
+     0     0 204657.560    0   24          - 204657.560      -     -   16s
+     0     0 204658.406    0   23          - 204658.406      -     -   17s
+     0     0 204658.406    0   23          - 204658.406      -     -   17s
+     0     2 204658.410    0   23          - 204658.410      -     -   17s
+
+Cutting planes:
+  Lift-and-project: 14
+  MIR: 2
+  Flow cover: 23
+  RLT: 32
+
+Explored 2 nodes (20438 simplex iterations) in 17.86 seconds (23.18 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Solve interrupted
+Best objective -, best bound 2.046584097427e+05, gap -
+
+User-callback calls 1788, time in user-callback 0.02 sec

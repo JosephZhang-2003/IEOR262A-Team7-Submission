@@ -1,0 +1,89 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 18:28:03 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/rev5_work/Part3_Team7/supplement_L120_extension/long120/results/L_s701_r4/modular_strong/baseline.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0x256ae6c2
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [2e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   14961    2.0346468e+05   2.851155e+05   0.000000e+00      5s
+   16315    2.0409323e+05   0.000000e+00   0.000000e+00      6s
+
+Root relaxation: objective 2.040932e+05, 16315 iterations, 5.81 seconds (8.48 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 204093.226    0   15          - 204093.226      -     -    5s
+     0     0 204093.648    0   15          - 204093.648      -     -    6s
+     0     2 204094.335    0   15          - 204094.335      -     -    6s
+     8    10 204719.473    4   10          - 204245.035      -   832   10s
+    48    50 207200.012   41    7          - 204245.035      -   430   15s
+   145   147 211028.940  136    3          - 204245.035      -   210   20s
+*  214   192             196    207530.38000 204245.035  1.58%   190   22s
+   220   194 204994.207    5    3 207530.380 204247.634  1.58%   209   25s
+   273   247 205108.916   57    1 207530.380 204247.634  1.58%   191   30s
+   375   339 205481.495    8   12 207530.380 204723.255  1.35%   166   35s
+   410   374 205915.120   43    5 207530.380 204723.255  1.35%   173   40s
+   494   446 206072.814   12    3 207530.380 204748.473  1.34%   168   45s
+   530   479 206391.945  178   15 207530.380 204748.473  1.34%   170   53s
+   532   480 206526.832   66   15 207530.380 204748.473  1.34%   169   57s
+   533   481 205109.776   42   15 207530.380 204748.473  1.34%   169   64s
+   535   484 204748.473   10   12 207530.380 204748.473  1.34%   198   65s
+   542   489 205638.152   13    6 207530.380 204748.473  1.34%   207   70s
+   548   492 207226.416   16    7 207530.380 204748.473  1.34%   224   75s
+   560   498 206501.676   22    5 207530.380 204748.473  1.34%   239   81s
+   568   497     cutoff   26      207530.380 204748.473  1.34%   254   85s
+   580   500 206827.340   32    2 207530.380 204748.473  1.34%   270   90s
+   589   504 204903.423   37    3 207530.380 204748.473  1.34%   285   95s
+   602   502     cutoff   43      207530.380 204748.473  1.34%   307  100s
+   608   502 207268.481   46    6 207530.380 204748.473  1.34%   323  105s
+   624   501 206796.456   54    1 207530.380 204748.473  1.34%   334  110s
+   642   496     cutoff   63      207530.380 204748.473  1.34%   350  115s
+   682   485 205127.520   84    3 207530.380 204748.473  1.34%   355  120s
+
+Explored 683 nodes (258537 simplex iterations) in 120.01 seconds (195.67 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 1: 207530 
+
+Time limit reached
+Best objective 2.075303800000e+05, best bound 2.047484730948e+05, gap 1.3405%
+
+User-callback calls 6753, time in user-callback 0.09 sec

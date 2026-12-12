@@ -1,0 +1,52 @@
+
+Gurobi 14.0.0 (mac64[arm]) logging started Tue Dec  1 20:45:34 2026
+
+Set parameter LogFile to value "/Users/flora/Library/Mobile Documents/com~apple~CloudDocs/lyf/数学/数学规划/INDENG262A/Project/Part2_Team7/results/S_s701_r2/base_ip.log"
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (mac64[arm] - Darwin 25.6.0 25G83)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2890631 - for non-commercial use only - registered to li___@berkeley.edu
+Optimize a model with 1700 rows, 1620 columns and 6420 nonzeros (Min)
+Model fingerprint: 0xa84ff5e8
+Model has 1620 linear objective coefficients
+Variable types: 1600 continuous, 20 integer (20 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+02]
+  Objective range  [1e+00, 7e+03]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [5e+00, 4e+01]
+
+Variable types: 1600 continuous, 20 integer (20 binary)
+
+Root relaxation: objective 5.830419e+04, 524 iterations, 0.01 seconds (0.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 58304.1899    0    4          - 58304.1899      -     -    0s
+     0     0 58309.1965    0    4          - 58309.1965      -     -    0s
+     0     2 58309.1965    0    4          - 58309.1965      -     -    0s
+*   26    24              18    61234.840000 58552.2919  4.38%  37.8    0s
+*   34    23               8    60501.840000 58650.4362  3.06%  45.9    0s
+*   44    15               6    59791.210000 58653.1055  1.90%  45.2    0s
+
+Explored 103 nodes (3677 simplex iterations) in 0.06 seconds (0.10 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 3: 59791.2 60501.8 61234.8 
+
+Optimal solution found (tolerance 0.00e+00)
+Best objective 5.979121000000e+04, best bound 5.979121000000e+04, gap 0.0000%

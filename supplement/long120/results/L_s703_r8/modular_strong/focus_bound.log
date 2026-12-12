@@ -1,0 +1,89 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 05:10:02 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/supplement/long120/results/L_s703_r8/modular_strong/focus_bound.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter MIPFocus to value 3
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+MIPFocus  3
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0x6b604a20
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 3e+03]
+  Objective range  [3e-02, 3e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15053    1.7610405e+05   9.554114e+03   0.000000e+00      5s
+   19669    1.8259389e+05   0.000000e+00   0.000000e+00      9s
+
+Root relaxation: objective 1.825939e+05, 19669 iterations, 8.90 seconds (11.19 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 182593.890    0   17          - 182593.890      -     -    9s
+     0     0 182594.219    0   17          - 182594.219      -     -    9s
+     0     2 182594.342    0   17          - 182594.342      -     -    9s
+     1     3 183060.989    1   20          - 182594.403      -  1141   10s
+     7     9 183606.651    3   13          - 183536.980      -  1110   15s
+    14    16 188652.540    6    3          - 183893.327      -  1354   21s
+    20    22 185144.751    5    7          - 183966.791      -  1320   25s
+    27    29 184088.471    7   11          - 184037.050      -  1318   30s
+    31    33 184976.305    7   12          - 184098.509      -  1480   38s
+    32    34 185098.085    7    7          - 184141.342      -  1509   40s
+    37    39 184737.649    8   13          - 184539.893      -  1529   46s
+    40    42 188980.059    5    4          - 184588.319      -  1604   50s
+    45    47 185275.331   10   19          - 184759.682      -  1621   56s
+    49    51 185560.965   11   15          - 184851.224      -  1607   60s
+    55    57 189078.961    8    5          - 184955.012      -  1629   66s
+    60    62 186040.382   11    3          - 184976.312      -  1606   70s
+    66    68 185484.476    9    9          - 185059.150      -  1619   75s
+    72    74 186010.243   14    2          - 185080.481      -  1599   80s
+    78    80 185793.509    9    7          - 185110.284      -  1579   85s
+    84    86 186605.458   16   13          - 185145.811      -  1572   90s
+    89    91 185780.651   13    4          - 185179.403      -  1599   95s
+    93    95 186018.780   10    7          - 185204.248      -  1645  100s
+    99   101 186108.058   10   13          - 185236.834      -  1656  105s
+   105   107 186564.260   22    1          - 185275.568      -  1664  110s
+   111   113 185672.955   10   10          - 185292.967      -  1647  115s
+
+Explored 117 nodes (209425 simplex iterations) in 120.00 seconds (191.14 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 1.853195987671e+05, gap -
+
+User-callback calls 823, time in user-callback 0.02 sec

@@ -1,0 +1,93 @@
+{
+  "status": "time_limit",
+  "optimal": false,
+  "objective": null,
+  "bound": 184705.11837511844,
+  "seconds": 10.023035049438477,
+  "wall_seconds": 12.62038558400036,
+  "nodes": 4.0,
+  "iterations": 22140.0,
+  "first_incumbent_seconds": null,
+  "root_bound": 184303.96990230767,
+  "root_bound_source": "last optimal root MIPNODE callback",
+  "root_samples": [
+    {
+      "seconds": 4.867641925811768,
+      "bound": 184303.96990230767
+    },
+    {
+      "seconds": 5.027683973312378,
+      "bound": 184303.96990230767
+    },
+    {
+      "seconds": 6.086584091186523,
+      "bound": 184303.96990230767
+    }
+  ],
+  "trace": [
+    {
+      "seconds": 0.04214000701904297,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 0.0,
+      "event": "mip"
+    },
+    {
+      "seconds": 4.779629945755005,
+      "nodes": 0.0,
+      "incumbent": null,
+      "bound": 184303.96990230767,
+      "event": "mip"
+    },
+    {
+      "seconds": 7.964363098144531,
+      "nodes": 1.0,
+      "incumbent": null,
+      "bound": 184348.7209610142,
+      "event": "mip"
+    },
+    {
+      "seconds": 9.339416027069092,
+      "nodes": 2.0,
+      "incumbent": null,
+      "bound": 184357.77232473003,
+      "event": "mip"
+    },
+    {
+      "seconds": 10.02281403541565,
+      "nodes": 3.0,
+      "incumbent": null,
+      "bound": 184705.11837511844,
+      "event": "mip"
+    }
+  ],
+  "settings": {
+    "Presolve": 0,
+    "Cuts": 0,
+    "Heuristics": 0,
+    "Threads": 1,
+    "Seed": 0,
+    "MIPGap": 0,
+    "MIPGapAbs": 0,
+    "VarBranch": 3,
+    "TimeLimit": 10.0
+  },
+  "num_vars": 50100,
+  "num_constraints": 50600,
+  "variant": "strong_branching",
+  "track": "base",
+  "strong": true,
+  "data_sha256": "1284e4ee623cfc8b842f9e3b8aac77a3af5ba9b5acf8e00dd0b853c07d35c4d9",
+  "mip_start_cost": null,
+  "execution_environment": {
+    "python": "3.12.16",
+    "pyomo": "6.11.0",
+    "gurobi": [
+      14,
+      0,
+      0
+    ],
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "cut_classes": {}
+}

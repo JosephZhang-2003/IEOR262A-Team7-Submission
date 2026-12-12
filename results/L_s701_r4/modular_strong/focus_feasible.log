@@ -1,0 +1,88 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 02:15:06 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/work/Part3_Team7/results/L_s701_r4/modular_strong/focus_feasible.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter MIPFocus to value 1
+Set parameter TimeLimit to value 10
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  10
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+MIPFocus  1
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0x256ae6c2
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+03]
+  Objective range  [2e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15361    2.0374002e+05   2.812839e+03   0.000000e+00      5s
+   16315    2.0409323e+05   0.000000e+00   0.000000e+00      6s
+
+Root relaxation: objective 2.040932e+05, 16315 iterations, 5.59 seconds (8.48 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 204093.226    0   15          - 204093.226      -     -    5s
+     0     0 204093.226    0   15          - 204093.226      -     -    5s
+H    0     1                    1339346.7500 204093.226  84.8%     -    6s
+H    0     1                    1091418.7500 204093.226  81.3%     -    6s
+H    0     1                    865052.80000 204093.226  76.4%     -    6s
+H    0     1                    861252.76000 204093.226  76.3%     -    6s
+H    0     1                    858650.76000 204093.226  76.2%     -    6s
+H    0     1                    611014.34000 204093.226  66.6%     -    6s
+H    0     1                    592599.91000 204093.226  65.6%     -    6s
+H    0     1                    582733.91000 204093.226  65.0%     -    6s
+H    0     1                    579363.78000 204093.226  64.8%     -    6s
+H    0     1                    569497.78000 204093.226  64.2%     -    6s
+H    0     1                    478136.07000 204093.226  57.3%     -    7s
+H    0     1                    435352.59000 204093.226  53.1%     -    7s
+H    0     1                    425580.67000 204093.226  52.0%     -    7s
+H    0     1                    412433.31000 204093.226  50.5%     -    7s
+H    0     1                    392359.46000 204093.226  48.0%     -    7s
+H    0     1                    371118.85000 204093.226  45.0%     -    7s
+H    0     1                    346646.46000 204093.226  41.1%     -    8s
+H    0     1                    339303.23000 204093.226  39.8%     -    8s
+H    0     1                    326040.46000 204093.226  37.4%     -    8s
+H    0     1                    325846.79000 204093.226  37.4%     -    9s
+H    0     1                    317267.11000 204093.226  35.7%     -    9s
+H    0     1                    291050.58000 204093.226  29.9%     -    9s
+
+Explored 1 nodes (16315 simplex iterations) in 10.02 seconds (13.11 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 10: 291051 317267 325847 ... 425581
+
+Time limit reached
+Best objective 2.910505800000e+05, best bound 2.040932261290e+05, gap 29.8771%
+
+User-callback calls 1685, time in user-callback 0.02 sec

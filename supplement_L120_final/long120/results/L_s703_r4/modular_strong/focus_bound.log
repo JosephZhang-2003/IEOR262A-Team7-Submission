@@ -1,0 +1,89 @@
+
+Gurobi 14.0.0 (linux64) logging started Thu Dec 10 23:14:55 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/rev6_work/Part3_Team7/supplement_L120_final/long120/results/L_s703_r4/modular_strong/focus_bound.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter MIPFocus to value 3
+Set parameter TimeLimit to value 120
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  120
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+MIPFocus  3
+Cuts  0
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 50700 rows, 50200 columns and 250400 nonzeros (Min)
+Model fingerprint: 0xfa3d2dd8
+Model has 50200 linear objective coefficients
+Variable types: 50000 continuous, 200 integer (200 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [3e-02, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 50000 continuous, 200 integer (200 binary)
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15491    1.9685210e+05   9.944503e+02   0.000000e+00      5s
+   16336    1.9740220e+05   0.000000e+00   0.000000e+00      6s
+
+Root relaxation: objective 1.974022e+05, 16336 iterations, 5.77 seconds (7.81 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 197402.203    0   16          - 197402.203      -     -    5s
+     0     0 197402.566    0   16          - 197402.566      -     -    6s
+     0     2 197402.566    0   16          - 197402.566      -     -    6s
+    15    17 198123.121    3   19          - 197979.914      -   456   10s
+    30    32 198406.559    8   13          - 198205.226      -   533   15s
+    42    44 199247.994    6    9          - 198364.851      -   618   20s
+    55    57 198762.284   10    8          - 198469.676      -   633   25s
+    70    72 199155.330    7   14          - 198610.249      -   652   30s
+    78    80 198908.867    7    8          - 198655.612      -   680   35s
+    85    87 199692.086    8    7          - 198748.104      -   743   40s
+    96    98 200292.156    7   12          - 198778.406      -   737   45s
+   104   106 199798.206   10   11          - 198819.604      -   785   51s
+   111   113 199453.709    7   20          - 198837.804      -   809   56s
+   119   121 198983.746    5   11          - 198869.597      -   816   60s
+   134   136 199133.361    8   10          - 198911.263      -   810   65s
+   139   141 199576.322    8    7          - 198917.839      -   839   70s
+   155   157 200125.895    8   13          - 198983.889      -   830   75s
+   165   167 199342.501   12    7          - 199028.058      -   834   80s
+   174   176 201107.453   10    5          - 199041.786      -   863   85s
+   184   186 200386.627    7   11          - 199065.770      -   881   91s
+   190   192 200763.356    8   14          - 199078.116      -   895   95s
+   193   195 199200.611    9    9          - 199082.797      -   928  100s
+   202   204 199186.063   12    4          - 199096.901      -   939  105s
+   209   211 199950.540    6   19          - 199127.379      -   971  110s
+   217   219 200765.519   10    6          - 199142.555      -   975  115s
+
+Explored 222 nodes (238978 simplex iterations) in 120.00 seconds (210.65 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Time limit reached
+Best objective -, best bound 1.991503389563e+05, gap -
+
+User-callback calls 1168, time in user-callback 0.05 sec

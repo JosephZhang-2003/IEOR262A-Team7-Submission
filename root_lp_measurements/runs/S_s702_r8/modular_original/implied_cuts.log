@@ -1,0 +1,132 @@
+
+Gurobi 14.0.0 (linux64) logging started Fri Dec 11 03:12:29 2026
+
+Set parameter LogFile to value "/workspace/scratch/b1c8d4ac5942/rootlp_work/Part3_Team7/root_lp_measurements/runs/S_s702_r8/modular_original/implied_cuts.log"
+Set parameter Presolve to value 0
+Set parameter Cuts to value 0
+Set parameter Heuristics to value 0
+Set parameter Threads to value 1
+Set parameter Seed to value 0
+Set parameter MIPGap to value 0
+Set parameter MIPGapAbs to value 0
+Set parameter ImpliedCuts to value 2
+Set parameter TimeLimit to value 300
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (linux64 - "Debian GNU/Linux 13 (trixie)")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8573C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 9 physical cores, 9 logical processors, using up to 1 threads
+
+Non-default parameters:
+TimeLimit  300
+MIPGap  0
+MIPGapAbs  0
+Heuristics  0
+Cuts  0
+ImpliedCuts  2
+LogToConsole  0
+Presolve  0
+Threads  1
+
+Academic license 2893246 - for non-commercial use only - registered to ha___@berkeley.edu
+Optimize a model with 120 rows, 1640 columns and 3280 nonzeros (Min)
+Model fingerprint: 0x150f1c92
+Model has 1640 linear objective coefficients
+Variable types: 1600 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 2e+03]
+  Objective range  [4e-01, 2e+04]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e+00, 4e+01]
+
+Variable types: 1600 continuous, 40 integer (40 binary)
+
+Root relaxation: objective 3.017349e+04, 117 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 30173.4869    0   12          - 30173.4869      -     -    0s
+     0     0 31105.3792    0   14          - 31105.3792      -     -    0s
+     0     0 32268.3208    0   14          - 32268.3208      -     -    0s
+     0     0 33271.6071    0   15          - 33271.6071      -     -    0s
+     0     0 34178.1244    0   15          - 34178.1244      -     -    0s
+     0     0 34734.8788    0   15          - 34734.8788      -     -    0s
+     0     0 35168.8738    0   15          - 35168.8738      -     -    0s
+     0     0 35510.2151    0   15          - 35510.2151      -     -    0s
+     0     0 35815.7956    0   15          - 35815.7956      -     -    0s
+     0     0 36276.7224    0   15          - 36276.7224      -     -    0s
+     0     0 36552.6557    0   14          - 36552.6557      -     -    0s
+     0     0 36901.2929    0   14          - 36901.2929      -     -    0s
+     0     0 37179.1280    0   14          - 37179.1280      -     -    0s
+     0     0 37320.1227    0   14          - 37320.1227      -     -    0s
+     0     0 37414.8187    0   14          - 37414.8187      -     -    0s
+     0     0 37528.8786    0   14          - 37528.8786      -     -    0s
+     0     0 37590.1609    0   14          - 37590.1609      -     -    0s
+     0     0 38176.0693    0   14          - 38176.0693      -     -    0s
+     0     0 38663.7977    0   14          - 38663.7977      -     -    0s
+     0     0 39057.0588    0   13          - 39057.0588      -     -    0s
+     0     0 39468.5650    0   12          - 39468.5650      -     -    0s
+     0     0 39692.1924    0   12          - 39692.1924      -     -    0s
+     0     0 40001.4078    0   13          - 40001.4078      -     -    0s
+     0     0 40261.6392    0   13          - 40261.6392      -     -    0s
+     0     0 40398.9358    0   14          - 40398.9358      -     -    0s
+     0     0 40685.8051    0   14          - 40685.8051      -     -    0s
+     0     0 40732.2356    0   14          - 40732.2356      -     -    0s
+     0     0 40883.3500    0   14          - 40883.3500      -     -    0s
+     0     0 40948.6236    0   15          - 40948.6236      -     -    0s
+     0     0 41023.3276    0   15          - 41023.3276      -     -    0s
+     0     0 41094.3919    0   16          - 41094.3919      -     -    0s
+     0     0 41119.0519    0   16          - 41119.0519      -     -    0s
+     0     0 41123.6204    0   16          - 41123.6204      -     -    0s
+     0     0 41391.5161    0   13          - 41391.5161      -     -    0s
+     0     0 41929.0690    0   14          - 41929.0690      -     -    0s
+     0     0 42388.0637    0   15          - 42388.0637      -     -    0s
+     0     0 42829.4425    0   16          - 42829.4425      -     -    0s
+     0     0 43095.9200    0   16          - 43095.9200      -     -    0s
+     0     0 43678.6248    0   16          - 43678.6248      -     -    0s
+     0     0 44042.6016    0   16          - 44042.6016      -     -    0s
+     0     0 44188.6357    0   16          - 44188.6357      -     -    0s
+     0     0 44777.5868    0   16          - 44777.5868      -     -    0s
+     0     0 45064.9596    0   16          - 45064.9596      -     -    0s
+     0     0 45120.2095    0   16          - 45120.2095      -     -    0s
+     0     0 45170.5611    0   16          - 45170.5611      -     -    0s
+     0     0 45224.7375    0   16          - 45224.7375      -     -    0s
+     0     0 45614.7714    0   15          - 45614.7714      -     -    0s
+     0     0 45980.2049    0   16          - 45980.2049      -     -    0s
+     0     0 46332.2551    0   14          - 46332.2551      -     -    0s
+     0     0 46497.7691    0   15          - 46497.7691      -     -    0s
+     0     0 46615.4620    0   15          - 46615.4620      -     -    0s
+     0     0 46671.2519    0   15          - 46671.2519      -     -    0s
+     0     0 46752.3617    0   13          - 46752.3617      -     -    0s
+     0     0 46779.1796    0   14          - 46779.1796      -     -    0s
+     0     0 46801.9782    0   14          - 46801.9782      -     -    0s
+     0     0 46816.2100    0   14          - 46816.2100      -     -    0s
+     0     0 47009.2672    0   16          - 47009.2672      -     -    0s
+     0     0 47252.1019    0   15          - 47252.1019      -     -    0s
+     0     0 47449.3682    0   14          - 47449.3682      -     -    0s
+     0     0 47472.4741    0   14          - 47472.4741      -     -    0s
+     0     0 47727.8106    0   17          - 47727.8106      -     -    0s
+     0     0 47850.9808    0   17          - 47850.9808      -     -    0s
+     0     0 47918.7798    0   15          - 47918.7798      -     -    0s
+     0     0 48023.2085    0   16          - 48023.2085      -     -    0s
+     0     0 48053.8918    0   15          - 48053.8918      -     -    0s
+     0     0 48229.5709    0   10          - 48229.5709      -     -    0s
+     0     0 48357.0431    0   10          - 48357.0431      -     -    0s
+     0     0 48399.4238    0   10          - 48399.4238      -     -    0s
+     0     0 48432.6270    0    9          - 48432.6270      -     -    0s
+     0     0 48501.2778    0   12          - 48501.2778      -     -    0s
+     0     0 48501.2778    0   12          - 48501.2778      -     -    0s
+     0     2 48501.4741    0   12          - 48501.4741      -     -    0s
+
+Cutting planes:
+  Implied bound: 361
+
+Explored 2 nodes (909 simplex iterations) in 0.13 seconds (0.06 work units)
+Thread count was 1 (of 9 available processors)
+
+Solution count 0
+
+Solve interrupted
+Best objective -, best bound 4.850488456371e+04, gap -
+
+User-callback calls 389, time in user-callback 0.03 sec
